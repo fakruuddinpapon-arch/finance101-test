@@ -193,13 +193,17 @@ def prepare(tb: list[dict], adjustments: list[dict]) -> tuple[list[dict], list[d
             raise EngineError(f"Enter a debit or credit amount for '{account}'.")
         if group in DEBIT_GROUPS and debit <= 0:
             raise EngineError(
-                f"'{account}' is a debit-balance account ({GROUP_LABELS[group]}); "
-                "enter its amount in the Debit column."
+                f"'{account}' is in the '{GROUP_LABELS[group]}' group, which only accepts a Debit balance. "
+                "If it is an expense or asset, enter the amount in Debit. "
+                f"If it is an income account, change the group to {GROUP_LABELS['other_income']}, "
+                f"{GROUP_LABELS['direct_income']} or {GROUP_LABELS['sales']} and keep it in Credit."
             )
         if group in CREDIT_GROUPS and credit <= 0:
             raise EngineError(
-                f"'{account}' is a credit-balance account ({GROUP_LABELS[group]}); "
-                "enter its amount in the Credit column."
+                f"'{account}' is in the '{GROUP_LABELS[group]}' group, which only accepts a Credit balance. "
+                "If it is income or capital, enter the amount in Credit. "
+                f"If it is an expense or asset, change the group to {GROUP_LABELS['expense']}, "
+                f"{GROUP_LABELS['purchases']}, {GROUP_LABELS['fixed_asset']} or {GROUP_LABELS['cash_bank']} and keep it in Debit."
             )
         role = str(raw.get("role") or "").strip()
         entry = {"account": account, "debit": debit, "credit": credit,
@@ -252,7 +256,10 @@ def prepare(tb: list[dict], adjustments: list[dict]) -> tuple[list[dict], list[d
         if typ in {"outstanding_expense", "prepaid_expense"}:
             target = targets.get(str(raw.get("target") or ""))
             if target is None or target["group"] not in {"direct_expense", "expense"}:
-                raise EngineError(f"{label}: choose an expense account from the trial balance.")
+                raise EngineError(
+                    f"{label}: choose an expense account from the trial balance "
+                    f"(its Group must be {GROUP_LABELS['direct_expense']} or {GROUP_LABELS['expense']})."
+                )
             adj["amount"] = r2(num(raw.get("amount"), f"{label} amount"))
             if adj["amount"] <= 0:
                 raise EngineError(f"{label}: amount must be greater than zero.")
@@ -261,7 +268,7 @@ def prepare(tb: list[dict], adjustments: list[dict]) -> tuple[list[dict], list[d
         elif typ == "depreciation":
             target = targets.get(str(raw.get("target") or ""))
             if target is None or target["group"] != "fixed_asset":
-                raise EngineError(f"{label}: choose a fixed asset account.")
+                raise EngineError(f"{label}: choose a fixed asset account (its Group must be {GROUP_LABELS['fixed_asset']}).")
             adj["rate"] = num(raw.get("rate"), f"{label} rate")
             adj["months"] = num(raw.get("months", 12), f"{label} months")
             if adj["rate"] <= 0 or adj["rate"] > 100:
@@ -273,10 +280,10 @@ def prepare(tb: list[dict], adjustments: list[dict]) -> tuple[list[dict], list[d
         elif typ == "credit_purchase":
             target = targets.get(str(raw.get("target") or ""))
             if target is None or target["group"] != "fixed_asset":
-                raise EngineError(f"{label}: choose a fixed asset account.")
+                raise EngineError(f"{label}: choose a fixed asset account (its Group must be {GROUP_LABELS['fixed_asset']}).")
             liability = targets.get(str(raw.get("liability") or ""))
             if liability is None or liability["group"] != "current_liability":
-                raise EngineError(f"{label}: choose a creditor / current liability account.")
+                raise EngineError(f"{label}: choose a creditor / current liability account (its Group must be {GROUP_LABELS['current_liability']}).")
             adj["amount"] = r2(num(raw.get("amount"), f"{label} amount"))
             if adj["amount"] <= 0:
                 raise EngineError(f"{label}: purchase amount must be greater than zero.")
@@ -302,7 +309,7 @@ def prepare(tb: list[dict], adjustments: list[dict]) -> tuple[list[dict], list[d
             if adj["rate"] < 0 or adj["rate"] > 100:
                 raise EngineError(f"{label}: rate must be between 0 and 100.")
             if not any(e["group"] == "debtor" for e in entries):
-                raise EngineError(f"{label}: add a Sundry Debtors account first.")
+                raise EngineError(f"{label}: add a Sundry Debtors account first (its Group must be {GROUP_LABELS['debtor']}).")
 
         elif typ == "manager_commission":
             if seen_commission:
@@ -324,7 +331,7 @@ def prepare(tb: list[dict], adjustments: list[dict]) -> tuple[list[dict], list[d
         elif typ == "accrued_income":
             target = targets.get(str(raw.get("target") or ""))
             if target is None or target["group"] != "other_income":
-                raise EngineError(f"{label}: choose an other-income account.")
+                raise EngineError(f"{label}: choose an other-income account (its Group must be {GROUP_LABELS['other_income']}).")
             adj["amount"] = r2(num(raw.get("amount"), f"{label} amount"))
             if adj["amount"] <= 0:
                 raise EngineError(f"{label}: amount must be greater than zero.")

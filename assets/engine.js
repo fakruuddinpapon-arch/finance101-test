@@ -133,8 +133,8 @@
       if (debit < 0 || credit < 0) throw new EngineError("Debit and credit for '" + account + "' cannot be negative.");
       if (debit > 0 && credit > 0) throw new EngineError("Enter either a debit or a credit for '" + account + "', not both.");
       if (debit === 0 && credit === 0) throw new EngineError("Enter a debit or credit amount for '" + account + "'.");
-      if (DEBIT_GROUPS.has(group) && debit <= 0) throw new EngineError("'" + account + "' is a debit-balance account (" + GROUP_LABELS[group] + "); enter its amount in the Debit column.");
-      if (CREDIT_GROUPS.has(group) && credit <= 0) throw new EngineError("'" + account + "' is a credit-balance account (" + GROUP_LABELS[group] + "); enter its amount in the Credit column.");
+      if (DEBIT_GROUPS.has(group) && debit <= 0) throw new EngineError("'" + account + "' is in the '" + GROUP_LABELS[group] + "' group, which only accepts a Debit balance. If it is an expense or asset, enter the amount in Debit. If it is an income account, change the group to " + GROUP_LABELS.other_income + ", " + GROUP_LABELS.direct_income + " or " + GROUP_LABELS.sales + " and keep it in Credit.");
+      if (CREDIT_GROUPS.has(group) && credit <= 0) throw new EngineError("'" + account + "' is in the '" + GROUP_LABELS[group] + "' group, which only accepts a Credit balance. If it is income or capital, enter the amount in Credit. If it is an expense or asset, change the group to " + GROUP_LABELS.expense + ", " + GROUP_LABELS.purchases + ", " + GROUP_LABELS.fixed_asset + " or " + GROUP_LABELS.cash_bank + " and keep it in Debit.");
       const role = String(raw.role || "").trim();
       const e = { account, debit, credit, group, role };
       e.key = entryKey(e);
@@ -173,13 +173,13 @@
 
       if (typ === "outstanding_expense" || typ === "prepaid_expense") {
         const t = targets[String(raw.target || "")];
-        if (!t || !["direct_expense", "expense"].includes(t.group)) throw new EngineError(label + ": choose an expense account from the trial balance.");
+        if (!t || !["direct_expense", "expense"].includes(t.group)) throw new EngineError(label + ": choose an expense account from the trial balance (its Group must be " + GROUP_LABELS.direct_expense + " or " + GROUP_LABELS.expense + ").");
         adj.amount = r2(num(raw.amount, label + " amount"));
         if (adj.amount <= 0) throw new EngineError(label + ": amount must be greater than zero.");
         adj.target = t.key;
       } else if (typ === "depreciation") {
         const t = targets[String(raw.target || "")];
-        if (!t || t.group !== "fixed_asset") throw new EngineError(label + ": choose a fixed asset account.");
+        if (!t || t.group !== "fixed_asset") throw new EngineError(label + ": choose a fixed asset account (its Group must be " + GROUP_LABELS.fixed_asset + ").");
         adj.rate = num(raw.rate, label + " rate");
         adj.months = num(raw.months === undefined || raw.months === null ? 12 : raw.months, label + " months");
         if (adj.rate <= 0 || adj.rate > 100) throw new EngineError(label + ": rate must be between 0 and 100.");
@@ -187,9 +187,9 @@
         adj.target = t.key;
       } else if (typ === "credit_purchase") {
         const t = targets[String(raw.target || "")];
-        if (!t || t.group !== "fixed_asset") throw new EngineError(label + ": choose a fixed asset account.");
+        if (!t || t.group !== "fixed_asset") throw new EngineError(label + ": choose a fixed asset account (its Group must be " + GROUP_LABELS.fixed_asset + ").");
         const liab = targets[String(raw.liability || "")];
-        if (!liab || liab.group !== "current_liability") throw new EngineError(label + ": choose a creditor / current liability account.");
+        if (!liab || liab.group !== "current_liability") throw new EngineError(label + ": choose a creditor / current liability account (its Group must be " + GROUP_LABELS.current_liability + ").");
         adj.amount = r2(num(raw.amount, label + " amount"));
         if (adj.amount <= 0) throw new EngineError(label + ": purchase amount must be greater than zero.");
         adj.rate = num(raw.rate === undefined || raw.rate === null ? 0 : raw.rate, label + " depreciation rate");
@@ -205,7 +205,7 @@
         seenProvision = true;
         adj.rate = num(raw.rate, label + " rate");
         if (adj.rate < 0 || adj.rate > 100) throw new EngineError(label + ": rate must be between 0 and 100.");
-        if (!entries.some((e) => e.group === "debtor")) throw new EngineError(label + ": add a Sundry Debtors account first.");
+        if (!entries.some((e) => e.group === "debtor")) throw new EngineError(label + ": add a Sundry Debtors account first (its Group must be " + GROUP_LABELS.debtor + ").");
       } else if (typ === "manager_commission") {
         if (seenCommission) throw new EngineError("Use a single manager's commission adjustment.");
         seenCommission = true;
@@ -217,7 +217,7 @@
         if (entries.some((e) => e.group === "stock")) throw new EngineError(label + ": stock is already in the trial balance; remove one of the two.");
       } else if (typ === "accrued_income") {
         const t = targets[String(raw.target || "")];
-        if (!t || t.group !== "other_income") throw new EngineError(label + ": choose an other-income account.");
+        if (!t || t.group !== "other_income") throw new EngineError(label + ": choose an other-income account (its Group must be " + GROUP_LABELS.other_income + ").");
         adj.amount = r2(num(raw.amount, label + " amount"));
         if (adj.amount <= 0) throw new EngineError(label + ": amount must be greater than zero.");
         adj.target = t.key;

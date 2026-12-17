@@ -1,0 +1,342 @@
+"""Core tests for the accounting engine, dataset and generated HTML.
+
+Run:  python -m pytest -q
+"""
+from __future__ import annotations
+
+import csv
+import json
+from pathlib import Path
+
+import pytest
+
+import build
+from accounting_engine import EngineError, calculate
+
+
+# ---------------------------------------------------------------------------
+# Engine behaviour
+# ---------------------------------------------------------------------------
+def test_minimal_accounts_and_manager_commission_rounding():
+    tb = [
+        {"account": "Purchases", "debit": 60000, "credit": 0, "group": "purchases", "role": "purchases"},
+        {"account": "Salaries", "debit": 20000, "credit": 0, "group": "expense", "role": "salaries"},
+        {"account": "Bank", "debit": 50000, "credit": 0, "group": "cash_bank", "role": "bank"},
+        {"account": "Sales", "debit": 0, "credit": 100000, "group": "sales", "role": "sales"},
+        {"account": "Capital", "debit": 0, "credit": 30000, "group": "capital", "role": "capital"},
+    ]
+    sol = calculate(tb, [{"type": "manager_commission", "rate": 10}], proprietor="Test")
+    s = sol["summary"]
+    assert s["gross_profit"] == 40000
+    assert s["profit_before_commission"] == 20000
+    # 10% of profit after charging commission: 20,000 x 10 / 110 = 1,818.18 -> 1,818 (nearest rupee)
+    assert s["net_profit"] == 18182
+    assert s["current_liabilities"] == 1818
+    assert sol["profitAndLoss"]["total_debit"] == sol["profitAndLoss"]["total_credit"] == 40000
+    assert sol["balanceSheet"]["total_assets"] == sol["balanceSheet"]["total_liabilities"] == 50000
+    labels = [line["label"] for line in sol["profitAndLoss"]["debit"]]
+    assert "To Manager's Commission" in labels
+
+
+def test_featured_il12_matches_textbook_solution():
+    problems = build.load_dataset()
+    il12 = next(p for p in problems if p["id"] == "IL12")
+    s = il12["summary"]
+    assert s["total_debit"] == s["total_credit"] == 31882
+    assert s["gross_profit"] == 5544
+    assert s["profit_before_commission"] == 3650
+    assert s["net_profit"] == 3318
+    assert s["balance_sheet_total"] == 11512
+    assert s["current_assets"] == 6196 and s["current_liabilities"] == 2720
+
+    # Spot-check the balance sheet composition from the textbook page 256.
+    bs = il12["solution"]["balanceSheet"]
+    assets = {line["label"]: line["net"] for line in bs["assets"]}
+    liabilities = {line["label"]: line["net"] for line in bs["liabilities"]}
+    assert assets["Furniture"] == 756
+    assert assets["Machinery"] == 4360
+    assert liabilities["Creditors"] == 2300
+    assert liabilities["Vijeta Capital"] == 8792
+    assert len(il12["solution"]["workingNotes"]) == 10
+    # Manager's commission is rounded to the nearest rupee, not to paise.
+    pnl_lines = {line["label"]: line["net"] for line in il12["solution"]["profitAndLoss"]["debit"]}
+    assert pnl_lines["To Manager's Commission"] == 332
+
+
+def test_engine_rejects_invalid_inputs_with_clear_messages():
+    bad_group = [{"account": "X", "debit": 10, "credit": 0, "group": "nonsense", "role": "x"}]
+    with pytest.raises(EngineError, match="Unknown group"):
+        calculate(bad_group, [])
+
+    unbalanced = [
+        {"account": "Sales", "debit": 0, "credit": 100, "group": "sales", "role": "sales"},
+        {"account": "Cash", "debit": 90, "credit": 0, "group": "cash_bank", "role": "cash"},
+    ]
+    with pytest.raises(EngineError, match="out of balance"):
+        calculate(unbalanced, [])
+
+    good = [
+        {"account": "Sales", "debit": 0, "credit": 100, "group": "sales", "role": "sales"},
+        {"account": "Rent", "debit": 20, "credit": 0, "group": "expense", "role": "rent"},
+        {"account": "Cash", "debit": 80, "credit": 0, "group": "cash_bank", "role": "cash"},
+    ]
+    with pytest.raises(EngineError, match="Unknown adjustment type"):
+        calculate(good, [{"type": "bogus"}])
+    with pytest.raises(EngineError, match="amount must be greater than zero"):
+        calculate(good, [{"type": "outstanding_expense", "target": "rent", "amount": -5, "label": "O/s Rent"}])
+    with pytest.raises(EngineError, match="choose an expense account"):
+        calculate(good, [{"type": "outstanding_expense", "target": "missing", "amount": 5, "label": "O/s X"}])
+
+
+def test_wrong_side_amounts_suggest_the_right_group():
+    # Credit amount parked in a debit-balance group (the "Extra income as Cash / bank" mistake).
+    with pytest.raises(EngineError) as excinfo:
+        calculate([{"account": "Extra income", "debit": 0, "credit": 5000, "group": "cash_bank", "role": "extra_income"}], [])
+    message = str(excinfo.value)
+    assert "'Extra income' is in the 'Cash / bank' group, which only accepts a Debit balance" in message
+    assert "Other income (P&L), Direct income (Trading A/c) or Sales" in message
+    assert "keep it in Credit" in message
+
+    # Debit amount parked in a credit-balance group.
+    with pytest.raises(EngineError) as excinfo:
+        calculate([{"account": "Rent", "debit": 500, "credit": 0, "group": "sales", "role": "rent"}], [])
+    message = str(excinfo.value)
+    assert "'Rent' is in the 'Sales' group, which only accepts a Credit balance" in message
+    assert "Indirect expense (P&L), Purchases, Fixed asset or Cash / bank" in message
+    assert "keep it in Debit" in message
+
+    # Following the advice (credit amount + Other income group + matching debit) builds the statements.
+    tb = [
+        {"account": "Cash in Hand", "debit": 15000, "credit": 0, "group": "cash_bank", "role": "cash"},
+        {"account": "Capital", "debit": 0, "credit": 10000, "group": "capital", "role": "capital"},
+        {"account": "Extra income", "debit": 0, "credit": 5000, "group": "other_income", "role": "extra_income"},
+    ]
+    sol = calculate(tb, [])
+    assert sol["summary"]["net_profit"] == 5000
+    assert sol["summary"]["balance_sheet_total"] == 15000
+    assert "By Extra income" in [line["label"] for line in sol["profitAndLoss"]["credit"]]
+
+
+def test_adjustment_target_errors_name_the_required_group():
+    tb = [
+        {"account": "Sales", "debit": 0, "credit": 100, "group": "sales", "role": "sales"},
+        {"account": "Rent", "debit": 20, "credit": 0, "group": "expense", "role": "rent"},
+        {"account": "Cash", "debit": 80, "credit": 0, "group": "cash_bank", "role": "cash"},
+    ]
+    with pytest.raises(EngineError) as excinfo:
+        calculate(tb, [{"type": "outstanding_expense", "target": "cash", "amount": 5, "label": "O/s Rent"}])
+    assert "choose an expense account from the trial balance (its Group must be Direct expense (Trading A/c) or Indirect expense (P&L))" in str(excinfo.value)
+
+    with pytest.raises(EngineError) as excinfo:
+        calculate(tb, [{"type": "depreciation", "target": "cash", "rate": 10}])
+    assert "choose a fixed asset account (its Group must be Fixed asset)" in str(excinfo.value)
+
+    with pytest.raises(EngineError) as excinfo:
+        calculate(tb, [{"type": "credit_purchase", "target": "cash", "liability": "cash", "amount": 50, "rate": 10}])
+    assert "choose a fixed asset account (its Group must be Fixed asset)" in str(excinfo.value)
+
+    with pytest.raises(EngineError) as excinfo:
+        calculate(tb, [{"type": "provision_for_doubtful_debts", "rate": 5}])
+    assert "add a Sundry Debtors account first (its Group must be Sundry debtors)" in str(excinfo.value)
+
+    with pytest.raises(EngineError) as excinfo:
+        calculate(tb, [{"type": "accrued_income", "target": "rent", "amount": 10, "label": "Accrued"}])
+    assert "choose an other-income account (its Group must be Other income (P&L))" in str(excinfo.value)
+
+    # Fixed asset exists, but the creditor picker points at capital instead of a current liability.
+    cap_tb = [
+        {"account": "Machinery", "debit": 100, "credit": 0, "group": "fixed_asset", "role": "machinery"},
+        {"account": "Capital", "debit": 0, "credit": 100, "group": "capital", "role": "capital"},
+    ]
+    with pytest.raises(EngineError) as excinfo:
+        calculate(cap_tb, [{"type": "credit_purchase", "target": "machinery", "liability": "capital", "amount": 50, "rate": 10}])
+    assert "choose a creditor / current liability account (its Group must be Current liability)" in str(excinfo.value)
+
+
+def test_goods_drawings_and_closing_stock_rules():
+    tb = [
+        {"account": "Purchases", "debit": 50000, "credit": 0, "group": "purchases", "role": "purchases"},
+        {"account": "Sales", "debit": 0, "credit": 80000, "group": "sales", "role": "sales"},
+        {"account": "Debtors", "debit": 40000, "credit": 0, "group": "debtor", "role": "debtors"},
+        {"account": "Bank", "debit": 50000, "credit": 0, "group": "cash_bank", "role": "bank"},
+        {"account": "Capital", "debit": 0, "credit": 60000, "group": "capital", "role": "capital"},
+    ]
+    # Stock is NOT in this trial balance, so closing_stock must add both the Trading credit and the asset.
+    sol = calculate(tb, [
+        {"type": "closing_stock", "amount": 10000},
+        {"type": "goods_for_personal_use", "amount": 2000},
+    ])
+    assert sol["summary"]["gross_profit"] == 42000  # 80,000 - (50,000 - 2,000 + 10,000)
+    assert sol["summary"]["net_profit"] == 42000
+    # Capital falls by the drawings (2,000) and rises by net profit (42,000).
+    liabilities = {line["label"]: line["net"] for line in sol["balanceSheet"]["liabilities"]}
+    assert liabilities["Capital"] == 100000
+    assets = {line["label"]: line["net"] for line in sol["balanceSheet"]["assets"]}
+    assert assets["Closing Stock"] == 10000
+
+
+# ---------------------------------------------------------------------------
+# Dataset validation
+# ---------------------------------------------------------------------------
+def test_dataset_has_expected_problems_and_all_answers_are_consistent():
+    problems = build.load_dataset()
+    assert [p["id"] for p in problems] == ["IL12", "PS01", "PS06", "PS02", "PS03", "PS04", "PS05"]
+    assert len(problems) == 7
+    assert sum(len(p["adjustments"]) for p in problems) == 51
+    for p in problems:
+        fresh = calculate(p["trialBalance"], p["adjustments"], proprietor=p["proprietor"])
+        assert fresh == p["solution"], p["id"]
+        s = fresh["summary"]
+        assert abs(s["total_debit"] - s["total_credit"]) < 0.005, p["id"]
+        assert abs(fresh["balanceSheet"]["total_assets"] - fresh["balanceSheet"]["total_liabilities"]) < 0.005, p["id"]
+        assert abs(s["balance_sheet_total"] - fresh["balanceSheet"]["total_assets"]) < 0.005, p["id"]
+        assert p["adjustmentText"], p["id"]
+        assert p["concepts"] and p["difficulty"] in {"Easy", "Medium", "Hard"}
+
+
+def test_csv_columns_and_answers_json_roundtrip():
+    with build.DATA_CSV.open(encoding="utf-8", newline="") as fh:
+        reader = csv.DictReader(fh)
+        assert reader.fieldnames == build.REQUIRED_COLUMNS
+        rows = list(reader)
+    assert len(rows) == 7
+    for row in rows:
+        stored = json.loads(row["answers_json"])
+        fresh = calculate(json.loads(row["trial_balance_json"]), json.loads(row["adjustments_json"]), proprietor=row["proprietor"])
+        assert stored == fresh
+        assert float(row["net_profit"]) == fresh["summary"]["net_profit"]
+        assert float(row["total_debit"]) == fresh["summary"]["total_debit"]
+
+
+def test_load_dataset_reports_bad_rows(tmp_path: Path):
+    with build.DATA_CSV.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    bad = dict(rows[0])
+    bad["id"] = "BROKEN"
+    bad["trial_balance_json"] = "{not valid json"
+    bad_path = tmp_path / "bad.csv"
+    with bad_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=build.REQUIRED_COLUMNS)
+        writer.writeheader()
+        writer.writerow(bad)
+    with pytest.raises(SystemExit) as excinfo:
+        build.load_dataset(bad_path)
+    message = str(excinfo.value)
+    assert "Dataset validation failed" in message
+    assert "BROKEN" in message and "invalid JSON" in message
+
+
+def test_load_dataset_detects_stale_answers(tmp_path: Path):
+    with build.DATA_CSV.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    bad = dict(rows[0])
+    bad["net_profit"] = "999999"
+    bad_path = tmp_path / "stale.csv"
+    with bad_path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=build.REQUIRED_COLUMNS)
+        writer.writeheader()
+        writer.writerow(bad)
+    with pytest.raises(SystemExit, match="net_profit=999999.0"):
+        build.load_dataset(bad_path)
+
+
+# ---------------------------------------------------------------------------
+# Rendered HTML
+# ---------------------------------------------------------------------------
+@pytest.fixture(scope="module")
+def problems():
+    return build.load_dataset()
+
+
+def test_home_and_navigation_render(problems):
+    html = build.render_home(problems)
+    assert "<title>Final Accounts Studio · LedgerLab</title>" in html
+    assert "assets/styles.css" in html and "assets/app.js" in html and "assets/engine.js" in html
+    assert 'class="active" aria-current="page">Home</a>' in html
+    for href in ("browse.html", "calculator.html", "insights.html", "problems/IL12.html"):
+        assert href in html
+    assert "₹31,882" in html and "₹5,544" in html and "₹3,318" in html
+
+
+def test_problem_page_renders_statements_and_escapes_correctly(problems):
+    il12 = problems[0]
+    html = build.render_problem(il12, problems)
+    assert "../assets/styles.css" in html and "../calculator.html?problem=IL12" in html
+    assert "Trading Account" in html and "Balance Sheet" in html
+    assert "Profit &amp; Loss Account</h3>" in html
+    assert "Profit &amp;amp; Loss" not in html  # no double escaping
+    assert 'data-chart-problem="IL12"' in html
+    assert html.count("sheet card") == 3
+    assert html.count("note-card") == 10
+    assert html.count("adjustment-list") == 1 and html.count("<li>") == 7
+    # next link on the first problem points to the second
+    assert 'href="PS01.html"' in html
+
+
+def test_last_problem_has_no_next_link(problems):
+    html = build.render_problem(problems[-1], problems)
+    assert "Next problem" not in html
+    assert 'href="PS04.html"' in html
+    assert "Previous problem" in html
+
+
+def test_browse_calculator_and_insights_pages_have_required_hooks(problems):
+    browse = build.render_browse(problems)
+    for hook in ("datasetFileInput", "uploadZone", "searchInput", "difficultyFilter", "topicFilter",
+                 "conceptFilter", "sortSelect", "pageSizeSelect", "problemTableBody", "pagination",
+                 "uploadMessages", "datasetStatus", "browseStats"):
+        assert f'id="{hook}"' in browse, hook
+    assert "data/accounting_dataset.csv" in browse and "data/upload_trial_balance_template.csv" in browse
+
+    calc = build.render_calculator()
+    for hook in ("calcExample", "calcResetBtn", "tbUploadBtn", "tbFileInput", "tbDownloadBtn",
+                 "tbAddRowBtn", "tbBody", "tbTotals", "adjTypeSelect", "adjAddBtn", "adjList", "calcOutput"):
+        assert f'id="{hook}"' in calc, hook
+
+    ins = build.render_insights()
+    for hook in ("insightsApp", "insightsStatus", "insightsEmpty", "insightsContent", "insightStats",
+                 "profitChart", "marginChart", "donutProblem", "donutSide", "donutChart", "adjustChart",
+                 "difficultyChart", "conceptChart"):
+        assert f'id="{hook}"' in ins, hook
+
+
+def test_render_data_js_is_safe_for_script_tags(problems):
+    fake = dict(problems[0])
+    fake["title"] = "Bad </script><script>alert(1)</script> title"
+    js = build.render_data_js([fake])
+    assert js.startswith("/* Generated by build.py")
+    assert "window.ACCOUNTING_DATA = " in js
+    assert "</script>" not in js
+    payload = js.split("window.ACCOUNTING_DATA = ", 1)[1].rstrip().rstrip(";")
+    parsed = json.loads(payload)
+    assert parsed["problems"][0]["title"] == fake["title"]
+
+
+def test_build_site_writes_all_pages_into_target(problems, tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(build, "SITE", tmp_path)
+    build.build_site(problems)
+    expected = ["index.html", "browse.html", "calculator.html", "insights.html",
+                "assets/styles.css", "assets/engine.js", "assets/app.js", "assets/data.js",
+                "data/accounting_dataset.csv", "data/upload_trial_balance_template.csv"]
+    expected += [f"problems/{p['id']}.html" for p in problems]
+    for rel in expected:
+        path = tmp_path / rel
+        assert path.exists() and path.stat().st_size > 0, rel
+    data_js = (tmp_path / "assets" / "data.js").read_text(encoding="utf-8")
+    data = json.loads(data_js.split("window.ACCOUNTING_DATA = ", 1)[1].rstrip().rstrip(";"))
+    assert [p["id"] for p in data["problems"]] == [p["id"] for p in problems]
+    assert '"summary"' in data_js and '"trialBalance"' in data_js
+    # Every generated page references engine, data and app scripts.
+    for rel in ["index.html", "browse.html", "calculator.html", "insights.html", "problems/IL12.html"]:
+        page = (tmp_path / rel).read_text(encoding="utf-8")
+        assert "assets/engine.js" in page and "assets/data.js" in page and "assets/app.js" in page
+
+
+def test_rebuild_removes_stale_problem_pages(problems, tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(build, "SITE", tmp_path)
+    (tmp_path / "problems").mkdir(parents=True, exist_ok=True)
+    stale = tmp_path / "problems" / "OLD99.html"
+    stale.write_text("stale", encoding="utf-8")
+    build.build_site(problems)
+    assert not stale.exists()
+    assert (tmp_path / "problems" / "IL12.html").exists()

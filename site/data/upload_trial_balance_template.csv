@@ -1,0 +1,13 @@
+account,debit,credit,group,role
+Purchases,50000,,purchases,purchases
+Sales,,90000,sales,sales
+Wages,9000,,direct_expense,wages
+Carriage,1000,,direct_expense,carriage
+Salaries,12000,,expense,salaries
+Rent,6000,,expense,rent
+Capital,,30000,capital,capital
+Sundry Debtors,25000,,debtor,sundry_debtors
+Sundry Creditors,,8000,current_liability,sundry_creditors
+Cash in Hand,5000,,cash_bank,cash
+Bank,10000,,cash_bank,bank
+Furniture,10000,,fixed_asset,furniture

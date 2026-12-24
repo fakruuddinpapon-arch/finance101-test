@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static LedgerLab site from data/accounting_dataset.csv.
+"""Build the static Corporate Junior Accountant Work Portfolio site from data/accounting_dataset.csv.
 
 Usage:
     python build.py
@@ -170,7 +170,7 @@ def load_dataset(path: Path = DATA_CSV) -> list[dict]:
                 "currency": (row.get("currency") or "INR").strip(),
                 "difficulty": difficulty,
                 "topic": (row.get("topic") or "Final Accounts").strip(),
-                "source": (row.get("source") or "LedgerLab").strip(),
+                "source": (row.get("source") or "Work Portfolio").strip(),
                 "concepts": [x.strip() for x in (row.get("concepts") or "").split("|") if x.strip()],
                 "scenario": (row.get("scenario") or "").strip(),
                 "adjustmentText": adjustment_text,
@@ -210,9 +210,9 @@ def site_header(active: str, base: str) -> str:
     return (
         '<header class="site-header">'
         '<div class="container nav">'
-        f'<a class="brand" href="{base}index.html" aria-label="LedgerLab home">'
+        f'<a class="brand" href="{base}index.html" aria-label="Corporate Junior Accountant Work Portfolio home">'
         f'<span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">LedgerLab</span><span class="brand-sub">Final Accounts Studio</span></span>'
+        '<span><span class="brand-name">Corporate Junior Accountant</span><span class="brand-sub">Work Portfolio</span></span>'
         '</a>'
         f'<nav class="nav-links" aria-label="Primary">{links}</nav>'
         '<div class="nav-cta">'
@@ -232,26 +232,27 @@ def site_footer(base: str) -> str:
         '<div class="footer-grid">'
         '<div class="footer-brand">'
         f'<a class="brand" href="{base}index.html"><span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">LedgerLab</span><span class="brand-sub">Final Accounts Studio</span></span></a>'
+        '<span><span class="brand-name">Corporate Junior Accountant</span><span class="brand-sub">Work Portfolio</span></span></a>'
         '<p>A study-ready accounting dataset and calculator. Read the question, follow each T-account, then change the numbers yourself to see how the statements respond.</p>'
         '</div>'
         f'<div class="footer-links">{links}</div>'
         '</div>'
         '<div class="footer-meta"><span>Built with Python + vanilla JavaScript — no trackers, no CDN, works offline.</span>'
-        '<span>Illustration 12 transcribed from supplied textbook photos; practice sets are original LedgerLab problems.</span></div>'
+        '<span>Illustration 12 transcribed from supplied textbook photos; practice sets are original Corporate Junior Accountant Work Portfolio problems.</span></div>'
         '</div></footer>'
     )
 
 
 def page(title: str, description: str, active: str, base: str, body: str, body_class: str = "") -> str:
-    full_title = title if title.startswith("LedgerLab") else f"{title} · LedgerLab"
+    brand = "Corporate Junior Accountant Work Portfolio"
+    full_title = title if title.startswith(brand) else f"{title} · {brand}"
     cls = f' class="{body_class}"' if body_class else ""
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
-        f'<meta name="theme-color" content="#1d5a43">\n'
+        f'<meta name="theme-color" content="#0c4e39">\n'
         f'<link rel="icon" href="{FAVICON}">\n'
         f'<link rel="stylesheet" href="{base}assets/styles.css">\n'
         '</head>\n'
@@ -480,7 +481,7 @@ def render_home(problems: list[dict]) -> str:
       </div>
 
       <div class="stats-strip">
-        <div class="stat-cell"><div class="stat-num">{len(problems)}</div><div class="stat-label">Solved final-account sets, from Easy to Hard</div></div>
+        <div class="stat-cell"><div class="stat-num">{len(problems)}</div><div class="stat-label">Solved final-account sets, friendly for beginners</div></div>
         <div class="stat-cell"><div class="stat-num">{total_adjustments}</div><div class="stat-label">Year-end adjustments applied by the engine</div></div>
         <div class="stat-cell"><div class="stat-num">9</div><div class="stat-label">Structured adjustment types you can add live</div></div>
         <div class="stat-cell"><div class="stat-num">{balanced} / {len(problems)}</div><div class="stat-label">Balance sheets that tie to the rupee</div></div>
@@ -576,7 +577,7 @@ def render_home(problems: list[dict]) -> str:
     </div>
   </section>
 </main>'''
-    return page("Final Accounts Studio", "Solved final accounts problems, a live auto-calculator, CSV uploads and visual insights — built from one open accounting dataset.", "home", "", body)
+    return page("Corporate Junior Accountant Work Portfolio", "Solved final accounts problems, a live auto-calculator, CSV uploads and visual insights — built from one open accounting dataset.", "home", "", body)
 
 
 # ---------------------------------------------------------------------------
@@ -995,7 +996,7 @@ def main() -> None:
     problems = load_dataset()
     build_site(problems)
     total_adj = sum(len(p["adjustments"]) for p in problems)
-    print(f"Built LedgerLab site in {SITE}")
+    print(f"Built Corporate Junior Accountant Work Portfolio site in {SITE}")
     print(f"  Problems:    {len(problems)} ({', '.join(p['id'] for p in problems)})")
     print(f"  Adjustments: {total_adj}")
     for p in problems:

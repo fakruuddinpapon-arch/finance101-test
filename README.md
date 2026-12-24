@@ -1,8 +1,8 @@
-# LedgerLab — Final Accounts Studio
+# Corporate Junior Accountant Work Portfolio
 
 An accounting dataset, a Python static-site generator, and a zero-dependency browser app for learning final accounts.
 
-The built-in dataset contains **7 complete problems**: Illustration 12 (Vijeta Shop, transcribed from the supplied textbook photos) and six original LedgerLab practice sets. Every problem stores a trial balance, structured year-end adjustments and a fully calculated solution (Trading Account, Profit & Loss Account, Balance Sheet, summary ratios and working notes).
+The built-in dataset contains **7 complete problems**: Illustration 12 (Vijeta Shop, transcribed from the supplied textbook photos) and six original Corporate Junior Accountant Work Portfolio practice sets. Every problem stores a trial balance, structured year-end adjustments and a fully calculated solution (Trading Account, Profit & Loss Account, Balance Sheet, summary ratios and working notes).
 
 The generated site turns that CSV into a polished multi-page website with:
 
@@ -233,4 +233,4 @@ Capital,,30000,capital,capital
 ## Attribution
 
 - **Illustration 12 (Vijeta Shop)** is transcribed from the supplied textbook photos (question, adjustments and solution on pp. 255–256). The dataset presents the textbook solution; minor rounding follows the textbook as described above.
-- **PS01–PS06** are original practice sets written for LedgerLab, not taken from any textbook.
+- **PS01–PS06** are original practice sets written for the Corporate Junior Accountant Work Portfolio, not taken from any textbook.

@@ -1,4 +1,4 @@
-/* LedgerLab shared browser app: dataset explorer, calculator, charts, uploads. */
+/* Corporate Junior Accountant Work Portfolio shared browser app: dataset explorer, calculator, charts, uploads. */
 (function () {
   "use strict";
 
@@ -6,9 +6,9 @@
   const DATA = window.ACCOUNTING_DATA || { problems: [] };
   const BUILTIN = (DATA.problems || []).map((p) => Object.assign({}, p, { custom: false }));
   const STORAGE_KEY = "ledgerlab.dataset.v1";
-  const COLORS = { green: "#1d5a43", greenBright: "#2e7a5c", amber: "#b96d22", amberLight: "#e2b164",
-    blue: "#355d7c", red: "#ab4434", ink: "#18261e", soft: "#e1eee6", line: "#ddd4c3", faint: "#7e8a81",
-    sky: "#6f9fbd", sand: "#d9b37a" };
+  const COLORS = { green: "#0c4e39", greenBright: "#127a53", amber: "#c07814", amberLight: "#d8962a",
+    blue: "#22497f", red: "#a52f2f", ink: "#12251d", soft: "#d9efe3", line: "#d8c8ab", faint: "#7b877e",
+    sky: "#5c93b8", sand: "#d6a243" };
   const BASE = (document.body && document.body.dataset.base) || "";
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));

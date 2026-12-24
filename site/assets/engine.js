@@ -1,4 +1,4 @@
-/* LedgerLab browser accounting engine. Mirrors accounting_engine.py. */
+/* Corporate Junior Accountant Work Portfolio browser accounting engine. Mirrors accounting_engine.py. */
 (function (global) {
   "use strict";
 

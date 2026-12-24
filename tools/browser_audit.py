@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional browser audit for the generated LedgerLab site (Chrome DevTools Protocol).
+"""Optional browser audit for the generated Corporate Junior Accountant Work Portfolio site (Chrome DevTools Protocol).
 
 Requirements (development only): Google Chrome, Python packages `requests` and
 `websockets`. This is not needed to build or use the site.
@@ -184,14 +184,14 @@ def main():
             time.sleep(0.3)
             s1 = c.evaluate("({rows: document.querySelectorAll('#problemTableBody tr').length, text: document.querySelector('#problemTableBody').innerText})")
             check("search 'commission' finds 3 problems", s1["rows"] == 3 and all(x in s1["text"] for x in ("IL12", "PS02", "PS05")), s1)
-            c.evaluate("""(() => { const i = document.getElementById('searchInput'); i.value = ''; i.dispatchEvent(new Event('input', {bubbles:true})); const d = document.getElementById('difficultyFilter'); d.value = 'hard'; d.dispatchEvent(new Event('change', {bubbles:true})); })()""")
+            c.evaluate("""(() => { const i = document.getElementById('searchInput'); i.value = ''; i.dispatchEvent(new Event('input', {bubbles:true})); const d = document.getElementById('difficultyFilter'); d.value = 'easy'; d.dispatchEvent(new Event('change', {bubbles:true})); })()""")
             time.sleep(0.3)
-            s2 = c.evaluate("({rows: document.querySelectorAll('#problemTableBody tr').length, text: document.querySelector('#problemTableBody').innerText, ids: [...document.querySelectorAll('#problemTableBody .id-chip')].map(x=>x.textContent)})")
-            check("difficulty=hard returns IL12 + PS05", s2["rows"] == 2 and s2["ids"] == ["IL12", "PS05"], s2)
-            c.evaluate("""(() => { const f = document.getElementById('conceptFilter'); f.value = 'Goods Drawings'; f.dispatchEvent(new Event('change', {bubbles:true})); })()""")
+            s2 = c.evaluate("({rows: document.querySelectorAll('#problemTableBody tr').length, count: document.getElementById('resultCount').textContent, text: document.querySelector('#problemTableBody').innerText, ids: [...document.querySelectorAll('#problemTableBody .id-chip')].map(x=>x.textContent)})")
+            check("difficulty=easy returns all 7 problems", s2["rows"] == 4 and "7 problems" in s2["count"], s2)
+            c.evaluate("""(() => { const f = document.getElementById('conceptFilter'); f.value = "Manager's Commission"; f.dispatchEvent(new Event('change', {bubbles:true})); })()""")
             time.sleep(0.2)
             s3 = c.evaluate("({ids: [...document.querySelectorAll('#problemTableBody .id-chip')].map(x=>x.textContent), count: document.getElementById('resultCount').textContent})")
-            check("concept filter narrows further", s3["ids"] == ["IL12", "PS05"], s3)
+            check("concept filter narrows further", s3["ids"] == ["IL12", "PS02", "PS05"], s3)
             c.evaluate("document.getElementById('clearFiltersBtn').click()")
             check("clear filters restores all 7 (4 rows on page 1)", c.evaluate("document.querySelectorAll('#problemTableBody tr').length") == 4)
 

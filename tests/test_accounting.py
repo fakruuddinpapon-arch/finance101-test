@@ -250,7 +250,7 @@ def problems():
 
 def test_home_and_navigation_render(problems):
     html = build.render_home(problems)
-    assert "<title>Final Accounts Studio · LedgerLab</title>" in html
+    assert "<title>Corporate Junior Accountant Work Portfolio</title>" in html
     assert "assets/styles.css" in html and "assets/app.js" in html and "assets/engine.js" in html
     assert 'class="active" aria-current="page">Home</a>' in html
     for href in ("browse.html", "calculator.html", "insights.html", "problems/IL12.html"):

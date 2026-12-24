@@ -2,7 +2,7 @@
 
 Run:  python tools/seed_dataset.py
 The seven problems include the textbook Illustration 12 (transcribed from the
-supplied photos) and six original LedgerLab practice sets. Every answer is
+supplied photos) and six original Work Portfolio practice sets. Every answer is
 computed by accounting_engine.calculate, so the CSV is self-consistent.
 """
 from __future__ import annotations
@@ -44,7 +44,7 @@ PROBLEMS.append({
     "proprietor": "Vijeta",
     "period_end": "31 March 2016",
     "currency": "INR",
-    "difficulty": "Hard",
+    "difficulty": "Easy",
     "topic": "Comprehensive Final Accounts",
     "source": "Illustration 12 · textbook pp. 255–256 (transcribed from supplied photos)",
     "concepts": ["Trial Balance", "Outstanding Expenses", "Prepaid Expenses", "Credit Purchase",
@@ -112,7 +112,7 @@ PROBLEMS.append({
     "currency": "INR",
     "difficulty": "Easy",
     "topic": "Introduction to Final Accounts",
-    "source": "Practice Set 01 · LedgerLab original",
+    "source": "Practice Set 01 · Work Portfolio original",
     "concepts": ["Trial Balance", "Outstanding Expenses", "Prepaid Expenses", "Depreciation",
                  "Provision for Doubtful Debts", "Goods Drawings"],
     "scenario": "The following trial balance was extracted from the books of Sunrise Traders as on "
@@ -166,7 +166,7 @@ PROBLEMS.append({
     "currency": "INR",
     "difficulty": "Easy",
     "topic": "Depreciation & Drawings",
-    "source": "Practice Set 06 · LedgerLab original",
+    "source": "Practice Set 06 · Work Portfolio original",
     "concepts": ["Trial Balance", "Outstanding Expenses", "Prepaid Expenses", "Depreciation",
                  "Goods Drawings"],
     "scenario": "Gomti Sweets is a sole proprietorship run by Gomti Devi. From the trial balance "
@@ -213,9 +213,9 @@ PROBLEMS.append({
     "proprietor": "Meera Nair",
     "period_end": "31 March 2025",
     "currency": "INR",
-    "difficulty": "Medium",
+    "difficulty": "Easy",
     "topic": "Fixed Assets & Commission",
-    "source": "Practice Set 02 · LedgerLab original",
+    "source": "Practice Set 02 · Work Portfolio original",
     "concepts": ["Trial Balance", "Outstanding Expenses", "Prepaid Expenses", "Credit Purchase",
                  "Depreciation", "Provision for Doubtful Debts", "Goods Drawings",
                  "Manager's Commission"],
@@ -275,9 +275,9 @@ PROBLEMS.append({
     "proprietor": "Kiran Patel",
     "period_end": "31 March 2025",
     "currency": "INR",
-    "difficulty": "Medium",
+    "difficulty": "Easy",
     "topic": "Provisions & Accruals",
-    "source": "Practice Set 03 · LedgerLab original",
+    "source": "Practice Set 03 · Work Portfolio original",
     "concepts": ["Trial Balance", "Outstanding Expenses", "Prepaid Expenses", "Depreciation",
                  "Provision for Doubtful Debts", "Goods Drawings"],
     "scenario": "The books of Kiran Hardware, owned by Kiran Patel, showed the following balances "
@@ -329,9 +329,9 @@ PROBLEMS.append({
     "proprietor": "Neelam Joshi",
     "period_end": "31 March 2026",
     "currency": "INR",
-    "difficulty": "Medium",
+    "difficulty": "Easy",
     "topic": "Stock & Accrued Income",
-    "source": "Practice Set 04 · LedgerLab original",
+    "source": "Practice Set 04 · Work Portfolio original",
     "concepts": ["Trial Balance", "Closing Stock", "Outstanding Expenses", "Prepaid Expenses",
                  "Depreciation", "Accrued Income", "Goods Drawings"],
     "scenario": "Neelam Stationers is owned by Neelam Joshi. The following trial balance was taken "
@@ -384,9 +384,9 @@ PROBLEMS.append({
     "proprietor": "Arjun Verma",
     "period_end": "31 March 2026",
     "currency": "INR",
-    "difficulty": "Hard",
+    "difficulty": "Easy",
     "topic": "Comprehensive Final Accounts",
-    "source": "Practice Set 05 · LedgerLab original",
+    "source": "Practice Set 05 · Work Portfolio original",
     "concepts": ["Trial Balance", "Outstanding Expenses", "Prepaid Expenses", "Credit Purchase",
                  "Depreciation", "Provision for Doubtful Debts", "Goods Drawings",
                  "Manager's Commission"],

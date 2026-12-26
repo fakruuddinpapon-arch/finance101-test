@@ -277,6 +277,15 @@ def test_home_and_navigation_render(problems):
     assert "mailto:fakruuddinpapon@gmail.com" in html
     assert "https://linkedin.com/in/fakru-uddin-papon-635884412" in html
     assert "https://github.com/fakruuddinpapon-arch" in html
+    # Social channels: Papon From BD.
+    assert html.count("https://www.instagram.com/paponfrombd/") >= 3
+    assert html.count("https://www.facebook.com/paponfrombd") >= 3
+    assert html.count("https://www.youtube.com/@paponfrombd") >= 3
+    assert "Papon From BD" in html
+    # Real portrait is now supplied; the placeholder remains the documented fallback.
+    assert build.profile_image_name() == "profile.jpg"
+    assert 'src="assets/profile.jpg"' in html
+    assert 'src="assets/profile-placeholder.svg"' not in html
     assert "assets/analytics/revenue_profit_trend.svg" in html
     assert "assets/analytics/sample_financials.csv" in html
     assert "assets/analytics_demo.py" in html
@@ -300,6 +309,10 @@ def test_resume_page_renders_only_supplied_facts():
         assert project in html, project
     for skill in ("NumPy", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets"):
         assert skill in html, skill
+    for url in ("https://www.instagram.com/paponfrombd/", "https://www.facebook.com/paponfrombd",
+                "https://www.youtube.com/@paponfrombd"):
+        assert url in html, url
+    assert "Papon From BD" in html
 
 
 def test_generated_resume_and_analytics_assets_exist():
@@ -313,6 +326,10 @@ def test_generated_resume_and_analytics_assets_exist():
         svg = (build.ASSETS / "analytics" / name).read_text(encoding="utf-8")
         assert "<svg" in svg
     assert (build.ASSETS / "profile-placeholder.svg").exists()
+    assert (build.ASSETS / "profile.jpg").exists()
+    from PIL import Image
+    with Image.open(build.ASSETS / "profile.jpg") as portrait:
+        assert portrait.size == (359, 359)
     assert (build.ASSETS / "portfolio.js").exists()
 
 
@@ -375,7 +392,7 @@ def test_build_site_writes_all_pages_into_target(problems, tmp_path: Path, monke
     build.build_site(problems)
     expected = ["index.html", "browse.html", "calculator.html", "insights.html", "resume.html",
                 "assets/styles.css", "assets/engine.js", "assets/app.js", "assets/portfolio.js",
-                "assets/data.js", "assets/profile-placeholder.svg",
+                "assets/data.js", "assets/profile-placeholder.svg", "assets/profile.jpg",
                 "assets/Fakru_Uddin_Papon_Resume.pdf", "assets/analytics_demo.py",
                 "assets/analytics/analytics_metrics.json", "assets/analytics/sample_financials.csv",
                 "assets/analytics/revenue_profit_trend.svg", "assets/analytics/margin_trend.svg",

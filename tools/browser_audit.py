@@ -165,6 +165,10 @@ def main():
               ids: ['home','about','education','skills','projects','analytics','ai-automation','creative','resume','contact','studio'].filter(id => !!document.getElementById(id)),
               projects: [...document.querySelectorAll('.project-card h3')].map(x => x.textContent.trim()),
               resumeLinks: [...document.querySelectorAll('a[download]')].map(a => a.getAttribute('href')),
+              portrait: (() => { const i = document.querySelector('.pf-portrait'); return i ? {src: i.getAttribute('src'), w: i.naturalWidth, done: i.complete} : null; })(),
+              socials: ['https://www.instagram.com/paponfrombd/', 'https://www.facebook.com/paponfrombd',
+                        'https://www.youtube.com/@paponfrombd'].map(u => [...document.querySelectorAll('a[href="' + u + '"]')].length),
+              paponFromBd: document.body.innerText.includes('Papon From BD'),
               overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             }))()""")
             check("portfolio sections render with personal title", "Fakru Uddin Papon" in portfolio["title"] and len(portfolio["ids"]) == 11,
@@ -176,6 +180,11 @@ def main():
                   "assets/Fakru_Uddin_Papon_Resume.pdf" in portfolio["resumeLinks"]
                   and "assets/analytics_demo.py" in portfolio["resumeLinks"]
                   and "assets/analytics/sample_financials.csv" in portfolio["resumeLinks"], portfolio["resumeLinks"])
+            check("real profile portrait loads in the hero",
+                  portfolio["portrait"] is not None and portfolio["portrait"]["src"] == "assets/profile.jpg"
+                  and portfolio["portrait"]["done"] and portfolio["portrait"]["w"] == 359, portfolio["portrait"])
+            check("Instagram, Facebook and YouTube links for Papon From BD appear in hero, contact and footer",
+                  all(n >= 3 for n in portfolio["socials"]) and portfolio["paponFromBd"], portfolio["socials"])
             check("desktop index has no horizontal overflow", portfolio["overflow"] <= 1, portfolio["overflow"])
 
             tabs = c.evaluate("""(() => {

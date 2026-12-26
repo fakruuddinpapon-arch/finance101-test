@@ -9,6 +9,8 @@ A premium personal portfolio for **Fakru Uddin Papon** — third-year Bachelor's
 - Education: Bachelor's in Accounting & Finance, Third Year Student
 - Experience: Academic Projects Only (no certificates, roles or results are invented)
 - Contact: `fakruuddinpapon@gmail.com` · [LinkedIn](https://linkedin.com/in/fakru-uddin-papon-635884412) · [GitHub](https://github.com/fakruuddinpapon-arch)
+- Social channels (**Papon From BD**): [Instagram](https://www.instagram.com/paponfrombd/) · [Facebook](https://www.facebook.com/paponfrombd) · [YouTube](https://www.youtube.com/@paponfrombd)
+- Live portfolio: [https://fakruuddinpapon-arch.github.io/finance101-test/](https://fakruuddinpapon-arch.github.io/finance101-test/)
 
 **Portfolio sections on the homepage:** Home, About Me, Education, Technical Skills (interactive dashboard with Accounting & Finance, Programming & Data Analysis, AI & Automation and Creative Skills), Accounting & Finance Projects, Python & Data Analytics Projects (real NumPy/Pandas/Matplotlib.pyplot showcase), AI & Automation, Creative Portfolio, Resume Download, Contact — followed by the preserved **PAPON LedgerWorks** live accounting lab.
 
@@ -18,7 +20,7 @@ The built-in accounting dataset still contains **7 complete problems**: Illustra
 
 The generated site turns that CSV into a polished multi-page website with:
 
-- **Personal portfolio** (`site/index.html`, `site/resume.html`) — dark forest green / ivory / gold design, portrait card (photo or monogram fallback), skills dashboard, project cards, analytics showcase, resume PDF download and contact section.
+- **Personal portfolio** (`site/index.html`, `site/resume.html`) — dark forest green / ivory / gold design, real portrait card (`assets/profile.jpg`, with monogram fallback), skills dashboard, project cards, analytics showcase, resume PDF download, contact section and the **Papon From BD** social channels (Instagram, Facebook, YouTube).
 - **Solved library** (`site/browse.html` and `site/problems/<id>.html`) — question, trial balance, adjustments, T-format statements, working notes, charts, search/filter/sort/pagination.
 - **Dataset upload** (on Browse) — load your own dataset CSV; every row is validated and recalculated live in the browser, saved locally, then usable across Browse, Insights and Calculator.
 - **Auto-calculator** (`site/calculator.html`) — edit any trial-balance row, add/remove adjustments, upload/export a trial-balance CSV and watch all statements, ratios, charts and notes update live.
@@ -47,15 +49,13 @@ python build.py
 start site\index.html
 ```
 
-### Add your real profile photo
+### Profile photo
 
-The chat attachment is not stored in the repository. To replace the branded **FP** monogram placeholder with the real LinkedIn portrait, save it as:
+Your supplied portrait is stored at **`assets/profile.jpg`** (cropped to a clean 359×359 square) and is used in the hero portrait card, the `Person` structured data and the social preview. Rebuild with `python build.py` after replacing it.
 
-```
-assets/profile.jpg
-```
-
-(JPG, PNG or WebP all work — `profile.jpg`, `profile.jpeg`, `profile.png`, `profile.webp`.) Rebuild with `python build.py`; `build.py` detects the file, uses it in the hero portrait card and copies it to `site/assets/`. Delete or rename the file to fall back to `assets/profile-placeholder.svg`. Update the CSS `object-position` on `.pf-portrait` if you want to adjust the crop.
+- Any of `profile.jpg`, `profile.jpeg`, `profile.png` or `profile.webp` in `assets/` is detected automatically (searched in that order).
+- `assets/profile-placeholder.svg` is the branded **FP** monogram fallback used only when no portrait file exists.
+- The hero card uses `object-fit: cover; object-position: center 22%` on `.pf-portrait`; adjust that rule in `assets/styles.css` if a future photo needs a different crop.
 
 For the most consistent browser-storage behaviour across browsers, serve the generated folder locally instead:
 
@@ -76,15 +76,17 @@ Run the optional browser audit (needs Google Chrome, `requests` and `websockets`
 python tools/browser_audit.py
 ```
 
-It drives headless Chrome through checks covering the portfolio sections, six projects, interactive skill tabs, loaded Matplotlib charts, copy-email feedback, resume page/PDF links, filters, pagination, dataset upload/reload, live calculator edits, wrong-side group and adjustment-account guidance, error handling, CSV import and mobile overflow on every page, and saves screenshots to the OS temp folder (`.../Temp/opencode/shots`).
+It drives headless Chrome through 66 checks covering the portfolio sections, real portrait loading, six projects, Instagram/Facebook/YouTube links for Papon From BD, interactive skill tabs, loaded Matplotlib charts, copy-email feedback, resume page/PDF links, filters, pagination, dataset upload/reload, live calculator edits, wrong-side group and adjustment-account guidance, error handling, CSV import and mobile overflow on every page, and saves screenshots to the OS temp folder (`.../Temp/opencode/shots`).
 
-### GitHub Pages preview (not deployed automatically)
+### GitHub Pages deployment
 
-The repository already includes a prepared workflow at `.github/workflows/pages.yml` and `build.py` writes `site/robots.txt`, `site/sitemap.xml` and `site/.nojekyll`. **Nothing is pushed or published without explicit approval.** When approved:
+The site is deployed with GitHub Pages from the `main` branch via **`.github/workflows/pages.yml`**:
 
-1. Repo **Settings → Pages → Build and deployment → Source**: choose **GitHub Actions** (or deploy the `site/` folder from the `main` branch).
-2. Push to `main`; the workflow runs `tools/analytics_demo.py`, `tools/make_resume.py`, `build.py`, tests, and uploads `site/` as the Pages artifact.
-3. Confirm the live URL matches `SITE_URL` in `build.py` (`https://fakruuddinpapon-arch.github.io/finance101-test/`) and update it there first if the repository or custom domain changes.
+- **Live URL:** [https://fakruuddinpapon-arch.github.io/finance101-test/](https://fakruuddinpapon-arch.github.io/finance101-test/)
+- The workflow runs on every push to `main` and can also be started manually (`workflow_dispatch`). It installs the Python build dependencies, regenerates the analytics showcase and resume PDF, runs `python build.py`, runs `python -m pytest -q`, enables/verifies Pages (`actions/configure-pages@v5` with `enablement: true`), uploads `site/` as the Pages artifact and deploys it with `actions/deploy-pages@v4`.
+- `build.py` writes `site/robots.txt`, `site/sitemap.xml` and `site/.nojekyll`, and every generated page has a canonical URL, Open Graph/Twitter metadata and `Person` JSON-LD.
+- If the repository name or domain changes, update `SITE_URL` at the top of `build.py` and rebuild before pushing.
+- Repository **Settings → Pages → Build and deployment → Source** must remain **GitHub Actions**.
 
 For a manual local preview of the exact published folder: `python -m http.server 8000 --directory site`.
 
@@ -100,7 +102,8 @@ assets/
   app.js                      Shared UI: upload, browse, calculator, charts, insights
   portfolio.js                Skill tabs, copy-email feedback, print resume
   styles.css                  Shared stylesheet (responsive + print)
-  profile-placeholder.svg     Branded FP monogram used until assets/profile.jpg is supplied
+  profile.jpg                 Real portrait (cropped 359×359 square) used in the hero card
+  profile-placeholder.svg     Branded FP monogram fallback when no portrait file exists
   Fakru_Uddin_Papon_Resume.pdf  Downloadable one-page resume (generated)
   analytics/                  Generated SVGs, sample CSV and metrics JSON
   analytics_demo.py (in site) Downloadable copy of the analytics script
@@ -112,7 +115,7 @@ tools/
   analytics_demo.py           NumPy + Pandas + Matplotlib.pyplot showcase generator
   make_resume.py              ReportLab resume PDF generator (supplied facts only)
   browser_audit.py            Optional headless-Chrome QA script
-.github/workflows/pages.yml   Prepared GitHub Pages workflow (runs only when pushed with approval)
+.github/workflows/pages.yml   GitHub Pages build + deploy workflow (push to main or manual run)
 tests/
   test_accounting.py          Engine, dataset, portfolio/resume rendering and build output tests
   conftest.py                 Adds the repo root to sys.path
@@ -121,7 +124,7 @@ site/                         Generated output (index, resume, browse, 7 problem
                               assets, analytics, resume PDF, robots.txt, sitemap.xml, .nojekyll)
 ```
 
-`build.py` copies the runtime assets, resume PDF, analytics outputs and CSV files into `site/`, writes `site/assets/data.js` from the validated dataset, and generates every HTML page plus `robots.txt`, `sitemap.xml` and `.nojekyll`. Re-running it overwrites generated pages and removes stale `site/problems/*.html` files.
+`build.py` copies the runtime assets (including the portrait), resume PDF, analytics outputs and CSV files into `site/`, writes `site/assets/data.js` from the validated dataset, and generates every HTML page plus `robots.txt`, `sitemap.xml` and `.nojekyll`. Re-running it overwrites generated pages and removes stale `site/problems/*.html` files. If a previously used portrait extension (for example `.jpeg`) is later replaced by `profile.jpg`, remove the stale copied image from `site/assets/` or clear `site/` before rebuilding.
 
 ### Analytics showcase (honest sample data)
 

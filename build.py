@@ -31,6 +31,14 @@ ROLE = "Aspiring Accounting & Finance Professional | Data Analysis | AI in Accou
 EMAIL = "fakruuddinpapon@gmail.com"
 LINKEDIN_URL = "https://linkedin.com/in/fakru-uddin-papon-635884412"
 GITHUB_URL = "https://github.com/fakruuddinpapon-arch"
+INSTAGRAM_URL = "https://www.instagram.com/paponfrombd/"
+FACEBOOK_URL = "https://www.facebook.com/paponfrombd"
+YOUTUBE_URL = "https://www.youtube.com/@paponfrombd"
+SOCIAL_CHANNELS = [
+    ("instagram", "Instagram", "Papon From BD", "@paponfrombd", INSTAGRAM_URL),
+    ("facebook", "Facebook", "Papon From BD", "facebook.com/paponfrombd", FACEBOOK_URL),
+    ("youtube", "YouTube", "Papon From BD", "@paponfrombd", YOUTUBE_URL),
+]
 SITE_URL = "https://fakruuddinpapon-arch.github.io/finance101-test/"
 META_DESCRIPTION = (
     "Portfolio of Fakru Uddin Papon — third-year Accounting & Finance student working across "
@@ -243,6 +251,9 @@ ICONS = {
     "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
     "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17"/><path d="M8 7.5h.01"/><path d="M12 17v-4a2.5 2.5 0 0 1 5 0v4"/><path d="M12 10.5V17"/>',
     "github": '<path d="M9 19c-4.3 1.3-4.3-2.2-6-2.5"/><path d="M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 1.7 5.4 2 5.4 2a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 8.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    "instagram": '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/>',
+    "facebook": '<path d="M14.5 8.5H17V5h-2.5A3.5 3.5 0 0 0 11 8.5V11H8.5v3.5H11V21h3.5v-6.5H17l.6-3.5H14.5V9.2c0-.4.2-.7.7-.7z"/>',
+    "youtube": '<rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9.5 5 2.5-5 2.5z"/>',
     "pin": '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
     "graduation": '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/>',
     "copy": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
@@ -412,6 +423,37 @@ def site_header(active: str, base: str) -> str:
     )
 
 
+def footer_social_links() -> str:
+    return "".join(
+        f'<a href="{url}" target="_blank" rel="noopener noreferrer" aria-label="{label} — {handle} (Papon From BD)">'
+        f'{icon(key)}<span>{label}</span></a>'
+        for key, label, _name, handle, url in SOCIAL_CHANNELS
+    )
+
+
+def social_pills_html() -> str:
+    return "".join(
+        f'<a href="{url}" target="_blank" rel="noopener noreferrer" aria-label="{label} — Papon From BD">{icon(key)} {label}</a>'
+        for key, label, _name, _handle, url in SOCIAL_CHANNELS
+    )
+
+
+def social_contact_items() -> str:
+    return "".join(
+        f'<a class="contact-item" href="{url}" target="_blank" rel="noopener noreferrer">'
+        f'<span>{icon(key, 20)}</span><div><small>{label} · Papon From BD</small>'
+        f'<b>{handle}</b></div></a>'
+        for key, label, _name, handle, url in SOCIAL_CHANNELS
+    )
+
+
+def social_resume_links(icon_size: int = 15) -> str:
+    return "".join(
+        f'<a href="{url}" target="_blank" rel="noopener noreferrer">{icon(key, icon_size)} {label}: {handle}</a>'
+        for key, label, _name, handle, url in SOCIAL_CHANNELS
+    )
+
+
 def site_footer(base: str) -> str:
     portfolio_links = "".join(
         f'<a href="{base}{href}">{label}</a>'
@@ -430,7 +472,8 @@ def site_footer(base: str) -> str:
         f'<a href="mailto:{EMAIL}" aria-label="Email Fakru Uddin Papon">{icon("mail")}<span>Email</span></a>'
         f'<a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">{icon("linkedin")}<span>LinkedIn</span></a>'
         f'<a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">{icon("github")}<span>GitHub</span></a>'
-        '</div>'
+        + footer_social_links()
+        + '</div>'
         '</div>'
         f'<div class="footer-col"><h4>Portfolio</h4><div class="footer-links pf-footer-links">{portfolio_links}</div></div>'
         f'<div class="footer-col"><h4>Accounting Lab</h4><div class="footer-links pf-footer-links">{lab_links}</div></div>'
@@ -454,7 +497,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         "name": BRAND,
         "url": SITE_URL,
         "email": f"mailto:{EMAIL}",
-        "sameAs": [LINKEDIN_URL, GITHUB_URL],
+        "sameAs": [LINKEDIN_URL, GITHUB_URL, INSTAGRAM_URL, FACEBOOK_URL, YOUTUBE_URL],
         "description": META_DESCRIPTION,
         "knowsAbout": [
             "Financial Accounting", "Financial Reporting", "Final Accounts", "Trial Balance",
@@ -898,6 +941,7 @@ def render_home(problems: list[dict]) -> str:
             <a href="mailto:{EMAIL}">{icon("mail")} Email</a>
             <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{icon("linkedin")} LinkedIn</a>
             <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">{icon("github")} GitHub</a>
+            {social_pills_html()}
           </div>
         </div>
         <div class="hero-art pf-portrait-wrap">
@@ -1139,7 +1183,7 @@ def render_home(problems: list[dict]) -> str:
         <div class="contact-copy">
           <span class="eyebrow no-rule" style="color:#f2d28f">Contact</span>
           <h2 style="margin-top:8px">Let's connect.</h2>
-          <p class="muted">For questions about the projects, academic collaboration or a conversation about accounting, data and automation, reach out by email or connect on LinkedIn.</p>
+          <p class="muted">For questions about the projects, academic collaboration or a conversation about accounting, data and automation, reach out by email or connect on LinkedIn — and follow <strong>Papon From BD</strong> on Instagram, Facebook and YouTube.</p>
           <div class="row row-wrap" style="margin-top:20px;align-items:center">
             <a class="btn btn-amber" href="mailto:{EMAIL}">{icon("mail")} Email me</a>
             <button class="btn btn-outline pf-copy-btn" id="copyEmailBtn" type="button" data-email="{EMAIL}">{icon("copy")} Copy email</button>
@@ -1150,6 +1194,7 @@ def render_home(problems: list[dict]) -> str:
           <a class="contact-item" href="mailto:{EMAIL}"><span>{icon("mail", 20)}</span><div><small>Email</small><b>{EMAIL}</b></div></a>
           <a class="contact-item" href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer"><span>{icon("linkedin", 20)}</span><div><small>LinkedIn</small><b>linkedin.com/in/fakru-uddin-papon-635884412</b></div></a>
           <a class="contact-item" href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer"><span>{icon("github", 20)}</span><div><small>GitHub</small><b>github.com/fakruuddinpapon-arch</b></div></a>
+          {social_contact_items()}
         </div>
       </div>
     </div>
@@ -1202,6 +1247,7 @@ def render_resume() -> str:
             <a href="mailto:{EMAIL}">{icon("mail", 15)} {EMAIL}</a>
             <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{icon("linkedin", 15)} linkedin.com/in/fakru-uddin-papon-635884412</a>
             <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">{icon("github", 15)} github.com/fakruuddinpapon-arch</a>
+            {social_resume_links()}
           </div>
         </header>
         <div class="resume-grid">
@@ -1222,6 +1268,7 @@ def render_resume() -> str:
               <p class="small muted">Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
               <p class="small muted">LinkedIn: <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">fakru-uddin-papon-635884412</a></p>
               <p class="small muted">GitHub: <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">fakruuddinpapon-arch</a></p>
+              <p class="small muted">Papon From BD — <a href="{INSTAGRAM_URL}" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="{FACEBOOK_URL}" target="_blank" rel="noopener noreferrer">Facebook</a> · <a href="{YOUTUBE_URL}" target="_blank" rel="noopener noreferrer">YouTube</a></p>
             </section>
           </aside>
           <div class="resume-main">

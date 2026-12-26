@@ -28,6 +28,7 @@ TITLE = "Aspiring Accounting & Finance Professional | Data Analysis | AI in Acco
 EMAIL = "fakruuddinpapon@gmail.com"
 LINKEDIN = "linkedin.com/in/fakru-uddin-papon-635884412"
 GITHUB = "github.com/fakruuddinpapon-arch"
+SOCIALS = "Papon From BD — instagram.com/paponfrombd · facebook.com/paponfrombd · youtube.com/@paponfrombd"
 
 SKILLS = [
     ("Accounting & Finance", "Financial Accounting, Financial Reporting, Final Accounts Preparation, Trial Balance, "
@@ -58,7 +59,7 @@ def styles():
         "title": ParagraphStyle("Title", parent=base["Normal"], fontName="Helvetica",
                                 fontSize=9.4, leading=13, textColor=GOLD, spaceAfter=7),
         "contact": ParagraphStyle("Contact", parent=base["Normal"], fontName="Helvetica",
-                                  fontSize=8.6, leading=12.5, textColor=SOFT),
+                                  fontSize=8.4, leading=12, textColor=SOFT),
         "h2": ParagraphStyle("H2", parent=base["Normal"], fontName="Helvetica-Bold",
                              fontSize=10.2, leading=13, textColor=FOREST, spaceBefore=9, spaceAfter=4,
                              tracking=0.6),
@@ -96,7 +97,8 @@ def build_resume(out_path: Path = OUT) -> Path:
     header = Table(
         [[Paragraph(NAME, s["name"])],
          [Paragraph(TITLE, s["title"])],
-         [Paragraph(f"{EMAIL} &nbsp;·&nbsp; {LINKEDIN} &nbsp;·&nbsp; {GITHUB}", s["contact"])]],
+         [Paragraph(f"{EMAIL} &nbsp;·&nbsp; {LINKEDIN} &nbsp;·&nbsp; {GITHUB}", s["contact"])],
+         [Paragraph(SOCIALS, s["contact"])]],
         colWidths=[doc.width],
     )
     header.setStyle(TableStyle([

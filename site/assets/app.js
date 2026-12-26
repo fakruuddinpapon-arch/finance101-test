@@ -1,4 +1,4 @@
-/* Corporate Junior Accountant Work Portfolio shared browser app: dataset explorer, calculator, charts, uploads. */
+/* Fakru Uddin Papon portfolio — accounting lab app: dataset explorer, calculator, charts, uploads. */
 (function () {
   "use strict";
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional browser audit for the generated Corporate Junior Accountant Work Portfolio site (Chrome DevTools Protocol).
+"""Optional browser audit for the generated Fakru Uddin Papon portfolio + accounting lab (Chrome DevTools Protocol).
 
 Requirements (development only): Google Chrome, Python packages `requests` and
 `websockets`. This is not needed to build or use the site.
@@ -160,6 +160,52 @@ def main():
             base_font = c.evaluate("getComputedStyle(document.body).fontFamily")
             check("index boots with shared CSS", "DM Sans" in base_font or "Segoe UI" in base_font, base_font)
             check("index has header + footer", c.evaluate("!!document.querySelector('.site-header') && !!document.querySelector('.site-footer')"))
+            portfolio = c.evaluate("""(() => ({
+              title: document.title,
+              ids: ['home','about','education','skills','projects','analytics','ai-automation','creative','resume','contact','studio'].filter(id => !!document.getElementById(id)),
+              projects: [...document.querySelectorAll('.project-card h3')].map(x => x.textContent.trim()),
+              resumeLinks: [...document.querySelectorAll('a[download]')].map(a => a.getAttribute('href')),
+              overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            }))()""")
+            check("portfolio sections render with personal title", "Fakru Uddin Papon" in portfolio["title"] and len(portfolio["ids"]) == 11,
+                  {"title": portfolio["title"], "ids": portfolio["ids"]})
+            expected_projects = {"PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
+                                 "Financial Data Analytics", "Creative Design Portfolio", "Photography & Video Editing"}
+            check("all six portfolio projects are listed", expected_projects.issubset(set(portfolio["projects"])), portfolio["projects"])
+            check("resume PDF + analytics assets are linked as downloads",
+                  "assets/Fakru_Uddin_Papon_Resume.pdf" in portfolio["resumeLinks"]
+                  and "assets/analytics_demo.py" in portfolio["resumeLinks"]
+                  and "assets/analytics/sample_financials.csv" in portfolio["resumeLinks"], portfolio["resumeLinks"])
+            check("desktop index has no horizontal overflow", portfolio["overflow"] <= 1, portfolio["overflow"])
+
+            tabs = c.evaluate("""(() => {
+              const all = [...document.querySelectorAll('[data-skill-tab]')];
+              const target = document.querySelector('[data-skill-tab="programming"]');
+              target.click();
+              const panel = document.querySelector('[data-skill-panel="programming"]');
+              const visiblePanels = [...document.querySelectorAll('[data-skill-panel]')].filter(p => !p.hidden).length;
+              return {count: all.length, selected: target.getAttribute('aria-selected'),
+                      hidden: panel.hidden, visiblePanels, text: panel.innerText,
+                      activeTabs: document.querySelectorAll('.skill-tab.active').length};
+            })()""")
+            check("skills dashboard tabs switch panels and include NumPy/Matplotlib/Pandas/Pyplot",
+                  tabs["count"] == 4 and tabs["selected"] == "true" and not tabs["hidden"] and tabs["visiblePanels"] == 1
+                  and tabs["activeTabs"] == 1
+                  and all(s in tabs["text"] for s in ("NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets")), tabs)
+            charts = c.evaluate("""(async () => {
+              document.getElementById('analytics').scrollIntoView();
+              await new Promise(r => setTimeout(r, 900));
+              return [...document.querySelectorAll('.analytics-chart img')].map(i => ({src: i.getAttribute('src'), w: i.naturalWidth, done: i.complete}));
+            })()""")
+            check("Matplotlib analytics charts load as real images",
+                  len(charts) == 3 and all(ch["done"] and ch["w"] > 0 for ch in charts), charts)
+            copy_test = c.evaluate("""(async () => {
+              const btn = document.getElementById('copyEmailBtn');
+              btn.click();
+              await new Promise(r => setTimeout(r, 150));
+              return {status: document.getElementById('copyStatus').textContent, label: btn.textContent};
+            })()""")
+            check("copy-email button gives feedback", bool(copy_test["status"].strip()), copy_test)
             print("shot:", c.screenshot("01-index-desktop.png", full=True))
 
             c.navigate(SITE / "browse.html")
@@ -522,11 +568,19 @@ def main():
             time.sleep(0.2)
             print("shot:", c.screenshot("08-index-mobile-mid.png"))
 
-            for rel in ("browse.html", "problems/IL12.html", "calculator.html", "insights.html"):
+            for rel in ("resume.html", "browse.html", "problems/IL12.html", "calculator.html", "insights.html"):
                 c.navigate(SITE / rel, wait=0.8)
                 m = c.evaluate("({sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth})")
                 check(f"mobile {rel} has no page-level horizontal overflow", m["sw"] <= m["cw"] + 1, m)
-                if rel in ("browse.html", "problems/IL12.html", "calculator.html", "insights.html"):
+                if rel == "resume.html":
+                    resume_state = c.evaluate("""({title: document.title, printBtn: !!document.getElementById('printResumeBtn'),
+                      pdf: !!document.querySelector('a[download][href$="Fakru_Uddin_Papon_Resume.pdf"]'),
+                      projects: document.querySelectorAll('.resume-item').length})""")
+                    check("resume page renders printable resume + PDF download",
+                          "Resume" in resume_state["title"] and resume_state["printBtn"] and resume_state["pdf"]
+                          and resume_state["projects"] >= 6, resume_state)
+                    print("shot:", c.screenshot("11-mobile-resume.png"))
+                else:
                     name = "09-mobile-" + rel.replace("/", "-").replace(".html", "") + ".png"
                     print("shot:", c.screenshot(name))
                 if rel == "browse.html":

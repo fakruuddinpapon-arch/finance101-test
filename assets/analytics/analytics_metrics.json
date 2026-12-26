@@ -1,0 +1,22 @@
+{
+  "dataset_note": "Synthetic five-year academic demonstration dataset (INR thousand); not a real company.",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "latest_year": 2025,
+  "latest_revenue_inr_thousand": 1980.0,
+  "latest_gross_profit_inr_thousand": 910.0,
+  "latest_net_profit_inr_thousand": 348.75,
+  "latest_gross_margin_pct": 45.96,
+  "latest_net_margin_pct": 17.61,
+  "revenue_cagr_pct": 13.34,
+  "revenue_mean_inr_thousand": 1574.0,
+  "revenue_std_inr_thousand": 305.58,
+  "net_profit_trend_slope_inr_thousand_per_year": 45.75,
+  "five_year_total_revenue_inr_thousand": 7870.0,
+  "five_year_total_net_profit_inr_thousand": 1252.5
+}

@@ -1,4 +1,4 @@
-/* Corporate Junior Accountant Work Portfolio browser accounting engine. Mirrors accounting_engine.py. */
+/* Fakru Uddin Papon portfolio — PAPON LedgerWorks browser accounting engine. Mirrors accounting_engine.py. */
 (function (global) {
   "use strict";
 

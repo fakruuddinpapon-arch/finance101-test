@@ -250,12 +250,70 @@ def problems():
 
 def test_home_and_navigation_render(problems):
     html = build.render_home(problems)
-    assert "<title>Corporate Junior Accountant Work Portfolio</title>" in html
+    assert "<title>Fakru Uddin Papon — Accounting, Finance &amp; Data Portfolio</title>" in html
     assert "assets/styles.css" in html and "assets/app.js" in html and "assets/engine.js" in html
+    assert "assets/portfolio.js" in html
     assert 'class="active" aria-current="page">Home</a>' in html
-    for href in ("browse.html", "calculator.html", "insights.html", "problems/IL12.html"):
-        assert href in html
+    for href in ("browse.html", "calculator.html", "insights.html", "problems/IL12.html",
+                 "resume.html", "assets/Fakru_Uddin_Papon_Resume.pdf"):
+        assert href in html, href
     assert "₹31,882" in html and "₹5,544" in html and "₹3,318" in html
+    assert "Fakru Uddin Papon" in html
+    assert "Aspiring Accounting &amp; Finance Professional" in html
+    assert "Third Year Student" in html
+    # Required portfolio sections and anchors.
+    for section_id in ("about", "education", "skills", "projects", "analytics",
+                       "ai-automation", "creative", "resume", "contact", "studio"):
+        assert f'id="{section_id}"' in html, section_id
+    # All six projects and the required skill names.
+    for project in ("PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
+                    "Financial Data Analytics", "Creative Design Portfolio",
+                    "Photography &amp; Video Editing"):
+        assert project in html, project
+    for skill in ("NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets",
+                  "Canva", "Photography", "Video Editing", "AI in Accounting"):
+        assert skill in html, skill
+    # Contact links and downloadable outputs.
+    assert "mailto:fakruuddinpapon@gmail.com" in html
+    assert "https://linkedin.com/in/fakru-uddin-papon-635884412" in html
+    assert "https://github.com/fakruuddinpapon-arch" in html
+    assert "assets/analytics/revenue_profit_trend.svg" in html
+    assert "assets/analytics/sample_financials.csv" in html
+    assert "assets/analytics_demo.py" in html
+    assert "synthetic" in html.lower()
+    # SEO + accessibility hooks.
+    assert 'rel="canonical"' in html and 'property="og:title"' in html
+    assert 'application/ld+json' in html and 'class="skip-link"' in html
+
+
+def test_resume_page_renders_only_supplied_facts():
+    html = build.render_resume()
+    assert "<title>Resume · Fakru Uddin Papon</title>" in html
+    assert 'class="active" aria-current="page">Resume</a>' in html
+    assert "Bachelor's in Accounting &amp; Finance" in html
+    assert "Third Year Student" in html
+    assert "Academic Projects Only" in html
+    assert "assets/Fakru_Uddin_Papon_Resume.pdf" in html
+    for project in ("PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
+                    "Financial Data Analytics", "Creative Design Portfolio",
+                    "Photography &amp; Video Editing"):
+        assert project in html, project
+    for skill in ("NumPy", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets"):
+        assert skill in html, skill
+
+
+def test_generated_resume_and_analytics_assets_exist():
+    resume = build.ASSETS / "Fakru_Uddin_Papon_Resume.pdf"
+    assert resume.exists() and resume.read_bytes().startswith(b"%PDF")
+    metrics = json.loads((build.ASSETS / "analytics" / "analytics_metrics.json").read_text(encoding="utf-8"))
+    assert metrics["dataset_note"].startswith("Synthetic")
+    assert metrics["latest_year"] == 2025
+    assert abs(metrics["revenue_cagr_pct"] - 13.34) < 0.01
+    for name in ("revenue_profit_trend.svg", "margin_trend.svg", "revenue_breakdown_2025.svg"):
+        svg = (build.ASSETS / "analytics" / name).read_text(encoding="utf-8")
+        assert "<svg" in svg
+    assert (build.ASSETS / "profile-placeholder.svg").exists()
+    assert (build.ASSETS / "portfolio.js").exists()
 
 
 def test_problem_page_renders_statements_and_escapes_correctly(problems):
@@ -315,21 +373,33 @@ def test_render_data_js_is_safe_for_script_tags(problems):
 def test_build_site_writes_all_pages_into_target(problems, tmp_path: Path, monkeypatch):
     monkeypatch.setattr(build, "SITE", tmp_path)
     build.build_site(problems)
-    expected = ["index.html", "browse.html", "calculator.html", "insights.html",
-                "assets/styles.css", "assets/engine.js", "assets/app.js", "assets/data.js",
-                "data/accounting_dataset.csv", "data/upload_trial_balance_template.csv"]
+    expected = ["index.html", "browse.html", "calculator.html", "insights.html", "resume.html",
+                "assets/styles.css", "assets/engine.js", "assets/app.js", "assets/portfolio.js",
+                "assets/data.js", "assets/profile-placeholder.svg",
+                "assets/Fakru_Uddin_Papon_Resume.pdf", "assets/analytics_demo.py",
+                "assets/analytics/analytics_metrics.json", "assets/analytics/sample_financials.csv",
+                "assets/analytics/revenue_profit_trend.svg", "assets/analytics/margin_trend.svg",
+                "assets/analytics/revenue_breakdown_2025.svg",
+                "data/accounting_dataset.csv", "data/upload_trial_balance_template.csv",
+                "robots.txt", "sitemap.xml"]
     expected += [f"problems/{p['id']}.html" for p in problems]
     for rel in expected:
         path = tmp_path / rel
         assert path.exists() and path.stat().st_size > 0, rel
+    assert (tmp_path / ".nojekyll").exists()
     data_js = (tmp_path / "assets" / "data.js").read_text(encoding="utf-8")
     data = json.loads(data_js.split("window.ACCOUNTING_DATA = ", 1)[1].rstrip().rstrip(";"))
     assert [p["id"] for p in data["problems"]] == [p["id"] for p in problems]
     assert '"summary"' in data_js and '"trialBalance"' in data_js
-    # Every generated page references engine, data and app scripts.
-    for rel in ["index.html", "browse.html", "calculator.html", "insights.html", "problems/IL12.html"]:
+    # Every generated page references engine, data, app and portfolio scripts.
+    for rel in ["index.html", "browse.html", "calculator.html", "insights.html", "resume.html", "problems/IL12.html"]:
         page = (tmp_path / rel).read_text(encoding="utf-8")
-        assert "assets/engine.js" in page and "assets/data.js" in page and "assets/app.js" in page
+        assert ("assets/engine.js" in page and "assets/data.js" in page
+                and "assets/app.js" in page and "assets/portfolio.js" in page)
+    sitemap = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
+    assert "resume.html" in sitemap and "problems/IL12.html" in sitemap
+    robots = (tmp_path / "robots.txt").read_text(encoding="utf-8")
+    assert "Sitemap:" in robots and "sitemap.xml" in robots
 
 
 def test_rebuild_removes_stale_problem_pages(problems, tmp_path: Path, monkeypatch):

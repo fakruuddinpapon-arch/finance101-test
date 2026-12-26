@@ -1,0 +1,6 @@
+year,revenue_inr_thousand,cogs_inr_thousand,operating_expenses_inr_thousand,gross_profit_inr_thousand,operating_profit_inr_thousand,tax_inr_thousand,net_profit_inr_thousand,gross_margin_pct,net_margin_pct
+2021,1200.0,680.0,300.0,520.0,220.0,55.0,165.0,43.33,13.75
+2022,1380.0,780.0,330.0,600.0,270.0,67.5,202.5,43.48,14.67
+2023,1560.0,870.0,365.0,690.0,325.0,81.25,243.75,44.23,15.62
+2024,1750.0,960.0,400.0,790.0,390.0,97.5,292.5,45.14,16.71
+2025,1980.0,1070.0,445.0,910.0,465.0,116.25,348.75,45.96,17.61

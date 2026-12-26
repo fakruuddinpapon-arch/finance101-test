@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static Corporate Junior Accountant Work Portfolio site from data/accounting_dataset.csv.
+"""Build the Fakru Uddin Papon portfolio + accounting lab from data/accounting_dataset.csv.
 
 Usage:
     python build.py
@@ -24,6 +24,155 @@ DATA_CSV = ROOT / "data" / "accounting_dataset.csv"
 TEMPLATE_CSV = ROOT / "data" / "upload_trial_balance_template.csv"
 ASSETS = ROOT / "assets"
 SITE = ROOT / "site"
+
+BRAND = "Fakru Uddin Papon"
+SITE_TITLE = "Fakru Uddin Papon — Accounting, Finance & Data Portfolio"
+ROLE = "Aspiring Accounting & Finance Professional | Data Analysis | AI in Accounting | Automation"
+EMAIL = "fakruuddinpapon@gmail.com"
+LINKEDIN_URL = "https://linkedin.com/in/fakru-uddin-papon-635884412"
+GITHUB_URL = "https://github.com/fakruuddinpapon-arch"
+SITE_URL = "https://fakruuddinpapon-arch.github.io/finance101-test/"
+META_DESCRIPTION = (
+    "Portfolio of Fakru Uddin Papon — third-year Accounting & Finance student working across "
+    "financial accounting, financial reporting, Python data analytics (NumPy, Pandas, Matplotlib) "
+    "and AI-enabled accounting automation. Academic projects only."
+)
+
+SKILL_GROUPS = [
+    {
+        "key": "accounting",
+        "label": "Accounting & Finance",
+        "icon": "library",
+        "tone": "",
+        "blurb": "Academic coursework and final-accounts practice across reporting and analysis.",
+        "skills": [
+            "Financial Accounting", "Financial Reporting", "Final Accounts Preparation",
+            "Trial Balance", "Balance Sheet", "Profit & Loss Account",
+            "Bank Reconciliation", "Audit & Financial Analysis",
+        ],
+    },
+    {
+        "key": "programming",
+        "label": "Programming & Data Analysis",
+        "icon": "code",
+        "tone": "amber",
+        "blurb": "Python and spreadsheet-based analysis, cleaning and financial data visualization.",
+        "skills": [
+            "Python", "NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas",
+            "Google Sheets", "Data Cleaning", "Data Visualization", "Financial Data Analysis",
+        ],
+    },
+    {
+        "key": "ai",
+        "label": "AI & Automation",
+        "icon": "spark",
+        "tone": "blue",
+        "blurb": "Learning focus on practical AI-assisted accounting workflows and automation.",
+        "skills": [
+            "AI in Accounting", "Accounting Automation", "AI-powered Financial Workflows",
+            "Python-based Accounting Solutions",
+        ],
+    },
+    {
+        "key": "creative",
+        "label": "Creative Skills",
+        "icon": "palette",
+        "tone": "amber",
+        "blurb": "Visual communication, branding and creative storytelling tools.",
+        "skills": [
+            "Canva", "Graphic Design", "Poster Design", "Logo Design",
+            "Photography", "Video Editing",
+        ],
+    },
+]
+
+PROJECTS = [
+    {
+        "id": "papon-ledgerworks",
+        "name": "PAPON LedgerWorks",
+        "category": "Accounting & Finance",
+        "icon": "calculator",
+        "tone": "",
+        "description": "Final Accounts Automation, Audit & Reconciliation.",
+        "detail": (
+            "An academic accounting automation project centred on final accounts preparation, "
+            "audit checks and reconciliation. Explore the live lab below for 7 worked final-account "
+            "problems, a browser auto-calculator and visual insights built on the same domain."
+        ),
+        "tags": ["Final Accounts", "Audit", "Reconciliation", "Automation"],
+        "links": [("Explore the live lab", "#studio", "library"),
+                  ("Problem library", "browse.html", "table"),
+                  ("Auto-calculator", "calculator.html", "calculator"),
+                  ("Visual insights", "insights.html", "chart")],
+    },
+    {
+        "id": "star-green-heaven",
+        "name": "STAR GREEN HEAVEN",
+        "category": "Accounting & Finance",
+        "icon": "briefcase",
+        "tone": "amber",
+        "description": "Business Accounting and Sales Management System.",
+        "detail": (
+            "An academic project focused on business accounting and sales management workflows."
+        ),
+        "tags": ["Business Accounting", "Sales Management", "Records"],
+        "links": [],
+    },
+    {
+        "id": "ai-in-accounting",
+        "name": "AI in Accounting",
+        "category": "AI & Automation",
+        "icon": "spark",
+        "tone": "blue",
+        "description": "Python and Google Sheets-based accounting automation.",
+        "detail": (
+            "An academic exploration of accounting automation using Python and Google Sheets. "
+            "The focus is on repeatable workflows that reduce manual handling of accounting data."
+        ),
+        "tags": ["Python", "Google Sheets", "Accounting Automation"],
+        "links": [("Related: PAPON LedgerWorks", "#accounting-projects", "calculator")],
+    },
+    {
+        "id": "financial-data-analytics",
+        "name": "Financial Data Analytics",
+        "category": "Python & Data Analytics",
+        "icon": "chart",
+        "tone": "",
+        "description": "Python, NumPy, Matplotlib and Pyplot-based financial data analysis and visualization.",
+        "detail": (
+            "A data-analytics project using Python, NumPy, Pandas and Matplotlib.pyplot to compute "
+            "financial measures and turn a sample dataset into readable charts and summary metrics."
+        ),
+        "tags": ["Python", "NumPy", "Matplotlib", "Pyplot (plt)", "Pandas"],
+        "links": [("View analysis showcase", "#analytics", "chart"),
+                  ("Download demo script", "assets/analytics_demo.py", "download")],
+    },
+    {
+        "id": "creative-design-portfolio",
+        "name": "Creative Design Portfolio",
+        "category": "Creative",
+        "icon": "palette",
+        "tone": "amber",
+        "description": "Graphic design, posters and branding.",
+        "detail": (
+            "Creative design work covering graphic design, poster design, logo design and branding "
+            "using Canva."
+        ),
+        "tags": ["Canva", "Graphic Design", "Poster Design", "Logo Design"],
+        "links": [],
+    },
+    {
+        "id": "photography-video-editing",
+        "name": "Photography & Video Editing",
+        "category": "Creative",
+        "icon": "camera",
+        "tone": "blue",
+        "description": "Creative visual storytelling.",
+        "detail": "Creative visual storytelling through photography and video editing.",
+        "tags": ["Photography", "Video Editing", "Visual Storytelling"],
+        "links": [],
+    },
+]
 
 DIFF_CLASS = {"easy": "pill-easy", "medium": "pill-medium", "hard": "pill-hard"}
 
@@ -87,6 +236,22 @@ ICONS = {
     "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5h.01"/>',
     "warn": '<path d="M12 3 2.5 20h19z"/><path d="M12 9v5"/><path d="M12 17h.01"/>',
     "file": '<path d="M6 2.5h8L20 8.5v13H6z"/><path d="M14 2.5v6h6"/><path d="M9 13h7M9 17h5"/>',
+    "code": '<path d="m8 6-5 6 5 6"/><path d="m16 6 5 6-5 6"/><path d="m13.5 4-3 16"/>',
+    "briefcase": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/>',
+    "palette": '<path d="M12 3a9 9 0 1 0 0 18h1.5a2.5 2.5 0 0 0 0-5H12a2 2 0 0 1 0-4h3a5 5 0 0 0 0-9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14" cy="7" r="1"/>',
+    "camera": '<path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+    "mail": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/>',
+    "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V17"/><path d="M8 7.5h.01"/><path d="M12 17v-4a2.5 2.5 0 0 1 5 0v4"/><path d="M12 10.5V17"/>',
+    "github": '<path d="M9 19c-4.3 1.3-4.3-2.2-6-2.5"/><path d="M15 21v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12 12 0 0 0-6.2 0C6.5 1.7 5.4 2 5.4 2a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 8.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21"/>',
+    "pin": '<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+    "graduation": '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-4.5"/><path d="M22 9v6"/>',
+    "copy": '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+    "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+    "trend": '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    "award": '<circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/>',
+    "pen": '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
+    "film": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+    "layers": '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
 }
 
 
@@ -196,10 +361,32 @@ FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox
 
 NAV_ITEMS = [
     ("home", "Home", "index.html"),
-    ("browse", "Problems", "browse.html"),
-    ("calculator", "Calculator", "calculator.html"),
-    ("insights", "Insights", "insights.html"),
+    ("about", "About", "index.html#about"),
+    ("projects", "Projects", "index.html#projects"),
+    ("analytics", "Analytics", "index.html#analytics"),
+    ("creative", "Creative", "index.html#creative"),
+    ("lab", "Accounting Lab", "browse.html"),
+    ("resume", "Resume", "resume.html"),
+    ("contact", "Contact", "index.html#contact"),
 ]
+
+LAB_LINKS = [
+    ("Problem library", "browse.html"),
+    ("Auto-calculator", "calculator.html"),
+    ("Visual insights", "insights.html"),
+    ("Sample dataset CSV", "data/accounting_dataset.csv"),
+    ("Resume PDF", "assets/Fakru_Uddin_Papon_Resume.pdf"),
+]
+
+PROFILE_CANDIDATES = ("profile.jpg", "profile.jpeg", "profile.png", "profile.webp")
+
+
+def profile_image_name() -> str:
+    """Use a real portrait from assets/ when supplied; otherwise a branded monogram."""
+    for name in PROFILE_CANDIDATES:
+        if (ASSETS / name).exists():
+            return name
+    return "profile-placeholder.svg"
 
 
 def site_header(active: str, base: str) -> str:
@@ -210,13 +397,13 @@ def site_header(active: str, base: str) -> str:
     return (
         '<header class="site-header">'
         '<div class="container nav">'
-        f'<a class="brand" href="{base}index.html" aria-label="Corporate Junior Accountant Work Portfolio home">'
+        f'<a class="brand" href="{base}index.html" aria-label="Fakru Uddin Papon — portfolio home">'
         f'<span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">Corporate Junior Accountant</span><span class="brand-sub">Work Portfolio</span></span>'
+        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Accounting · Finance · Data</span></span>'
         '</a>'
         f'<nav class="nav-links" aria-label="Primary">{links}</nav>'
         '<div class="nav-cta">'
-        f'<a class="btn btn-primary btn-sm" href="{base}calculator.html">{icon("calculator")} Open calculator</a>'
+        f'<a class="btn btn-amber btn-sm" href="{base}assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Resume</a>'
         '</div>'
         '<button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">'
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
@@ -226,43 +413,88 @@ def site_header(active: str, base: str) -> str:
 
 
 def site_footer(base: str) -> str:
-    links = "".join(f'<a href="{base}{href}">{label}</a>' for _, label, href in NAV_ITEMS)
+    portfolio_links = "".join(
+        f'<a href="{base}{href}">{label}</a>'
+        for key, label, href in NAV_ITEMS if key in {"about", "projects", "analytics", "creative", "resume", "contact"}
+    )
+    lab_links = "".join(f'<a href="{base}{href}">{label}</a>' for label, href in LAB_LINKS)
     return (
         '<footer class="site-footer"><div class="container">'
-        '<div class="footer-grid">'
+        '<div class="footer-grid pf-footer-grid">'
         '<div class="footer-brand">'
         f'<a class="brand" href="{base}index.html"><span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">Corporate Junior Accountant</span><span class="brand-sub">Work Portfolio</span></span></a>'
-        '<p>A study-ready accounting dataset and calculator. Read the question, follow each T-account, then change the numbers yourself to see how the statements respond.</p>'
+        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Accounting · Finance · Data</span></span></a>'
+        '<p>Accounting &amp; Finance student building academic and personal projects across final accounts, '
+        'Python data analytics, AI-enabled accounting automation and creative design.</p>'
+        '<div class="pf-footer-socials">'
+        f'<a href="mailto:{EMAIL}" aria-label="Email Fakru Uddin Papon">{icon("mail")}<span>Email</span></a>'
+        f'<a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">{icon("linkedin")}<span>LinkedIn</span></a>'
+        f'<a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">{icon("github")}<span>GitHub</span></a>'
         '</div>'
-        f'<div class="footer-links">{links}</div>'
         '</div>'
-        '<div class="footer-meta"><span>Built with Python + vanilla JavaScript — no trackers, no CDN, works offline.</span>'
-        '<span>Illustration 12 transcribed from supplied textbook photos; practice sets are original Corporate Junior Accountant Work Portfolio problems.</span></div>'
+        f'<div class="footer-col"><h4>Portfolio</h4><div class="footer-links pf-footer-links">{portfolio_links}</div></div>'
+        f'<div class="footer-col"><h4>Accounting Lab</h4><div class="footer-links pf-footer-links">{lab_links}</div></div>'
+        '</div>'
+        '<div class="footer-meta"><span>© 2026 Fakru Uddin Papon · Built with Python + vanilla JavaScript — no trackers, no CDN, works offline.</span>'
+        '<span>Academic projects only. Illustration 12 transcribed from supplied textbook photos; practice sets are original problems.</span></div>'
         '</div></footer>'
     )
 
 
-def page(title: str, description: str, active: str, base: str, body: str, body_class: str = "") -> str:
-    brand = "Corporate Junior Accountant Work Portfolio"
-    full_title = title if title.startswith(brand) else f"{title} · {brand}"
+def page(title: str, description: str, active: str, base: str, body: str, body_class: str = "",
+         canonical: str = "") -> str:
+    full_title = title if (title == SITE_TITLE or title.startswith(BRAND)) else f"{title} · {BRAND}"
     cls = f' class="{body_class}"' if body_class else ""
+    body = body.replace("<main>", '<main id="main" tabindex="-1">', 1)
+    canonical_tag = f'<link rel="canonical" href="{esc(canonical)}">\n' if canonical else ""
+    og_url = f'<meta property="og:url" content="{esc(canonical)}">\n' if canonical else ""
+    person_ld = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": BRAND,
+        "url": SITE_URL,
+        "email": f"mailto:{EMAIL}",
+        "sameAs": [LINKEDIN_URL, GITHUB_URL],
+        "description": META_DESCRIPTION,
+        "knowsAbout": [
+            "Financial Accounting", "Financial Reporting", "Final Accounts", "Trial Balance",
+            "Balance Sheet", "Profit and Loss Account", "Bank Reconciliation",
+            "Audit and Financial Analysis", "Python", "NumPy", "Pandas", "Matplotlib",
+            "Matplotlib Pyplot", "Google Sheets", "AI in Accounting", "Accounting Automation",
+            "Canva", "Graphic Design", "Photography", "Video Editing",
+        ],
+    }, ensure_ascii=False).replace("</", "<\\/")
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
+        f'<meta name="author" content="{esc(BRAND)}">\n'
+        f'<meta name="keywords" content="Fakru Uddin Papon, accounting portfolio, finance student, financial accounting, Python, NumPy, Pandas, Matplotlib, AI in accounting, accounting automation">\n'
         f'<meta name="theme-color" content="#0c4e39">\n'
+        '<meta name="robots" content="index, follow">\n'
+        f'{canonical_tag}'
+        f'<meta property="og:type" content="website">\n'
+        f'<meta property="og:site_name" content="{esc(BRAND)}">\n'
+        f'<meta property="og:title" content="{esc(full_title)}">\n'
+        f'<meta property="og:description" content="{esc(description)}">\n'
+        f'{og_url}'
+        '<meta name="twitter:card" content="summary">\n'
+        f'<meta name="twitter:title" content="{esc(full_title)}">\n'
+        f'<meta name="twitter:description" content="{esc(description)}">\n'
         f'<link rel="icon" href="{FAVICON}">\n'
         f'<link rel="stylesheet" href="{base}assets/styles.css">\n'
+        f'<script type="application/ld+json">{person_ld}</script>\n'
         '</head>\n'
         f'<body data-base="{base}"{cls}>\n'
+        '<a class="skip-link" href="#main">Skip to content</a>\n'
         f'{site_header(active, base)}\n'
         f'{body}\n'
         f'{site_footer(base)}\n'
         f'<script src="{base}assets/engine.js"></script>\n'
         f'<script src="{base}assets/data.js"></script>\n'
         f'<script src="{base}assets/app.js"></script>\n'
+        f'<script src="{base}assets/portfolio.js"></script>\n'
         '</body>\n</html>\n'
     )
 
@@ -394,8 +626,189 @@ def charts_slot_html(problem_id: str) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Home
+# Home — Fakru Uddin Papon portfolio
 # ---------------------------------------------------------------------------
+def load_analytics() -> tuple[dict, list[dict]]:
+    folder = ASSETS / "analytics"
+    metrics_path = folder / "analytics_metrics.json"
+    csv_path = folder / "sample_financials.csv"
+    if not metrics_path.exists() or not csv_path.exists():
+        raise SystemExit("Analytics showcase assets missing. Run 'python tools/analytics_demo.py' and retry.")
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    with csv_path.open(encoding="utf-8", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    return metrics, rows
+
+
+def skill_dashboard_html() -> str:
+    total = sum(len(g["skills"]) for g in SKILL_GROUPS)
+    tabs, panels = [], []
+    for idx, group in enumerate(SKILL_GROUPS):
+        active = idx == 0
+        count = len(group["skills"])
+        share = round(count / total * 100)
+        selected = "true" if active else "false"
+        tabs.append(
+            f'<button class="skill-tab{" active" if active else ""}" type="button" role="tab" '
+            f'id="skill-tab-{group["key"]}" aria-controls="skill-panel-{group["key"]}" '
+            f'aria-selected="{selected}" tabindex="{0 if active else -1}" '
+            f'data-skill-tab="{group["key"]}">{icon(group["icon"], 18)}'
+            f'<span>{esc(group["label"])}</span><b>{count}</b></button>'
+        )
+        items = "".join(
+            f'<div class="skill-item"><span class="skill-check">{icon("check", 14)}</span>'
+            f'<span class="skill-item-name">{esc(skill)}</span><small>{i + 1:02d}</small></div>'
+            for i, skill in enumerate(group["skills"])
+        )
+        panels.append(
+            f'<div class="skill-panel{" active" if active else ""}" role="tabpanel" '
+            f'id="skill-panel-{group["key"]}" aria-labelledby="skill-tab-{group["key"]}" '
+            f'data-skill-panel="{group["key"]}"{" hidden" if not active else ""}>'
+            f'<div class="skill-panel-head"><div><h3>{esc(group["label"])}</h3>'
+            f'<p class="muted">{esc(group["blurb"])}</p></div>'
+            f'<div class="skill-ring" style="--pct:{share}" role="img" '
+            f'aria-label="{esc(group["label"])}: {count} of {total} listed skills">'
+            f'<span><b>{count}</b><small>of {total}</small></span></div></div>'
+            f'<div class="skill-meter" aria-hidden="true"><span style="width:{share}%"></span></div>'
+            f'<p class="tiny faint skill-meter-note">{count} of {total} listed skill topics · {share}% of this dashboard</p>'
+            f'<div class="skill-items">{items}</div>'
+            f'</div>'
+        )
+    return (
+        '<div class="skill-dashboard card">'
+        f'<div class="skill-tabs" role="tablist" aria-label="Skill groups">{"".join(tabs)}</div>'
+        f'<div class="skill-panels">{"".join(panels)}</div>'
+        '</div>'
+    )
+
+
+def project_links_html(links: list[tuple[str, str, str]]) -> str:
+    out = []
+    for i, (label, href, ic) in enumerate(links):
+        cls = "btn-primary" if i == 0 else "btn-outline"
+        extra = ""
+        if href.startswith("http"):
+            extra = ' target="_blank" rel="noopener noreferrer"'
+        elif href.startswith("assets/"):
+            extra = " download"
+        out.append(f'<a class="btn {cls} btn-sm" href="{esc(href)}"{extra}>{icon(ic)} {esc(label)}</a>')
+    return "".join(out)
+
+
+def project_card_html(project: dict, index: int) -> str:
+    tone = project.get("tone", "")
+    tags = "".join(f'<span class="tag">{esc(t)}</span>' for t in project["tags"])
+    links = project_links_html(project.get("links") or [])
+    link_row = f'<div class="project-links row row-wrap">{links}</div>' if links else ""
+    return (
+        f'<article class="project-card card" data-project="{esc(project["id"])}">'
+        f'<div class="project-top"><span class="project-icon {tone}">{icon(project["icon"])}</span>'
+        f'<span class="pill pill-outline">{esc(project["category"])}</span>'
+        f'<span class="project-num">0{index}</span></div>'
+        f'<h3>{esc(project["name"])}</h3>'
+        f'<p class="project-desc">{esc(project["description"])}</p>'
+        f'<p class="muted small project-detail">{esc(project["detail"])}</p>'
+        f'<div class="tags">{tags}</div>{link_row}</article>'
+    )
+
+
+def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> str:
+    fmt = lambda value: f"{float(value):,.2f}"
+    metric_cards = [
+        ("Latest revenue", f"{float(metrics['latest_revenue_inr_thousand']):,.0f}", f"FY {metrics['latest_year']} · INR thousand (sample)", "trend", ""),
+        ("Revenue CAGR", f"{float(metrics['revenue_cagr_pct']):.2f}%", f"{metrics['years'][0]}–{metrics['years'][-1]} compound annual growth", "chart", "amber"),
+        ("Gross margin", f"{float(metrics['latest_gross_margin_pct']):.2f}%", f"FY {metrics['latest_year']} (sample)", "layers", ""),
+        ("Net margin", f"{float(metrics['latest_net_margin_pct']):.2f}%", f"FY {metrics['latest_year']} (sample)", "target", "blue"),
+        ("Net profit trend", f"+{float(metrics['net_profit_trend_slope_inr_thousand_per_year']):,.2f}", "INR thousand per year · NumPy polyfit slope", "spark", "amber"),
+        ("5-year revenue", f"{float(metrics['five_year_total_revenue_inr_thousand']):,.0f}", "Total INR thousand across the sample period", "layers", "blue"),
+    ]
+    metric_html = "".join(
+        f'<div class="pf-metric card"><span class="pf-metric-icon {tone}">{icon(ic)}</span>'
+        f'<div class="pf-metric-k">{esc(label)}</div><div class="pf-metric-v">{esc(value)}</div>'
+        f'<div class="pf-metric-s">{esc(sub)}</div></div>'
+        for label, value, sub, ic, tone in metric_cards
+    )
+
+    table_rows = "".join(
+        f'<tr><td>{esc(r["year"])}</td><td class="num">{fmt(r["revenue_inr_thousand"])}</td>'
+        f'<td class="num">{fmt(r["cogs_inr_thousand"])}</td><td class="num">{fmt(r["operating_expenses_inr_thousand"])}</td>'
+        f'<td class="num">{fmt(r["gross_profit_inr_thousand"])}</td><td class="num">{fmt(r["net_profit_inr_thousand"])}</td>'
+        f'<td class="num">{float(r["gross_margin_pct"]):.2f}%</td><td class="num">{float(r["net_margin_pct"]):.2f}%</td></tr>'
+        for r in rows
+    )
+
+    chart_specs = [
+        ("revenue_profit_trend.svg", "Revenue, gross profit and net profit",
+         "Line chart of revenue, gross profit and net profit from 2021 to 2025 (synthetic sample data).", "plt.plot"),
+        ("margin_trend.svg", "Gross and net margin trend",
+         "Line chart of gross margin and net margin percentages from 2021 to 2025 (synthetic sample data).", "plt.annotate"),
+        ("revenue_breakdown_2025.svg", "Where 2025 revenue goes",
+         "Donut chart splitting 2025 sample revenue into cost of goods sold, operating expenses, tax and net profit.", "plt.pie"),
+    ]
+    charts_html = "".join(
+        f'<figure class="analytics-chart card"><div class="chart-head"><div><h3>{esc(title)}</h3>'
+        f'<p class="chart-sub">Generated with Matplotlib.pyplot.</p></div>'
+        f'<span class="pill pill-green">{esc(badge)}</span></div>'
+        f'<img src="assets/analytics/{file}" alt="{esc(alt)}" width="740" height="420">'
+        f'</figure>'
+        for file, title, alt, badge in chart_specs
+    )
+
+    snippet = (
+        "import numpy as np\n"
+        "import matplotlib.pyplot as plt\n\n"
+        "years = np.array([2021, 2022, 2023, 2024, 2025])\n"
+        "revenue = np.array([1200.0, 1380.0, 1560.0, 1750.0, 1980.0])\n"
+        "cagr = (revenue[-1] / revenue[0]) ** (1 / (len(revenue) - 1)) - 1\n\n"
+        "plt.plot(years, revenue, marker=\"o\", color=\"#0c4e39\")\n"
+        "plt.title(f\"Revenue trend · CAGR {cagr:.1%} (sample data)\")\n"
+        "plt.show()"
+    )
+
+    return f'''
+  <div class="pf-subhead">
+    <span class="eyebrow">Project walkthrough</span>
+    <h3>Inside the Financial Data Analytics project</h3>
+    <p class="muted">From a synthetic five-year dataset to NumPy metrics, Pandas tables and Matplotlib.pyplot charts.</p>
+  </div>
+  <div class="analytics-note">
+    {icon("info", 16)} <span>{esc(metrics["dataset_note"])}</span>
+  </div>
+  <div class="pf-metric-grid">{metric_html}</div>
+  <div class="analytics-grid">{charts_html}</div>
+  <div class="analytics-bottom">
+    <div class="card card-pad analytics-table-card">
+      <div class="spread" style="align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px">
+        <div><span class="eyebrow no-rule">Processed with Pandas</span><h3 style="margin-top:4px">Sample financials, 2021–2025</h3></div>
+        <span class="pill pill-blue">Amounts in INR thousand</span>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>Year</th><th class="num">Revenue</th><th class="num">COGS</th><th class="num">Operating expenses</th>
+          <th class="num">Gross profit</th><th class="num">Net profit</th><th class="num">Gross margin</th><th class="num">Net margin</th></tr></thead>
+          <tbody>{table_rows}</tbody>
+        </table>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="card card-pad pf-code-card">
+        <div class="spread"><span class="eyebrow no-rule">NumPy + plt</span><span class="pill pill-outline">Python</span></div>
+        <pre class="pf-code"><code>{esc(snippet)}</code></pre>
+      </div>
+      <div class="card card-pad">
+        <h3 style="font-size:1.15rem;margin-bottom:8px">Download the demo</h3>
+        <p class="muted small" style="margin-bottom:14px">The script is reproducible: it builds the synthetic dataset, computes the metrics with NumPy, shapes the table with Pandas and renders every chart with Matplotlib.pyplot.</p>
+        <div class="row row-wrap">
+          <a class="btn btn-primary btn-sm" href="assets/analytics_demo.py" download>{icon("code")} Python script</a>
+          <a class="btn btn-outline btn-sm" href="assets/analytics/sample_financials.csv" download>{icon("download")} Sample CSV</a>
+          <a class="btn btn-outline btn-sm" href="assets/analytics/analytics_metrics.json" download>{icon("download")} Metrics JSON</a>
+        </div>
+        <p class="tiny faint" style="margin-top:12px">The same project card is listed above with a direct download link.</p>
+      </div>
+    </div>
+  </div>
+  '''
+
 def render_home(problems: list[dict]) -> str:
     featured = next((p for p in problems if p["id"] == "IL12"), problems[0])
     fs = featured["summary"]
@@ -404,11 +817,15 @@ def render_home(problems: list[dict]) -> str:
     balanced = sum(1 for p in problems if abs(p["summary"]["total_debit"] - p["summary"]["total_credit"]) < 0.005)
     concept_counts = Counter(c for p in problems for c in p["concepts"])
     concepts_sorted = sorted(concept_counts.items(), key=lambda kv: (-kv[1], kv[0]))
+    total_skills = sum(len(g["skills"]) for g in SKILL_GROUPS)
+    profile = profile_image_name()
+    by_id = {p["id"]: p for p in PROJECTS}
+    metrics, analytics_rows = load_analytics()
 
     feature_cards = [
         ("01", "library", "", "Solved library",
          "Every problem lays out the trial balance and adjustments first, then the Trading A/c, Profit &amp; Loss A/c and Balance Sheet as proper T-accounts.",
-         f'{esc(featured["id"])} + six practice sets', f'{esc("")}browse.html', "Browse the problems"),
+         f'{esc(featured["id"])} + six practice sets', "browse.html", "Browse the problems"),
         ("02", "upload", "amber", "Upload your own CSV",
          "Drop a dataset CSV onto the Browse page. The browser validates each row, recalculates the solution live and keeps your dataset on this device.",
          "Stored in localStorage", "browse.html#upload", "Upload a dataset"),
@@ -438,70 +855,210 @@ def render_home(problems: list[dict]) -> str:
         f'<span class="tag">{esc(name)}<b>{count}</b></span>' for name, count in concepts_sorted[:14]
     )
 
+    accounting_cards = "".join(
+        project_card_html(by_id[pid], i)
+        for i, pid in enumerate(("papon-ledgerworks", "star-green-heaven"), start=1)
+    )
+    ai_card = project_card_html(by_id["ai-in-accounting"], 3)
+    creative_cards = "".join(
+        project_card_html(by_id[pid], i)
+        for i, pid in enumerate(("creative-design-portfolio", "photography-video-editing"), start=1)
+    )
+
+    skills_html = skill_dashboard_html()
+    analytics_html = analytics_section_html(metrics, analytics_rows, by_id["financial-data-analytics"])
+
+    creative_tiles = [
+        ("palette", "Canva &amp; Graphic Design", "Layouts, colour and visual systems for digital and print pieces."),
+        ("pen", "Poster &amp; Logo Design", "Poster concepts, logo marks and brand-led visual identity exercises."),
+        ("camera", "Photography", "Framing, lighting and composition for creative visual storytelling."),
+        ("film", "Video Editing", "Sequencing, pacing and finishing edits for short-form visual stories."),
+    ]
+    creative_tiles_html = "".join(
+        f'<div class="creative-tile tone-{i}"><span class="creative-tile-icon">{icon(ic, 26)}</span>'
+        f'<h4>{title}</h4><p>{desc}</p></div>'
+        for i, (ic, title, desc) in enumerate(creative_tiles, start=1)
+    )
+
     body = f'''
 <main>
-  <section class="hero">
+  <section class="hero pf-hero" id="home">
     <div class="container">
-      <div class="hero-grid">
-        <div>
-          <span class="eyebrow">Illustration 12 + six practice sets</span>
-          <h1>Final accounts,<br><em>worked line by line.</em></h1>
-          <p class="lead">Start with Vijeta Shop’s textbook problem, then practise on six original sets. Every trial balance, adjustment, T-account, working note and chart is generated from one open CSV — and you can recalculate it yourself.</p>
+      <div class="hero-grid pf-hero-grid">
+        <div class="pf-hero-copy">
+          <span class="eyebrow">Accounting &amp; Finance · Data Analytics · Automation</span>
+          <h1>Fakru Uddin Papon</h1>
+          <p class="pf-role">Aspiring Accounting &amp; Finance Professional <span>|</span> Data Analysis <span>|</span> AI in Accounting <span>|</span> Automation</p>
+          <p class="lead">Third-year Accounting &amp; Finance student building practical skills across financial accounting, financial reporting, Python data analysis and AI-enabled accounting automation — with a creative eye for design.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="browse.html">{icon("library")} Explore solved problems</a>
-            <a class="btn btn-outline btn-lg" href="calculator.html">{icon("calculator")} Open auto-calculator</a>
+            <a class="btn btn-primary btn-lg" href="#projects">{icon("briefcase")} Explore my projects</a>
+            <a class="btn btn-outline btn-lg" href="assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Download resume</a>
           </div>
-          <div class="hero-note">
-            <span><b class="check">✓</b> {len(problems)} solved problems</span>
-            <span><b class="check">✓</b> {total_adjustments} structured adjustments</span>
-            <span><b class="check">✓</b> Works offline in your browser</span>
+          <div class="pf-socials" aria-label="Contact and social links">
+            <a href="mailto:{EMAIL}">{icon("mail")} Email</a>
+            <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{icon("linkedin")} LinkedIn</a>
+            <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">{icon("github")} GitHub</a>
           </div>
         </div>
-        <div class="hero-art" aria-hidden="true">
-          <span class="hero-badge">{icon("shield", 15)} Trial balance tallies at {money(fs["total_debit"])}</span>
-          <div class="hero-card-main">
-            <div class="spread"><div><div class="eyebrow no-rule">Trading &amp; P&amp;L snapshot</div>
-              <h3 class="serif" style="font-size:1.55rem;margin-top:6px">{esc(featured["business"])}</h3></div>
-              {diff_pill(featured["difficulty"])}</div>
-            <div class="mini-ledger">
-              <div class="mini-ledger-row"><span>Sales</span><span>{money(fs["sales"])}</span></div>
-              <div class="mini-ledger-row sub"><span>Less: direct costs (purchases, wages, factory expenses…)</span><span>({money(direct_costs)})</span></div>
-              <div class="mini-ledger-row"><span>Gross profit</span><span>{money(fs["gross_profit"])}</span></div>
-              <div class="mini-ledger-row sub"><span>Less: net expenses after other income</span><span>({money(fs["gross_profit"] - fs["net_profit"])})</span></div>
-              <div class="mini-ledger-row total"><span>Net profit</span><span>{money(fs["net_profit"])}</span></div>
-            </div>
-            <p class="tiny faint" style="margin-top:14px">Year ended {esc(featured["periodEnd"])} · after manager’s commission and all adjustments</p>
+        <div class="hero-art pf-portrait-wrap">
+          <figure class="pf-portrait-card">
+            <img class="pf-portrait" src="assets/{esc(profile)}" alt="Fakru Uddin Papon" width="640" height="760">
+            <figcaption class="pf-portrait-caption"><span class="pf-pulse"></span> Academic portfolio · 2026</figcaption>
+          </figure>
+          <div class="pf-float pf-float-top">
+            <span class="pf-float-icon">{icon("graduation")}</span>
+            <div><b>Bachelor's in Accounting &amp; Finance</b><small>Third Year Student</small></div>
           </div>
-          <div class="hero-slip">
-            <div class="label">Balance sheet total</div>
-            <div class="value">{money(fs["balance_sheet_total"])}</div>
-            <div class="sub">Net margin {pct(fs["net_margin"])} · GP margin {pct(fs["gross_margin"])}</div>
+          <div class="pf-float pf-float-bottom">
+            <span class="pf-float-icon amber">{icon("spark")}</span>
+            <div><b>PAPON LedgerWorks</b><small>Final accounts automation, audit &amp; reconciliation</small></div>
           </div>
         </div>
       </div>
 
-      <div class="stats-strip">
-        <div class="stat-cell"><div class="stat-num">{len(problems)}</div><div class="stat-label">Solved final-account sets, friendly for beginners</div></div>
-        <div class="stat-cell"><div class="stat-num">{total_adjustments}</div><div class="stat-label">Year-end adjustments applied by the engine</div></div>
-        <div class="stat-cell"><div class="stat-num">9</div><div class="stat-label">Structured adjustment types you can add live</div></div>
-        <div class="stat-cell"><div class="stat-num">{balanced} / {len(problems)}</div><div class="stat-label">Balance sheets that tie to the rupee</div></div>
+      <div class="stats-strip pf-stats">
+        <div class="stat-cell"><div class="stat-num">6</div><div class="stat-label">Academic &amp; personal projects across six disciplines</div></div>
+        <div class="stat-cell"><div class="stat-num">{len(problems)}</div><div class="stat-label">Worked final-account problems in the live lab</div></div>
+        <div class="stat-cell"><div class="stat-num">{total_skills}</div><div class="stat-label">Listed skills across {len(SKILL_GROUPS)} technical &amp; creative areas</div></div>
+        <div class="stat-cell"><div class="stat-num">3</div><div class="stat-label">Analytics charts built with NumPy, Pandas &amp; Matplotlib.pyplot</div></div>
       </div>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">About me</span><h2 style="margin-top:10px">Accounting foundations, data skills, and a builder's mindset.</h2></div>
+        <p class="muted">Who I am, what I am studying and how the projects in this portfolio fit together.</p>
+      </div>
+      <div class="pf-about-grid">
+        <div class="card card-pad pf-about-card">
+          <p class="lead">I'm <strong>Fakru Uddin Papon</strong>, a third-year Bachelor's student in Accounting &amp; Finance. I enjoy turning accounting ideas into clear, repeatable workflows — and pairing the numbers with clean visual communication.</p>
+          <p>My portfolio sits at the intersection of accounting and technology. It spans final-accounts automation and reconciliation, a business accounting and sales management concept, AI-in-accounting workflows using Python and Google Sheets, and financial data analytics with NumPy, Pandas and Matplotlib.pyplot.</p>
+          <p>Alongside the numbers, I work on creative design, photography and video editing. Every project shown here is academic or personal work, presented honestly without inflated claims.</p>
+          <div class="tags" style="margin-top:16px">
+            <span class="tag">Accounting &amp; Finance</span><span class="tag tag-amber">Python &amp; Data</span>
+            <span class="tag">AI &amp; Automation</span><span class="tag tag-amber">Creative Design</span>
+          </div>
+        </div>
+        <aside class="card card-pad pf-info-card">
+          <h3>At a glance</h3>
+          <ul class="pf-info-list">
+            <li><span>Full name</span><b>Fakru Uddin Papon</b></li>
+            <li><span>Degree</span><b>Bachelor's in Accounting &amp; Finance</b></li>
+            <li><span>Current year</span><b>Third Year Student</b></li>
+            <li><span>Focus</span><b>Accounting, Data Analysis, AI &amp; Automation</b></li>
+            <li><span>Experience</span><b>Academic Projects Only</b></li>
+          </ul>
+          <div class="row row-wrap" style="margin-top:18px">
+            <a class="btn btn-primary btn-sm" href="#contact">{icon("mail")} Get in touch</a>
+            <a class="btn btn-outline btn-sm" href="assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Resume PDF</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="education">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Education</span><h2 style="margin-top:10px">Academic background</h2></div>
+      </div>
+      <div class="pf-edu-grid">
+        <article class="card pf-edu-card">
+          <span class="pf-edu-icon">{icon("graduation", 28)}</span>
+          <div>
+            <span class="pill pill-green">Currently pursuing</span>
+            <h3 style="margin-top:10px">Bachelor's in Accounting &amp; Finance</h3>
+            <p class="pf-edu-meta">Third Year Student</p>
+            <p class="muted small">Coursework and self-study centred on financial accounting, financial reporting, final accounts, audit and financial analysis — reinforced through the applied academic projects in this portfolio.</p>
+          </div>
+        </article>
+        <article class="card pf-edu-card pf-edu-focus">
+          <span class="eyebrow no-rule">Learning focus</span>
+          <div class="pf-focus-grid">
+            <div><b>Accounting</b><span>Final accounts, reporting, reconciliation</span></div>
+            <div><b>Data</b><span>Python, NumPy, Pandas, Matplotlib</span></div>
+            <div><b>Automation</b><span>AI in accounting, Google Sheets workflows</span></div>
+            <div><b>Creative</b><span>Design, photography, video editing</span></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="skills">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Technical skills</span><h2 style="margin-top:10px">Interactive skills dashboard</h2></div>
+        <p class="muted">Switch between the four skill groups. Each panel lists the exact tools and topics I work with across accounting, data, automation and creative work.</p>
+      </div>
+      {skills_html}
+      <div class="pf-toolbelt">
+        <span class="pf-toolbelt-label">Core toolkit</span>
+        <span class="pf-tool"><code>Python</code></span>
+        <span class="pf-tool"><code>NumPy</code></span>
+        <span class="pf-tool"><code>Pandas</code></span>
+        <span class="pf-tool"><code>Matplotlib</code></span>
+        <span class="pf-tool"><code>Matplotlib.pyplot (plt)</code></span>
+        <span class="pf-tool"><code>Google Sheets</code></span>
+        <span class="pf-tool"><code>Canva</code></span>
+        <span class="pf-tool"><code>AI Workflows</code></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Portfolio</span><h2 style="margin-top:10px">Accounting &amp; Finance Projects</h2></div>
+        <p class="muted">Academic and personal projects applying accounting, reporting, audit and business-management ideas.</p>
+      </div>
+      <div class="project-grid" id="accounting-projects">{accounting_cards}</div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="analytics">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Python &amp; Data Analytics</span><h2 style="margin-top:10px">Python &amp; Data Analytics Projects</h2></div>
+        <p class="muted">A reproducible NumPy, Pandas and Matplotlib.pyplot showcase built on a clearly labelled synthetic dataset.</p>
+      </div>
+      <div class="project-grid project-grid-single" id="analytics-projects">{project_card_html(by_id["financial-data-analytics"], 1)}</div>
+      {analytics_html}
+    </div>
+  </section>
+
+  <section class="section-tight" id="ai-automation">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">AI &amp; Automation</span><h2 style="margin-top:10px">AI &amp; Automation</h2></div>
+        <p class="muted">Exploring how Python and Google Sheets can make accounting work more repeatable and less manual.</p>
+      </div>
+      <div class="project-grid project-grid-single" id="ai-projects">{ai_card}</div>
+    </div>
+  </section>
+
+  <section class="section" id="creative">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Creative Portfolio</span><h2 style="margin-top:10px">Creative Portfolio</h2></div>
+        <p class="muted">Design, photography and video editing bring a visual storytelling layer to the analytical work.</p>
+      </div>
+      <div class="project-grid" id="creative-projects">{creative_cards}</div>
+      <div class="creative-tiles">{creative_tiles_html}</div>
     </div>
   </section>
 
   <section class="section" id="studio">
     <div class="container">
       <div class="section-head">
-        <div><span class="eyebrow">Inside the studio</span><h2 style="margin-top:10px">One dataset. Six ways to learn from it.</h2></div>
-        <p class="muted">The dataset is the single source of truth. The pages, calculator and charts are all built from the same numbers, so nothing drifts out of sync.</p>
+        <div><span class="eyebrow">PAPON LedgerWorks · Live lab</span><h2 style="margin-top:10px">One dataset. Six ways to learn from it.</h2></div>
+        <p class="muted">The accounting studio is the working demo behind PAPON LedgerWorks. The dataset is the single source of truth, so the pages, calculator and charts never drift out of sync.</p>
       </div>
       <div class="feature-grid">{cards_html}</div>
-    </div>
-  </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="featured-band">
+      <div class="featured-band" style="margin-top:34px">
         <div>
           <span class="eyebrow">Featured · Illustration 12</span>
           <h2>Vijeta Shop, reconstructed from the textbook photos.</h2>
@@ -526,15 +1083,8 @@ def render_home(problems: list[dict]) -> str:
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <div><span class="eyebrow">How it works</span><h2 style="margin-top:10px">Read it, follow it, then change it.</h2></div>
-      </div>
-      <div class="steps-grid">
+      <div class="steps-grid" style="margin-top:34px">
         <article class="step-card card"><div class="step-kicker"><i>1</i> Start with the question</div>
           <h3>See the raw trial balance</h3>
           <p>The question card lists every ledger balance and every adjustment in plain language — exactly what you would be handed in an exam.</p>
@@ -548,24 +1098,16 @@ def render_home(problems: list[dict]) -> str:
           <p>Open the problem in the calculator, edit any amount or add a new adjustment, and the statements repaint instantly. No server, no waiting.</p>
           <code class="mono">profit → commission → net profit (live)</code></article>
       </div>
-    </div>
-  </section>
 
-  <section class="section-tight">
-    <div class="container">
-      <div class="card card-pad">
+      <div class="card card-pad" style="margin-top:34px">
         <div class="spread" style="align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">
           <div><span class="eyebrow">Concept coverage</span><h2 style="font-size:clamp(1.5rem,2.6vw,2rem);margin-top:8px">What the practice sets drill</h2></div>
           <a class="link-arrow" href="browse.html">Filter problems by concept</a>
         </div>
         <div class="concept-cloud">{concept_tags}</div>
       </div>
-    </div>
-  </section>
 
-  <section class="section-tight" style="padding-top:0">
-    <div class="container">
-      <div class="cta-band">
+      <div class="cta-band" style="margin-top:34px">
         <div><span class="eyebrow no-rule">Bring your own numbers</span>
           <h2 style="margin-top:8px">Have a trial balance of your own?</h2>
           <p>Type it into the auto-calculator, or upload a whole dataset CSV to replace the library in your browser with your own problems.</p></div>
@@ -576,8 +1118,133 @@ def render_home(problems: list[dict]) -> str:
       </div>
     </div>
   </section>
+
+  <section class="section-tight" id="resume">
+    <div class="container">
+      <div class="cta-band pf-resume-band">
+        <div><span class="eyebrow no-rule">Resume</span>
+          <h2 style="margin-top:8px">Take the one-page resume with you.</h2>
+          <p>A concise PDF built only from the details on this site — education, skills, academic projects and contact links. Nothing is invented or overstated.</p></div>
+        <div class="row row-wrap">
+          <a class="btn btn-primary" href="assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Download resume PDF</a>
+          <a class="btn btn-outline" href="resume.html">{icon("file")} View resume page</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contact">
+    <div class="container">
+      <div class="contact-band card-green">
+        <div class="contact-copy">
+          <span class="eyebrow no-rule" style="color:#f2d28f">Contact</span>
+          <h2 style="margin-top:8px">Let's connect.</h2>
+          <p class="muted">For questions about the projects, academic collaboration or a conversation about accounting, data and automation, reach out by email or connect on LinkedIn.</p>
+          <div class="row row-wrap" style="margin-top:20px;align-items:center">
+            <a class="btn btn-amber" href="mailto:{EMAIL}">{icon("mail")} Email me</a>
+            <button class="btn btn-outline pf-copy-btn" id="copyEmailBtn" type="button" data-email="{EMAIL}">{icon("copy")} Copy email</button>
+            <span class="pf-copy-status" id="copyStatus" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="contact-list">
+          <a class="contact-item" href="mailto:{EMAIL}"><span>{icon("mail", 20)}</span><div><small>Email</small><b>{EMAIL}</b></div></a>
+          <a class="contact-item" href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer"><span>{icon("linkedin", 20)}</span><div><small>LinkedIn</small><b>linkedin.com/in/fakru-uddin-papon-635884412</b></div></a>
+          <a class="contact-item" href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer"><span>{icon("github", 20)}</span><div><small>GitHub</small><b>github.com/fakruuddinpapon-arch</b></div></a>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>'''
-    return page("Corporate Junior Accountant Work Portfolio", "Solved final accounts problems, a live auto-calculator, CSV uploads and visual insights — built from one open accounting dataset.", "home", "", body)
+    return page(SITE_TITLE, META_DESCRIPTION, "home", "", body, canonical=SITE_URL)
+
+
+# ---------------------------------------------------------------------------
+# Resume page
+# ---------------------------------------------------------------------------
+def render_resume() -> str:
+    skill_rows = "".join(
+        f'<div class="resume-skill-row"><b>{esc(group["label"])}</b><span>{esc(", ".join(group["skills"]))}</span></div>'
+        for group in SKILL_GROUPS
+    )
+    project_items = "".join(
+        f'<div class="resume-item"><h4>{esc(project["name"])}</h4>'
+        f'<p>{esc(project["description"])}</p>'
+        f'<div class="tags">{"".join(f"<span class=tag>{esc(t)}</span>" for t in project["tags"])}</div></div>'
+        for project in PROJECTS
+    )
+    body = f'''
+<main>
+  <section class="page-head pf-resume-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span class="current">Resume</span></div>
+      <div class="pf-resume-top">
+        <div>
+          <span class="eyebrow">Resume</span>
+          <h1 style="margin-top:10px">Fakru Uddin Papon</h1>
+          <p class="lead">{esc(ROLE)}</p>
+        </div>
+        <div class="row row-wrap no-print">
+          <a class="btn btn-primary" href="assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Download PDF</a>
+          <button class="btn btn-outline" type="button" id="printResumeBtn">{icon("printer")} Print resume</button>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section-tight" style="padding-top:8px">
+    <div class="container">
+      <article class="resume-sheet card">
+        <header class="resume-header">
+          <div>
+            <h2>Fakru Uddin Papon</h2>
+            <p class="resume-role">{esc(ROLE)}</p>
+          </div>
+          <div class="resume-contact">
+            <a href="mailto:{EMAIL}">{icon("mail", 15)} {EMAIL}</a>
+            <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">{icon("linkedin", 15)} linkedin.com/in/fakru-uddin-papon-635884412</a>
+            <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">{icon("github", 15)} github.com/fakruuddinpapon-arch</a>
+          </div>
+        </header>
+        <div class="resume-grid">
+          <aside class="resume-side">
+            <section class="resume-block">
+              <h3>Education</h3>
+              <div class="resume-item">
+                <h4>Bachelor's in Accounting &amp; Finance</h4>
+                <p>Third Year Student</p>
+              </div>
+            </section>
+            <section class="resume-block">
+              <h3>Technical Skills</h3>
+              {skill_rows}
+            </section>
+            <section class="resume-block">
+              <h3>Contact</h3>
+              <p class="small muted">Email: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+              <p class="small muted">LinkedIn: <a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer">fakru-uddin-papon-635884412</a></p>
+              <p class="small muted">GitHub: <a href="{GITHUB_URL}" target="_blank" rel="noopener noreferrer">fakruuddinpapon-arch</a></p>
+            </section>
+          </aside>
+          <div class="resume-main">
+            <section class="resume-block">
+              <h3>Profile</h3>
+              <p class="small">Third-year Accounting &amp; Finance student building practical skills across financial accounting, financial reporting, Python data analysis and AI-enabled accounting automation. Experience consists of academic projects only.</p>
+            </section>
+            <section class="resume-block">
+              <h3>Experience</h3>
+              <p class="small"><strong>Academic Projects Only</strong> — no professional experience, certificates or results are claimed beyond the details listed here.</p>
+            </section>
+            <section class="resume-block">
+              <h3>Academic Projects</h3>
+              <div class="resume-items">{project_items}</div>
+            </section>
+          </div>
+        </div>
+        <footer class="resume-footer small muted">Resume content reflects the information supplied by Fakru Uddin Papon. Academic projects only.</footer>
+      </article>
+    </div>
+  </section>
+</main>'''
+    return page("Resume", f"Resume of {BRAND}: education, technical skills, academic projects and contact details. Download the PDF or print the page.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
 
 
 # ---------------------------------------------------------------------------
@@ -662,7 +1329,7 @@ def render_browse(problems: list[dict]) -> str:
     </div>
   </section>
 </main>'''
-    return page("Problem library", "Browse, search and filter solved final accounts problems, or upload your own accounting dataset CSV in the browser.", "browse", "", body)
+    return page("Problem library", "Browse, search and filter solved final accounts problems, or upload your own accounting dataset CSV in the browser.", "lab", "", body, canonical=SITE_URL + "browse.html")
 
 
 # ---------------------------------------------------------------------------
@@ -781,7 +1448,7 @@ def render_problem(problem: dict, problems: list[dict]) -> str:
     </div>
   </section>
 </main>'''
-    return page(problem["title"], f'{problem["business"]} final accounts: trial balance, adjustments, solved Trading and Profit & Loss Account, Balance Sheet and working notes.', "browse", base, body)
+    return page(problem["title"], f'{problem["business"]} final accounts: trial balance, adjustments, solved Trading and Profit & Loss Account, Balance Sheet and working notes.', "lab", base, body, canonical=SITE_URL + f'problems/{problem["id"]}.html')
 
 
 # ---------------------------------------------------------------------------
@@ -870,7 +1537,7 @@ def render_calculator() -> str:
     </div>
   </section>
 </main>'''
-    return page("Auto-calculator", "Live final accounts calculator: edit a trial balance, add year-end adjustments and see the Trading A/c, P&L A/c, Balance Sheet and charts update instantly.", "calculator", "", body)
+    return page("Auto-calculator", "Live final accounts calculator: edit a trial balance, add year-end adjustments and see the Trading A/c, P&L A/c, Balance Sheet and charts update instantly.", "lab", "", body, canonical=SITE_URL + "calculator.html")
 
 
 # ---------------------------------------------------------------------------
@@ -948,7 +1615,7 @@ def render_insights() -> str:
     </div>
   </section>
 </main>'''
-    return page("Insights", "Visual insights from the accounting dataset: profitability, margins, balance sheet composition, adjustment frequency and concept coverage.", "insights", "", body)
+    return page("Insights", "Visual insights from the accounting dataset: profitability, margins, balance sheet composition, adjustment frequency and concept coverage.", "lab", "", body, canonical=SITE_URL + "insights.html")
 
 
 # ---------------------------------------------------------------------------
@@ -970,12 +1637,52 @@ def build_site(problems: list[dict]) -> None:
         old.unlink()
 
     # Copy client assets and downloadable data.
-    for name in ("styles.css", "engine.js", "app.js"):
+    for name in ("styles.css", "engine.js", "app.js", "portfolio.js", "profile-placeholder.svg"):
         shutil.copyfile(ASSETS / name, SITE / "assets" / name)
+    profile = profile_image_name()
+    if profile != "profile-placeholder.svg":
+        shutil.copyfile(ASSETS / profile, SITE / "assets" / profile)
     shutil.copyfile(DATA_CSV, SITE / "data" / "accounting_dataset.csv")
     if not TEMPLATE_CSV.exists():
         raise SystemExit(f"Missing trial-balance template: {TEMPLATE_CSV}")
     shutil.copyfile(TEMPLATE_CSV, SITE / "data" / "upload_trial_balance_template.csv")
+
+    # Downloadable resume, Python analytics showcase and demo script.
+    resume_pdf = ASSETS / "Fakru_Uddin_Papon_Resume.pdf"
+    if not resume_pdf.exists():
+        raise SystemExit("Missing resume PDF. Run 'python tools/make_resume.py' first.")
+    shutil.copyfile(resume_pdf, SITE / "assets" / resume_pdf.name)
+    analytics_src = ASSETS / "analytics"
+    if not (analytics_src / "analytics_metrics.json").exists():
+        raise SystemExit("Missing analytics showcase. Run 'python tools/analytics_demo.py' first.")
+    shutil.copytree(analytics_src, SITE / "assets" / "analytics", dirs_exist_ok=True)
+    shutil.copyfile(ROOT / "tools" / "analytics_demo.py", SITE / "assets" / "analytics_demo.py")
+
+    # GitHub Pages preparation: no Jekyll processing, robots and sitemap.
+    (SITE / ".nojekyll").write_text("", encoding="utf-8")
+    (SITE / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\n\nSitemap: " + SITE_URL + "sitemap.xml\n",
+        encoding="utf-8", newline="\n",
+    )
+    sitemap_pages = [
+        ("index.html", "1.0", "monthly"),
+        ("browse.html", "0.8", "monthly"),
+        ("calculator.html", "0.8", "monthly"),
+        ("insights.html", "0.8", "monthly"),
+        ("resume.html", "0.8", "monthly"),
+    ] + [(f'problems/{p["id"]}.html', "0.7", "yearly") for p in problems]
+    sitemap_urls = []
+    for rel, priority, freq in sitemap_pages:
+        loc = SITE_URL if rel == "index.html" else SITE_URL + rel
+        sitemap_urls.append(
+            f"  <url><loc>{esc(loc)}</loc><changefreq>{freq}</changefreq><priority>{priority}</priority></url>"
+        )
+    (SITE / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(sitemap_urls) + "\n</urlset>\n",
+        encoding="utf-8", newline="\n",
+    )
 
     # Data bridge for the browser.
     (SITE / "assets" / "data.js").write_text(render_data_js(problems), encoding="utf-8", newline="\n")
@@ -985,6 +1692,7 @@ def build_site(problems: list[dict]) -> None:
         "browse.html": render_browse(problems),
         "calculator.html": render_calculator(),
         "insights.html": render_insights(),
+        "resume.html": render_resume(),
     }
     for problem in problems:
         outputs[f'problems/{problem["id"]}.html'] = render_problem(problem, problems)
@@ -996,7 +1704,7 @@ def main() -> None:
     problems = load_dataset()
     build_site(problems)
     total_adj = sum(len(p["adjustments"]) for p in problems)
-    print(f"Built Corporate Junior Accountant Work Portfolio site in {SITE}")
+    print(f"Built Fakru Uddin Papon portfolio site in {SITE}")
     print(f"  Problems:    {len(problems)} ({', '.join(p['id'] for p in problems)})")
     print(f"  Adjustments: {total_adj}")
     for p in problems:

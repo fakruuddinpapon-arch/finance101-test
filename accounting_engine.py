@@ -1,4 +1,4 @@
-"""Corporate Junior Accountant Work Portfolio accounting engine (Python reference implementation).
+"""Fakru Uddin Papon portfolio — PAPON LedgerWorks accounting engine (Python reference implementation).
 
 Turns a trial balance plus structured year-end adjustments into a Trading and
 Profit & Loss Account and a Balance Sheet. No third-party dependencies.

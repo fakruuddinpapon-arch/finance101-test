@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://fakruuddinpapon-arch.github.io/finance101-test/sitemap.xml

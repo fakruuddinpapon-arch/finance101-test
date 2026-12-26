@@ -26,54 +26,81 @@ LINE = colors.HexColor("#d8c8ab")
 NAME = "Fakru Uddin Papon"
 TITLE = (
     "B.Com (Hons.) Student at Banaras Hindu University | Accounting, Finance & Business Management | "
-    "AI in Accounting Coursework | Python, Excel & Power BI | Data Analytics & AI Automation | "
-    "Graphic Designer | Photo & Video Ads"
+    "AI in Accounting Coursework (IIMB · SWAYAM Completed) | Python, Excel & Power BI | "
+    "Data Analytics & AI Automation | Graphic Designer | Photo & Video Ads"
 )
 EMAIL = "fakruuddinpapon@gmail.com"
 LINKEDIN = "linkedin.com/in/fakru-uddin-papon-635884412"
 GITHUB = "github.com/fakruuddinpapon-arch"
 SOCIALS = "Papon From BD — instagram.com/paponfrombd · facebook.com/paponfrombd · youtube.com/@paponfrombd"
 
-COURSEWORK = (
-    "Financial Accounting & Advanced Accountancy; Specialized Accounting & Advanced Company Accounts; "
-    "Business Finance & Financial Management; Public Finance & Monetary Theory; Financial Markets & "
-    "Institutions; Business Economics & Business Management; Income Tax Law & Practices; Business Law & "
-    "Business Environment; Business Statistics & Industrial Relations"
-)
-
-SKILLS = [
-    ("Commerce & Finance", COURSEWORK),
-    ("AI, Tech & Data", "Python, Microsoft Excel, Google Sheets, Power BI & Data Analytics, NumPy, Pandas, "
-                        "Matplotlib, Machine Learning Fundamentals, NLP, Revenue Forecasting Concepts, "
-                        "AI-driven Accounting Software, RPA, Automated Bookkeeping & Financial Reporting, "
-                        "AI Automation & Financial Technology"),
-    ("AI in Accounting", "AI in Accounting coursework (IIM Bangalore); AI-powered financial workflows; "
-                         "Python-based accounting solutions; AI automation & financial technology"),
-    ("Creative & Media", "Graphic Design & Brand Identity, Professional Posters & University Event Designs, "
-                         "Book Cover Design, Photography & Visual Storytelling, Photo Editing & Color Grading, "
-                         "Video Editing & Ads, Promotional Videos & Digital Advertising, Social Media Content "
-                         "Creation, Canva"),
+BHU_SEMESTERS = [
+    ("Semester 1 · July 2024 (20 credits)",
+     "Financial Accounting (COMMJ11); Business Economics (COMMN11); Business Entrepreneurship (COMSE11); "
+     "Environmental Sciences (ENVVA11); Ayurveda: Traditional Health Care &amp; Management Principles (AYUVA11); "
+     "Writing Skills (ENGAE11); Sanskrit Teaching (VYAMD11)."),
+    ("Semester 2 · January 2025 (20 credits)",
+     "Business Finance (COMMJ21); Business Management (COMMN21); Monetary Theory (COMSE21); "
+     "Listening and Speaking Skills (ENGAE21); Elements of Science (DHAMD21); Ayurveda (AYUVA21); "
+     "Yoga Value-Based Course (YOGVA21)."),
+    ("Semester 3 · July 2025 (20 credits)",
+     "Fundamentals of Marketing (COMMJ31); Human Resource Management (COMMJ32); Specialised Accounting (COMMV31); "
+     "Public Finance (COMSE31); Reading Skills (ENGAE31); Cinema and Society (SOCMD31)."),
+    ("Semester 4 · January 2026 (20 credits)",
+     "Advanced Accountancy (COMMJ41); Financial Management (COMMJ42); Marketing Strategy (COMMJ43); "
+     "Industrial Relations (COMMJ44); Business Statistics (COMMN41); Academic Writing (ENGAE41)."),
+    ("Semester 5 · July 2026 (20 credits)",
+     "Advanced Company Accounts (COMMJ51); Business Environment (COMMJ52); Business Law (COMMJ53); "
+     "Financial Markets &amp; Institutions (COMMJ55); Income Tax Law &amp; Practices (COMMV51); Internship (COMIN51)."),
 ]
 
-EDUCATION = [
-    ("B.Com (Hons.) — Banaras Hindu University (BHU), India",
-     "Currently pursuing · Bangladeshi international student<br/>"
-     "Coursework: Financial Accounting &amp; Advanced Accountancy; Specialized Accounting &amp; Advanced "
-     "Company Accounts; Business Finance &amp; Financial Management; Public Finance &amp; Monetary Theory; "
-     "Financial Markets &amp; Institutions; Business Economics &amp; Business Management; Income Tax Law &amp; "
-     "Practices; Business Law &amp; Business Environment; Business Statistics &amp; Industrial Relations."),
-    ("AI in Accounting — Coursework, Indian Institute of Management Bangalore (IIMB)",
-     "Coursework completed · Applications of AI in modern financial operations, accounting automation, "
-     "AI-driven accounting software and financial technology."),
+IIMB_WEEKS = [
+    ("Week 1 — Introduction to Accounting:",
+     "debits and credits, financial statements, accrual accounting and adjusting entries."),
+    ("Week 2 — AI in Bookkeeping and Tax:",
+     "AI in tax preparation; role and potential of AI in accounting; automating bookkeeping and tax preparation."),
+    ("Week 3 — AI Applications in Accounting, RPA and AI:",
+     "using AI tools — Fathom, Digits, Canopy, Karbon, AI and Keeper — in accounting tasks."),
+    ("Week 4 — AI Models for Accounting:",
+     "understanding an AI model for a specific accounting issue; using GPT and API to create accounting models."),
+    ("Week 5 — Implementing and Managing AI Systems:",
+     "implementing a simple cloud-based AI accounting system; managing data for analytics outcomes."),
+    ("Week 6 — AI in Financial Analysis and Strategic Planning:",
+     "AI for financial forecasting, risk management and compliance, and strategic planning insights."),
+    ("Week 7 — Integrating AI Tools into Existing Systems:",
+     "applying AI tools to existing workflows; project plan for AI integration; accounting-firm case study."),
+    ("Week 8 — Ethical and Practical Considerations in AI for Accounting:",
+     "ethical implications of AI in accounting; proposing a solution to a real-world accounting problem with AI."),
+]
+
+SKILLS = [
+    ("Accounting, Finance & Commerce",
+     "Financial Accounting &amp; Advanced Accountancy; Specialized Accounting &amp; Advanced Company Accounts; "
+     "Business Finance &amp; Financial Management; Public Finance &amp; Monetary Theory; Financial Markets &amp; "
+     "Institutions; Business Economics &amp; Business Management; Income Tax Law &amp; Practices; Business Law &amp; "
+     "Business Environment; Business Statistics &amp; Industrial Relations; Business Entrepreneurship; Fundamentals "
+     "of Marketing; Human Resource Management; Marketing Strategy"),
+    ("AI, Technology & Data Analytics",
+     "Python, Microsoft Excel, Google Sheets, Power BI &amp; Data Analytics, NumPy, Pandas, Matplotlib, "
+     "Machine Learning Fundamentals, NLP, Revenue Forecasting Concepts, RPA, AI-driven Accounting Software, "
+     "Automated Bookkeeping &amp; Financial Reporting, AI Automation &amp; Financial Technology"),
+    ("AI in Accounting — IIMB SWAYAM (Completed)",
+     "Accounting foundations; AI in bookkeeping &amp; tax; RPA &amp; AI; AI tools (Fathom, Digits, Canopy, Karbon, "
+     "AI and Keeper); GPT &amp; API accounting models; cloud-based AI systems; AI forecasting; risk, compliance "
+     "&amp; strategic planning; AI integration; AI ethics"),
+    ("Creative & Media",
+     "Graphic Design &amp; Brand Identity, Professional Posters &amp; University Event Designs, Book Cover Design, "
+     "Photography &amp; Visual Storytelling, Photo Editing &amp; Color Grading, Video Editing &amp; Ads, Promotional "
+     "Videos &amp; Digital Advertising, Social Media Content Creation, Canva"),
 ]
 
 PROJECTS = [
     ("PAPON LedgerWorks", "Final Accounts Automation, Audit &amp; Reconciliation."),
     ("STAR GREEN HEAVEN", "Business Accounting and Sales Management System."),
-    ("AI in Accounting", "Python and Google Sheets-based accounting automation, connected to IIM Bangalore coursework."),
-    ("Financial Data Analytics", "Python, NumPy, Pandas, Matplotlib and Pyplot-based financial data analysis and visualization."),
+    ("AI in Accounting", "Python and Google Sheets accounting automation, connected to IIM Bangalore AI in Accounting coursework."),
+    ("Financial Data Analytics", "Python, NumPy, Pandas, Matplotlib and Pyplot financial data analysis and visualization."),
     ("Creative Design Portfolio", "Graphic design, brand identity, posters, university event designs and book covers."),
-    ("Photography & Video Editing", "Photography, photo editing, color grading, video editing, photo &amp; video ads and social content."),
+    ("Photography &amp; Video Editing", "Photography, photo editing, color grading, video editing, photo &amp; video ads and social content."),
 ]
 
 
@@ -81,30 +108,33 @@ def styles():
     base = getSampleStyleSheet()
     return {
         "name": ParagraphStyle("Name", parent=base["Title"], fontName="Helvetica-Bold",
-                               fontSize=24, leading=27, textColor=FOREST_DARK, alignment=TA_LEFT,
-                               spaceAfter=4),
+                               fontSize=23, leading=26, textColor=FOREST_DARK, alignment=TA_LEFT,
+                               spaceAfter=3),
         "title": ParagraphStyle("Title", parent=base["Normal"], fontName="Helvetica",
-                                fontSize=8.2, leading=11.4, textColor=GOLD, spaceAfter=6),
+                                fontSize=7.7, leading=10.7, textColor=GOLD, spaceAfter=5),
         "contact": ParagraphStyle("Contact", parent=base["Normal"], fontName="Helvetica",
-                                  fontSize=8.2, leading=11.5, textColor=SOFT),
+                                  fontSize=7.9, leading=11, textColor=SOFT),
         "h2": ParagraphStyle("H2", parent=base["Normal"], fontName="Helvetica-Bold",
-                             fontSize=9.8, leading=12.5, textColor=FOREST, spaceBefore=8, spaceAfter=4,
+                             fontSize=8.8, leading=11.0, textColor=FOREST, spaceBefore=4.5, spaceAfter=2.5,
                              tracking=0.6),
         "body": ParagraphStyle("Body", parent=base["Normal"], fontName="Helvetica",
-                               fontSize=8.8, leading=12.6, textColor=INK, spaceAfter=3),
+                               fontSize=8.0, leading=10.9, textColor=INK, spaceAfter=1.5),
         "small": ParagraphStyle("Small", parent=base["Normal"], fontName="Helvetica",
-                                fontSize=8.0, leading=11.4, textColor=SOFT),
+                                fontSize=7.1, leading=9.8, textColor=SOFT, spaceAfter=1.5),
+        "sem": ParagraphStyle("Sem", parent=base["Normal"], fontName="Helvetica",
+                              fontSize=6.95, leading=9.45, textColor=SOFT, spaceAfter=1.2,
+                              leftIndent=6, firstLineIndent=-6),
         "item": ParagraphStyle("Item", parent=base["Normal"], fontName="Helvetica-Bold",
-                               fontSize=9.0, leading=12.0, textColor=INK, spaceAfter=1),
+                               fontSize=8.3, leading=10.6, textColor=INK, spaceAfter=1),
         "project": ParagraphStyle("Project", parent=base["Normal"], fontName="Helvetica",
-                                  fontSize=8.3, leading=11.5, textColor=SOFT),
+                                  fontSize=7.5, leading=9.9, textColor=SOFT, spaceAfter=1.2),
     }
 
 
 def section(title: str, s: dict):
     return [
         Paragraph(title.upper(), s["h2"]),
-        HRFlowable(width="100%", thickness=0.8, color=LINE, spaceBefore=0, spaceAfter=5),
+        HRFlowable(width="100%", thickness=0.8, color=LINE, spaceBefore=0, spaceAfter=4),
     ]
 
 
@@ -113,10 +143,10 @@ def build_resume(out_path: Path = OUT) -> Path:
     s = styles()
     doc = SimpleDocTemplate(
         str(out_path), pagesize=A4,
-        leftMargin=16 * mm, rightMargin=16 * mm, topMargin=13 * mm, bottomMargin=12 * mm,
+        leftMargin=13 * mm, rightMargin=13 * mm, topMargin=9 * mm, bottomMargin=8 * mm,
         title="Fakru Uddin Papon — Resume",
         author=NAME,
-        subject="Resume: B.Com (Hons.) at Banaras Hindu University, Commerce, Finance, AI in Accounting, Data Analytics and Creativity",
+        subject="Resume: B.Com (Hons.) at Banaras Hindu University, IIM Bangalore SWAYAM AI in Accounting, Commerce, Finance, Data Analytics and Creativity",
     )
     story = []
 
@@ -132,47 +162,55 @@ def build_resume(out_path: Path = OUT) -> Path:
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
         ("TOPPADDING", (0, 0), (-1, -1), 0),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 1.5),
     ]))
     story.append(header)
-    story.append(HRFlowable(width="100%", thickness=2, color=GOLD, spaceBefore=4, spaceAfter=8))
+    story.append(HRFlowable(width="100%", thickness=1.8, color=GOLD, spaceBefore=3, spaceAfter=6))
 
     # Profile
     story += section("Profile", s)
     story.append(Paragraph(
-        "Bangladeshi international student currently pursuing B.Com (Hons.) at Banaras Hindu University (BHU), "
-        "India, with AI in Accounting coursework completed from the Indian Institute of Management Bangalore "
-        "(IIMB). I aspire to connect Commerce, Finance, Business Management, AI, Technology, Creativity and "
-        "International Business — across financial accounting, Python, Excel, Power BI, data analytics, AI "
-        "automation, graphic design and photo &amp; video ads.", s["body"]))
+        "Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University (BHU), India, with "
+        "BHU coursework through Semester 5 completed and the 8-week AI in Accounting course from the Indian Institute "
+        "of Management Bangalore (IIMB · SWAYAM) completed. I connect Commerce, Finance, Business Management, AI, "
+        "Technology, Creativity and International Business across accounting, Python, Excel, Power BI, data "
+        "analytics, AI automation, graphic design and photo &amp; video ads.", s["body"]))
 
     # Education & coursework
     story += section("Education & Coursework", s)
-    for title, detail in EDUCATION:
-        story.append(Paragraph(title, s["item"]))
-        story.append(Paragraph(detail, s["small"]))
-        story.append(Spacer(1, 3))
+    story.append(Paragraph("B.Com (Hons.) — Banaras Hindu University (BHU), India", s["item"]))
+    story.append(Paragraph("Currently pursuing · Bangladeshi international student · "
+                           "Completed coursework: Semesters 1–5 (32 papers, 100 credits)", s["small"]))
+    for heading, detail in BHU_SEMESTERS:
+        story.append(Paragraph(f"<b>{heading}:</b> {detail}", s["sem"]))
+    story.append(Spacer(1, 2.5))
+    story.append(Paragraph("AI in Accounting — SWAYAM Course, Indian Institute of Management Bangalore (IIMB)",
+                           s["item"]))
+    story.append(Paragraph(
+        "Completed 8-week course exploring AI's transformative impact on accounting: fundamental accounting "
+        "principles, AI-driven bookkeeping, financial analysis, strategic planning, hands-on AI tools, system "
+        "implementation/management and ethical implications for productivity, accuracy and decision-making.", s["small"]))
+    for heading, detail in IIMB_WEEKS:
+        story.append(Paragraph(f"<b>{heading}</b> {detail}", s["sem"]))
 
     # Skills
     story += section("Skills & Expertise", s)
     skill_rows = [[Paragraph(f"<b>{area}</b>", s["small"]), Paragraph(items, s["small"])]
                   for area, items in SKILLS]
-    skill_table = Table(skill_rows, colWidths=[35 * mm, doc.width - 35 * mm])
+    skill_table = Table(skill_rows, colWidths=[33 * mm, doc.width - 33 * mm])
     skill_table.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 4),
-        ("TOPPADDING", (0, 0), (-1, -1), 2),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("TOPPADDING", (0, 0), (-1, -1), 1.2),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2),
     ]))
     story.append(skill_table)
-    story.append(Spacer(1, 1))
 
     # Projects & practical work
     story += section("Projects & Practical Work", s)
     for name, desc in PROJECTS:
-        story.append(Paragraph(f"{name} — <font name='Helvetica' color='#55675c'>{desc}</font>", s["project"]))
-        story.append(Spacer(1, 1.5))
+        story.append(Paragraph(f"<b>{name}</b> — {desc}", s["project"]))
 
     # Vision & open to
     story += section("Vision & Open To", s)
@@ -183,11 +221,12 @@ def build_resume(out_path: Path = OUT) -> Path:
         "ideas, and create opportunities together!", s["body"]))
 
     # Footer note
-    story.append(Spacer(1, 5))
+    story.append(Spacer(1, 3))
     story.append(Paragraph(
         "Resume content reflects the information supplied by Fakru Uddin Papon. Academic and personal projects only; "
-        "AI in Accounting is completed coursework from IIM Bangalore, not a degree; no other credentials or "
-        "professional experience are claimed.", s["small"]))
+        "AI in Accounting is a completed IIM Bangalore SWAYAM course, and BHU coursework is listed through Semester 5 "
+        "as per the supplied programme record; no degree, certificate or professional experience beyond the supplied "
+        "details is claimed.", s["small"]))
 
     doc.build(story)
     return out_path

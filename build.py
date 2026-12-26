@@ -46,10 +46,110 @@ SOCIAL_CHANNELS = [
 SITE_URL = "https://fakruuddinpapon-arch.github.io/finance101-test/"
 META_DESCRIPTION = (
     "Portfolio of Fakru Uddin Papon — Bangladeshi international student pursuing B.Com (Hons.) at "
-    "Banaras Hindu University, India. Commerce, accounting, finance, business management, AI in "
-    "accounting coursework (IIM Bangalore), Python, Excel, Power BI, data analytics, automation, "
-    "graphic design and photo & video ads. Open to internships, networking and collaborations."
+    "Banaras Hindu University, India. Semester-wise BHU commerce coursework (Semesters 1–5) and the "
+    "AI in Accounting course (IIM Bangalore · SWAYAM) completed, covering AI bookkeeping & tax, RPA, "
+    "AI tools, GPT & API, forecasting and accounting ethics. Python, Excel, Power BI, data analytics, "
+    "automation, graphic design and photo & video ads. Open to internships, networking and collaborations."
 )
+
+# BHU Samarth programme curriculum shown in the supplied screenshots (Semesters 1–5).
+BHU_SEMESTERS = [
+    {
+        "semester": "Semester 1",
+        "term": "July 2024",
+        "courses": [
+            ("COMMJ11", "Financial Accounting", "Major", "4.0"),
+            ("COMMN11", "Business Economics", "Minor", "4.0"),
+            ("COMSE11", "Business Entrepreneurship", "SEC", "3.0"),
+            ("ENVVA11", "Environmental Sciences", "VAC", "2.0"),
+            ("AYUVA11", "Ayurveda: Traditional Health Care & Management Principles", "VAC", "2.0"),
+            ("ENGAE11", "Writing Skills", "AECC", "2.0"),
+            ("VYAMD11", "संस्कृतशिक्षणम्", "MDC", "3.0"),
+        ],
+    },
+    {
+        "semester": "Semester 2",
+        "term": "January 2025",
+        "courses": [
+            ("COMMJ21", "Business Finance", "Major", "4.0"),
+            ("COMMN21", "Business Management", "Minor", "4.0"),
+            ("COMSE21", "Monetary Theory", "SEC", "3.0"),
+            ("ENGAE21", "Listening and Speaking Skills", "AECC", "2.0"),
+            ("DHAMD21", "तत्त्व विज्ञानम्", "MDC", "3.0"),
+            ("AYUVA21", "Ayurveda: Traditional Health Care & Management Principles", "VAC", "2.0"),
+            ("YOGVA21", "योग मूल्यपरक पाठ्यक्रम", "VAC", "2.0"),
+        ],
+    },
+    {
+        "semester": "Semester 3",
+        "term": "July 2025",
+        "courses": [
+            ("COMMJ31", "Fundamentals of Marketing", "Major", "4.0"),
+            ("COMMJ32", "Human Resource Management", "Major", "4.0"),
+            ("COMMV31", "Specialised Accounting", "Minor", "4.0"),
+            ("COMSE31", "Public Finance", "SEC", "3.0"),
+            ("ENGAE31", "Reading Skills", "AECC", "2.0"),
+            ("SOCMD31", "Cinema and Society", "MDC", "3.0"),
+        ],
+    },
+    {
+        "semester": "Semester 4",
+        "term": "January 2026",
+        "courses": [
+            ("COMMJ41", "Advanced Accountancy", "Major", "4.0"),
+            ("COMMJ42", "Financial Management", "Major", "4.0"),
+            ("COMMJ43", "Marketing Strategy", "Major", "3.0"),
+            ("COMMJ44", "Industrial Relations", "Major", "3.0"),
+            ("COMMN41", "Business Statistics", "Minor", "4.0"),
+            ("ENGAE41", "Academic Writing", "AECC", "2.0"),
+        ],
+    },
+    {
+        "semester": "Semester 5",
+        "term": "July 2026",
+        "courses": [
+            ("COMMJ51", "Advanced Company Accounts", "Major", "4.0"),
+            ("COMMJ52", "Business Environment", "Major", "4.0"),
+            ("COMMJ53", "Business Law", "Major", "3.0"),
+            ("COMMJ55", "Financial Markets & Institutions", "Major", "3.0"),
+            ("COMMV51", "Income Tax Law & Practices", "Minor", "4.0"),
+            ("COMIN51", "Internship", "SEC", "2.0"),
+        ],
+    },
+]
+
+# IIM Bangalore SWAYAM course completed by Fakru Uddin Papon (8-week outline supplied by the user).
+IIMB_COURSE = {
+    "title": "AI in Accounting",
+    "provider": "Indian Institute of Management Bangalore (IIMB)",
+    "platform": "SWAYAM",
+    "status": "Completed",
+    "description": (
+        "This course explores the integration of Artificial Intelligence (AI) into the field of accounting, "
+        "emphasising its transformative impact on traditional accounting practices. It covers fundamental "
+        "accounting principles and progresses to advanced topics including AI-driven bookkeeping, financial "
+        "analysis and strategic planning. Learners gain hands-on experience with AI tools, learn to implement "
+        "and manage different systems through AI, and understand the ethical implications of AI in accounting."
+    ),
+    "weeks": [
+        ("Week 1", "Introduction to Accounting",
+         "Understanding debits and credits, financial statements, accrual accounting and adjusting entries."),
+        ("Week 2", "AI in Bookkeeping and Tax",
+         "AI in tax preparation; the role and potential of AI in accounting; how AI can automate bookkeeping and tax preparation."),
+        ("Week 3", "AI Applications in Accounting, RPA and AI",
+         "Using AI tools — Fathom, Digits, Canopy, Karbon, AI and Keeper — in accounting tasks."),
+        ("Week 4", "AI Models for Accounting",
+         "Understanding an AI model to address a specific issue in accounting; using GPT and API to create AI models for accounting."),
+        ("Week 5", "Implementing and Managing AI Systems",
+         "Implementing a simple cloud-based system for AI in accounting; managing data to derive and communicate analytics outcomes."),
+        ("Week 6", "AI in Financial Analysis and Strategic Planning",
+         "Using AI for financial forecasting; AI in risk management and compliance; strategic planning with AI insights."),
+        ("Week 7", "Integrating AI Tools into Existing Systems",
+         "Applying AI tools to existing workflows to maximise productivity and client satisfaction; creating a project plan for AI integration; case study on successful AI integration in accounting firms."),
+        ("Week 8", "Ethical and Practical Considerations in AI for Accounting",
+         "Analysing the ethical implications of AI in accounting; proposing a solution to a real-world accounting problem using AI tools."),
+    ],
+}
 
 SKILL_GROUPS = [
     {
@@ -57,7 +157,7 @@ SKILL_GROUPS = [
         "label": "Accounting, Finance & Commerce",
         "icon": "library",
         "tone": "",
-        "blurb": "Core Commerce disciplines at Banaras Hindu University — from financial accounting and taxation to law, economics, statistics and management.",
+        "blurb": "BHU Commerce coursework across Semesters 1–5 — financial and advanced accounting, business finance, marketing, management, taxation, law, economics and statistics.",
         "skills": [
             "Financial Accounting & Advanced Accountancy",
             "Specialized Accounting & Advanced Company Accounts",
@@ -68,6 +168,10 @@ SKILL_GROUPS = [
             "Income Tax Law & Practices",
             "Business Law & Business Environment",
             "Business Statistics & Industrial Relations",
+            "Business Entrepreneurship",
+            "Fundamentals of Marketing",
+            "Human Resource Management",
+            "Marketing Strategy",
             "Final Accounts Preparation",
             "Trial Balance",
             "Balance Sheet",
@@ -103,11 +207,21 @@ SKILL_GROUPS = [
         "label": "AI in Accounting & Automation",
         "icon": "spark",
         "tone": "blue",
-        "blurb": "AI in Accounting coursework from IIM Bangalore, plus exploration of AI-driven accounting and automation workflows.",
+        "blurb": "AI in Accounting course completed at IIM Bangalore (SWAYAM) — AI bookkeeping and tax, RPA, AI tools, GPT & API models, cloud systems, forecasting, risk, integration and ethics.",
         "skills": [
-            "AI in Accounting — IIM Bangalore Coursework",
-            "AI-driven Accounting Software",
+            "AI in Accounting — IIM Bangalore (SWAYAM)",
+            "AI in Bookkeeping & Tax Preparation",
             "Robotic Process Automation (RPA)",
+            "RPA & AI",
+            "AI Tools: Fathom, Digits, Canopy, Karbon, AI and Keeper",
+            "GPT & API for Accounting Models",
+            "Cloud-based AI Accounting Systems",
+            "AI in Financial Forecasting",
+            "Risk Management & Compliance with AI",
+            "Strategic Planning with AI Insights",
+            "AI Integration & Change Management",
+            "AI Ethics in Accounting",
+            "AI-driven Accounting Software",
             "Automated Bookkeeping",
             "Automated Financial Reporting",
             "AI-powered Financial Workflows",
@@ -556,9 +670,17 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
             "Financial Markets and Institutions", "Business Economics", "Business Management",
             "Income Tax Law and Practices", "Business Law", "Business Environment",
             "Business Statistics", "Industrial Relations", "International Business",
+            "Business Entrepreneurship", "Fundamentals of Marketing", "Human Resource Management",
+            "Marketing Strategy", "Specialised Accounting", "Advanced Accountancy",
+            "Financial Management", "Public Finance", "Monetary Theory",
+            "Financial Markets and Institutions", "Environmental Sciences",
             "Python", "Microsoft Excel", "Google Sheets", "Power BI", "Data Analytics",
             "NumPy", "Pandas", "Matplotlib", "Matplotlib Pyplot", "Machine Learning",
             "Natural Language Processing", "Robotic Process Automation", "AI in Accounting",
+            "SWAYAM", "IIM Bangalore", "AI in Bookkeeping and Tax", "RPA and AI",
+            "Fathom", "Digits", "Canopy", "Karbon", "AI and Keeper", "GPT and API",
+            "Cloud-based AI Accounting Systems", "AI in Financial Forecasting",
+            "Risk Management and Compliance", "Strategic Planning with AI", "AI Ethics",
             "AI-driven Accounting Software", "Automated Bookkeeping", "Financial Reporting",
             "Revenue Forecasting", "AI Automation", "Financial Technology", "Canva",
             "Graphic Design", "Brand Identity", "Poster Design", "Book Cover Design",
@@ -572,7 +694,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
         f'<meta name="author" content="{esc(BRAND)}">\n'
-        f'<meta name="keywords" content="Fakru Uddin Papon, B.Com Hons, Banaras Hindu University, BHU, international student India, Commerce, Accounting, Finance, Business Management, AI in Accounting, IIM Bangalore, Python, Excel, Power BI, Data Analytics, RPA, Graphic Design, Photo Video Ads, Papon From BD">\n'
+        f'<meta name="keywords" content="Fakru Uddin Papon, B.Com Hons, Banaras Hindu University, BHU, Samarth, international student India, Commerce, Financial Accounting, Advanced Accountancy, Advanced Company Accounts, Business Finance, Financial Management, Business Statistics, Marketing Strategy, Income Tax, Business Law, AI in Accounting, IIM Bangalore, IIMB, SWAYAM, AI Bookkeeping, RPA, GPT API, Fathom, Digits, Canopy, Karbon, Python, Excel, Power BI, Data Analytics, Graphic Design, Photo Video Ads, Papon From BD">\n'
         f'<meta name="theme-color" content="#0c4e39">\n'
         '<meta name="robots" content="index, follow">\n'
         f'{canonical_tag}'
@@ -911,6 +1033,29 @@ def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> st
   </div>
   '''
 
+def bhu_coursework_html() -> str:
+    cards = ""
+    for sem in BHU_SEMESTERS:
+        rows = "".join(
+            f'<li><div><b>{esc(title)}</b><small>{esc(code)} · {esc(category)}</small></div>'
+            f'<span class="pf-sem-cr">{esc(credits)} cr</span></li>'
+            for code, title, category, credits in sem["courses"]
+        )
+        cards += (
+            f'<article class="card pf-sem-card"><header class="pf-sem-head">'
+            f'<h4>{esc(sem["semester"])}</h4><span class="pf-sem-term">{esc(sem["term"])}</span></header>'
+            f'<ul class="pf-sem-list">{rows}</ul></article>'
+        )
+    return f'<div class="pf-sem-grid">{cards}</div>'
+
+
+def iimb_weeks_html() -> str:
+    return "".join(
+        f'<div class="pf-week"><span>{esc(week)}</span><b>{esc(topic)}</b><p>{esc(detail)}</p></div>'
+        for week, topic, detail in IIMB_COURSE["weeks"]
+    )
+
+
 def render_home(problems: list[dict]) -> str:
     featured = next((p for p in problems if p["id"] == "IL12"), problems[0])
     fs = featured["summary"]
@@ -1037,7 +1182,7 @@ def render_home(problems: list[dict]) -> str:
       <div class="pf-about-grid">
         <div class="card card-pad pf-about-card">
           <p class="lead">I'm <strong>Fakru Uddin Papon</strong>, a Bangladeshi international student currently pursuing B.Com (Hons.) at Banaras Hindu University (BHU), India. My journey as an international student has strengthened my interest in business, global perspectives, cultural diversity and professional development.</p>
-          <p>I aspire to build a career that connects Commerce, Finance, Technology, Creativity and International Business. My academic background spans financial and advanced accounting, company accounts, business finance, public finance, financial markets, economics, taxation, business law and statistics — while I also explore Python, Excel, Power BI, AI in accounting and automation.</p>
+          <p>I aspire to build a career that connects Commerce, Finance, Technology, Creativity and International Business. My BHU coursework spans Semesters 1–5 — financial and advanced accounting, specialised and advanced company accounts, business finance and financial management, marketing, human resource management, public finance, monetary theory, financial markets, taxation, business law, business environment and statistics. I have also completed the <strong>AI in Accounting</strong> course from IIM Bangalore on SWAYAM, covering AI bookkeeping and tax, RPA, AI tools, GPT &amp; API models, cloud-based systems, forecasting and ethics — while working with Python, Excel, Power BI and automation.</p>
           <p>Alongside the numbers, I work on graphic design and brand identity, posters and university event designs, book covers, photography, photo and video editing, promotional ads and social media content. Every project shown here is academic or personal work, presented honestly.</p>
           <div class="tags" style="margin-top:16px">
             <span class="tag">Commerce &amp; Finance</span><span class="tag tag-amber">AI &amp; Data</span>
@@ -1050,7 +1195,8 @@ def render_home(problems: list[dict]) -> str:
             <li><span>Full name</span><b>Fakru Uddin Papon</b></li>
             <li><span>Degree</span><b>B.Com (Hons.) · Banaras Hindu University</b></li>
             <li><span>Background</span><b>Bangladeshi international student in India</b></li>
-            <li><span>Coursework</span><b>AI in Accounting · IIM Bangalore</b></li>
+            <li><span>Coursework</span><b>AI in Accounting (SWAYAM) · IIM Bangalore — Completed</b></li>
+            <li><span>BHU papers</span><b>Semesters 1–5 · 32 papers · 100 credits</b></li>
             <li><span>Focus</span><b>Commerce, Finance, Technology, Creativity &amp; International Business</b></li>
             <li><span>Open to</span><b>Internships, networking, collaborations &amp; freelance</b></li>
           </ul>
@@ -1067,7 +1213,7 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="section-head">
         <div><span class="eyebrow">Education</span><h2 style="margin-top:10px">Academic background</h2></div>
-        <p class="muted">Commerce education at Banaras Hindu University, complemented by AI in Accounting coursework from IIM Bangalore.</p>
+        <p class="muted">Commerce education at Banaras Hindu University (Semesters 1–5 completed coursework), complemented by the completed AI in Accounting course from IIM Bangalore via SWAYAM.</p>
       </div>
       <div class="pf-edu-grid">
         <article class="card pf-edu-card">
@@ -1076,26 +1222,49 @@ def render_home(problems: list[dict]) -> str:
             <span class="pill pill-green">Currently pursuing</span>
             <h3 style="margin-top:10px">B.Com (Hons.)</h3>
             <p class="pf-edu-meta">Banaras Hindu University (BHU) · India</p>
-            <p class="muted small">Bangladeshi international student building a Commerce foundation across financial and advanced accounting, specialized and advanced company accounts, business finance, public finance, financial markets, economics, income tax, business law, statistics and management.</p>
+            <p class="muted small">Bangladeshi international student with completed coursework through Semester 5 (July 2026) across financial and advanced accounting, specialised and advanced company accounts, business finance, management, marketing, public finance, financial markets, economics, taxation, business law and statistics.</p>
             <div class="tags" style="margin-top:12px">
               <span class="tag">Financial Accounting</span><span class="tag">Advanced Company Accounts</span>
               <span class="tag">Business Finance</span><span class="tag">Income Tax</span>
               <span class="tag">Business Law</span><span class="tag">Business Statistics</span>
+              <span class="tag">Marketing Strategy</span>
             </div>
           </div>
         </article>
         <article class="card pf-edu-card">
           <span class="pf-edu-icon amber">{icon("spark", 28)}</span>
           <div>
-            <span class="pill pill-amber">Coursework completed</span>
+            <span class="pill pill-amber">Completed · SWAYAM</span>
             <h3 style="margin-top:10px">AI in Accounting</h3>
-            <p class="pf-edu-meta">Indian Institute of Management Bangalore (IIMB)</p>
-            <p class="muted small">Completed AI in Accounting coursework exploring the applications of AI in modern financial operations — connecting accounting with AI-driven software, automation, bookkeeping, reporting and financial technology.</p>
+            <p class="pf-edu-meta">Indian Institute of Management Bangalore (IIMB) · SWAYAM</p>
+            <p class="muted small">Completed the 8-week AI in Accounting course from IIM Bangalore on SWAYAM — covering AI-driven bookkeeping and tax, RPA and AI tools, GPT &amp; API accounting models, cloud-based AI systems, financial forecasting, risk and compliance, integration and AI ethics.</p>
             <div class="tags" style="margin-top:12px">
-              <span class="tag tag-amber">AI in Accounting</span><span class="tag tag-amber">Financial Operations</span>
-              <span class="tag tag-amber">Automation</span>
+              <span class="tag tag-amber">SWAYAM</span><span class="tag tag-amber">AI Bookkeeping &amp; Tax</span>
+              <span class="tag tag-amber">RPA &amp; AI</span><span class="tag tag-amber">AI Ethics</span>
             </div>
           </div>
+        </article>
+      </div>
+
+      <div class="pf-coursework" id="coursework">
+        <div class="section-head pf-subhead">
+          <div><span class="eyebrow">BHU Samarth portal</span><h3>Semester-wise BHU coursework</h3></div>
+          <p class="muted">Semesters 1–5 (July 2024 – July 2026) · {sum(len(s["courses"]) for s in BHU_SEMESTERS)} papers · {sum(float(c[3]) for s in BHU_SEMESTERS for c in s["courses"]):.0f} credits, as listed on the supplied BHU programme record.</p>
+        </div>
+        {bhu_coursework_html()}
+        <p class="tiny faint pf-course-note">Category key: Major / Minor = Commerce major or minor · SEC = Skill Enhancement Course · VAC = Value Added Course · AECC = Ability Enhancement Compulsory Course · MDC = Multidisciplinary Course.</p>
+
+        <article class="card pf-iimb" id="iimb-course" style="margin-top:24px">
+          <div class="pf-iimb-head">
+            <div>
+              <span class="eyebrow">IIM Bangalore · SWAYAM</span>
+              <h3>AI in Accounting — completed course syllabus</h3>
+              <p class="pf-edu-meta">Indian Institute of Management Bangalore (IIMB) · SWAYAM · Completed</p>
+            </div>
+            <span class="pill pill-amber">8-week course</span>
+          </div>
+          <p class="muted small">{esc(IIMB_COURSE["description"])}</p>
+          <div class="pf-week-grid">{iimb_weeks_html()}</div>
         </article>
       </div>
     </div>
@@ -1119,6 +1288,11 @@ def render_home(problems: list[dict]) -> str:
         <span class="pf-tool"><code>Matplotlib</code></span>
         <span class="pf-tool"><code>Matplotlib.pyplot (plt)</code></span>
         <span class="pf-tool"><code>RPA</code></span>
+        <span class="pf-tool"><code>GPT &amp; API</code></span>
+        <span class="pf-tool"><code>Fathom</code></span>
+        <span class="pf-tool"><code>Digits</code></span>
+        <span class="pf-tool"><code>Canopy</code></span>
+        <span class="pf-tool"><code>Karbon</code></span>
         <span class="pf-tool"><code>Machine Learning</code></span>
         <span class="pf-tool"><code>NLP</code></span>
         <span class="pf-tool"><code>Canva</code></span>
@@ -1318,6 +1492,15 @@ def render_resume() -> str:
         f'<div class="tags">{"".join(f"<span class=tag>{esc(t)}</span>" for t in project["tags"])}</div></div>'
         for project in PROJECTS
     )
+    bhu_rows = "".join(
+        f'<div class="resume-skill-row"><b>{esc(sem["semester"])} · {esc(sem["term"])}</b>'
+        f'<span>{esc("; ".join(c[1] for c in sem["courses"]))}</span></div>'
+        for sem in BHU_SEMESTERS
+    )
+    iimb_rows = "".join(
+        f'<div class="resume-skill-row"><b>{esc(week)} · {esc(topic)}</b><span>{esc(detail)}</span></div>'
+        for week, topic, detail in IIMB_COURSE["weeks"]
+    )
     body = f'''
 <main>
   <section class="page-head pf-resume-head">
@@ -1357,11 +1540,11 @@ def render_resume() -> str:
               <h3>Education &amp; Coursework</h3>
               <div class="resume-item">
                 <h4>B.Com (Hons.)</h4>
-                <p>Banaras Hindu University (BHU), India<br>Currently pursuing · Bangladeshi international student</p>
+                <p>Banaras Hindu University (BHU), India<br>Currently pursuing · Coursework through Semester 5 completed (July 2026) · Bangladeshi international student</p>
               </div>
               <div class="resume-item">
-                <h4>AI in Accounting — Coursework</h4>
-                <p>Indian Institute of Management Bangalore (IIMB)<br>Coursework completed</p>
+                <h4>AI in Accounting — SWAYAM Course</h4>
+                <p>Indian Institute of Management Bangalore (IIMB) · SWAYAM<br>Completed 8-week course</p>
               </div>
             </section>
             <section class="resume-block">
@@ -1379,7 +1562,16 @@ def render_resume() -> str:
           <div class="resume-main">
             <section class="resume-block">
               <h3>Profile</h3>
-              <p class="small">Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University, India, with AI in Accounting coursework completed from the Indian Institute of Management Bangalore (IIMB). I connect Commerce, Finance, Business Management, AI, Technology, Creativity and International Business — working with Python, Excel, Power BI, data analytics, AI automation, graphic design and photo &amp; video ads.</p>
+              <p class="small">Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University, India, with BHU coursework through Semester 5 completed and the 8-week AI in Accounting course from the Indian Institute of Management Bangalore (IIMB · SWAYAM) completed. I connect Commerce, Finance, Business Management, AI, Technology, Creativity and International Business — working with Python, Excel, Power BI, data analytics, AI automation, graphic design and photo &amp; video ads.</p>
+            </section>
+            <section class="resume-block">
+              <h3>BHU Coursework — Semesters 1–5 (Completed)</h3>
+              {bhu_rows}
+            </section>
+            <section class="resume-block">
+              <h3>IIMB · SWAYAM — AI in Accounting (Completed)</h3>
+              <p class="small">8-week course covering accounting foundations, AI bookkeeping and tax, AI tools, GPT &amp; API accounting models, cloud-based AI systems, forecasting, risk and compliance, integration and ethics.</p>
+              {iimb_rows}
             </section>
             <section class="resume-block">
               <h3>Projects &amp; Practical Work</h3>
@@ -1398,7 +1590,7 @@ def render_resume() -> str:
     </div>
   </section>
 </main>'''
-    return page("Resume", f"Resume of {BRAND}: B.Com (Hons.) at Banaras Hindu University, AI in Accounting coursework from IIM Bangalore, skills, projects, vision and contact details. Download the PDF or print the page.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
+    return page("Resume", f"Resume of {BRAND}: B.Com (Hons.) at Banaras Hindu University with Semesters 1–5 coursework, AI in Accounting course completed from IIM Bangalore (SWAYAM), skills, projects, vision and contact details. Download the PDF or print the page.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
 
 
 # ---------------------------------------------------------------------------

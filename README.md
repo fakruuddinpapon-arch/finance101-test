@@ -6,15 +6,15 @@ A premium personal portfolio for **Fakru Uddin Papon** — Bangladeshi internati
 
 - Name: Fakru Uddin Papon
 - Title: B.Com (Hons.) Student at Banaras Hindu University | Accounting, Finance & Business Management | AI in Accounting Coursework | Python, Excel & Power BI | Data Analytics & AI Automation | Graphic Designer | Photo & Video Ads
-- Education: B.Com (Hons.), Banaras Hindu University (BHU), India — currently pursuing
-- Coursework: **AI in Accounting coursework completed from the Indian Institute of Management Bangalore (IIMB)** — presented as coursework, not a degree or certificate
+- Education: B.Com (Hons.), Banaras Hindu University (BHU), India — currently pursuing; **completed coursework through Semester 5 (July 2026): 32 papers, 100 credits** across Semesters 1–5 as listed on the BHU Samarth portal screenshots
+- Course completed: **AI in Accounting — 8-week SWAYAM course from the Indian Institute of Management Bangalore (IIMB)**. The site lists the full week-by-week outline (Week 1 accounting foundations through Week 8 ethics & practical considerations, including AI bookkeeping/tax, RPA, AI tools, GPT & API models, cloud-based AI systems, forecasting and strategic planning) — presented as a completed SWAYAM course, not a degree
 - Open to: International Business Networking · Accounting & Finance Opportunities · Internships · Creative Freelance Projects · Collaborations · Global Connections
 - Vision: **THINK GLOBALLY, BUILD INTERNATIONALLY** — “Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders.”
 - Contact: `fakruuddinpapon@gmail.com` · [LinkedIn](https://linkedin.com/in/fakru-uddin-papon-635884412) · [GitHub](https://github.com/fakruuddinpapon-arch)
 - Social channels (**Papon From BD**): [Instagram](https://www.instagram.com/paponfrombd/) · [Facebook](https://www.facebook.com/paponfrombd) · [YouTube](https://www.youtube.com/@paponfrombd)
 - Live portfolio: [https://fakruuddinpapon-arch.github.io/finance101-test/](https://fakruuddinpapon-arch.github.io/finance101-test/)
 
-**Portfolio sections on the homepage:** Home, About Me, Education (BHU B.Com (Hons.) + IIM Bangalore AI in Accounting coursework), Technical Skills (interactive dashboard with Accounting, Finance & Commerce; AI, Technology & Data Analytics; AI in Accounting & Automation; and Creative & Digital Expertise), Accounting & Finance Projects, Python & Data Analytics Projects (real NumPy/Pandas/Matplotlib.pyplot showcase), AI & Automation, Creative Portfolio, Vision & Open To, Resume Download, Contact — followed by the preserved **PAPON LedgerWorks** live accounting lab.
+**Portfolio sections on the homepage:** Home, About Me, Education (BHU B.Com (Hons.) + IIM Bangalore SWAYAM AI in Accounting), **BHU Semester-wise Coursework** (all 32 papers across Semesters 1–5 with codes, category and credits) and the **IIMB SWAYAM 8-week course syllabus**, Technical Skills (interactive dashboard with Accounting, Finance & Commerce; AI, Technology & Data Analytics; AI in Accounting & Automation; and Creative & Digital Expertise), Accounting & Finance Projects, Python & Data Analytics Projects (real NumPy/Pandas/Matplotlib.pyplot showcase), AI & Automation, Creative Portfolio, Vision & Open To, Resume Download, Contact — followed by the preserved **PAPON LedgerWorks** live accounting lab.
 
 **The six projects listed:** PAPON LedgerWorks (Final Accounts Automation, Audit & Reconciliation) · STAR GREEN HEAVEN (Business Accounting and Sales Management System) · AI in Accounting (Python + Google Sheets automation, connected to IIM Bangalore coursework) · Financial Data Analytics (Python, NumPy, Pandas, Matplotlib, Pyplot) · Creative Design Portfolio · Photography & Video Editing.
 
@@ -53,9 +53,7 @@ start site\index.html
 
 ### Profile photo
 
-Your newly supplied portrait was processed into **`assets/profile.jpg`** — a clean 4:5 head-and-shoulders crop at **1176×1470** (upscaled, denoised, sharpened, with the printed T-shirt graphic removed so the top reads as plain black, plus subtle studio contrast and vignette). It is used in the hero portrait card, the `Person` structured data and the social preview. Rebuild with `python build.py` after replacing it.
-
-> Note: AI outfit generation (suit edit) could not run because the configured image-generation models were unavailable (OpenCode API balance empty, Google image quota exhausted). The current portrait keeps the original plain black top; replace `assets/profile.jpg` with a suit-edited 4:5 image when an image model is available — no code changes are needed.
+Your supplied professional suit portrait was processed into **`assets/profile.jpg`** — a clean 4:5 head-and-shoulders crop at **1176×1470** (Lanczos upscale + light sharpening). It is used in the hero portrait card, the `Person` structured data and the social preview. Rebuild with `python build.py` after replacing it.
 
 - Any of `profile.jpg`, `profile.jpeg`, `profile.png` or `profile.webp` in `assets/` is detected automatically (searched in that order).
 - `assets/profile-placeholder.svg` is the branded **FP** monogram fallback used only when no portrait file exists.
@@ -278,8 +276,8 @@ Capital,,30000,capital,capital
 ## Verification
 
 - `python -m pytest -q` — 19 tests: engine rules, manager's commission rounding, IL12 textbook figures, wrong-side group guidance, adjustment-target Group guidance, goods drawings/closing-stock behaviour, dataset consistency, CSV validation failures, HTML rendering/escaping, portfolio sections/projects/skills/contact, resume page facts, generated analytics/resume assets, generated data bridge and full `build_site` output.
-- `python tools/browser_audit.py` — 67 browser checks, all passing on Chrome, including:
-  - all portfolio sections (including the new Vision & Open To block), updated bio/education/coursework copy with no old claims, six projects, HD portrait loading, resume/analytics download links, interactive skills dashboard tabs (Python / Excel / Power BI / NumPy / Matplotlib / Pyplot / Pandas / Google Sheets / NLP / RPA), loaded Matplotlib chart images, copy-email feedback, and no desktop overflow,
+- `python tools/browser_audit.py` — 68 browser checks, all passing on Chrome, including:
+  - all portfolio sections (including Vision & Open To, BHU semester-wise coursework and the IIMB SWAYAM 8-week syllabus), updated bio/education/coursework copy with no old claims, six projects, HD portrait loading, resume/analytics download links, interactive skills dashboard tabs (Python / Excel / Power BI / NumPy / Matplotlib / Pyplot / Pandas / Google Sheets / NLP / RPA), loaded Matplotlib chart images, copy-email feedback, and no desktop overflow,
   - resume page rendering with PDF download and print button,
   - search/filter/pagination/empty states,
   - quoted-JSON dataset upload, preview modal, persistence across pages, reset and invalid-upload handling,
@@ -296,4 +294,4 @@ Capital,,30000,capital,capital
 
 - **Illustration 12 (Vijeta Shop)** is transcribed from the supplied textbook photos (question, adjustments and solution on pp. 255–256). The dataset presents the textbook solution; minor rounding follows the textbook as described above.
 - **PS01–PS06** are original practice sets written for this portfolio's accounting lab (PAPON LedgerWorks), not taken from any textbook.
-- **Portfolio content** reflects only the details supplied by Fakru Uddin Papon: Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University, AI in Accounting coursework completed from IIM Bangalore, listed commerce/technology/creative skills, vision and open-to preferences, academic and personal projects, and the supplied email/LinkedIn/GitHub/social links. The analytics demo dataset is synthetic and labelled as such on the page; the resume PDF contains no invented roles, degrees, certificates or results.
+- **Portfolio content** reflects only the details supplied by Fakru Uddin Papon: Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University; BHU semester-wise coursework for Semesters 1–5 (32 papers, 100 credits) transcribed from the supplied BHU Samarth portal screenshots; the completed 8-week IIM Bangalore (IIMB) SWAYAM course **AI in Accounting** with its supplied week-by-week outline; listed commerce/technology/creative skills, vision and open-to preferences, academic and personal projects, and the supplied email/LinkedIn/GitHub/social links. The analytics demo dataset is synthetic and labelled as such on the page; the resume PDF contains no invented roles, degrees, certificates or results.

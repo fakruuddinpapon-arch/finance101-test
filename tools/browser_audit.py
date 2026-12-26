@@ -162,7 +162,7 @@ def main():
             check("index has header + footer", c.evaluate("!!document.querySelector('.site-header') && !!document.querySelector('.site-footer')"))
             portfolio = c.evaluate("""(() => ({
               title: document.title,
-              ids: ['home','about','education','skills','projects','analytics','ai-automation','creative','vision','resume','contact','studio'].filter(id => !!document.getElementById(id)),
+              ids: ['home','about','education','coursework','iimb-course','skills','projects','analytics','ai-automation','creative','vision','resume','contact','studio'].filter(id => !!document.getElementById(id)),
               bodyText: document.body.innerText,
               projects: [...document.querySelectorAll('.project-card h3')].map(x => x.textContent.trim()),
               resumeLinks: [...document.querySelectorAll('a[download]')].map(a => a.getAttribute('href')),
@@ -172,7 +172,7 @@ def main():
               paponFromBd: document.body.innerText.includes('Papon From BD'),
               overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             }))()""")
-            check("portfolio sections render with personal title", "Fakru Uddin Papon" in portfolio["title"] and len(portfolio["ids"]) == 12,
+            check("portfolio sections render with personal title", "Fakru Uddin Papon" in portfolio["title"] and len(portfolio["ids"]) == 14,
                   {"title": portfolio["title"], "ids": portfolio["ids"]})
             bio_ok = all(s in portfolio["bodyText"] for s in (
                 "B.Com (Hons.) Student at Banaras Hindu University",
@@ -186,6 +186,18 @@ def main():
             )) and not any(s in portfolio["bodyText"] for s in (
                 "Third Year Student", "Third-year", "Bachelor's in Accounting", "Academic Projects Only"))
             check("updated bio, education, coursework, vision and open-to copy render (no old claims)", bio_ok)
+            body_low = portfolio["bodyText"].lower()
+            coursework_ok = all(s.lower() in body_low for s in (
+                "Semester-wise BHU coursework", "32 papers", "100 credits",
+                "Semester 1", "July 2024", "Semester 5", "July 2026",
+                "COMMJ11", "COMSE11", "Financial Accounting", "Business Entrepreneurship",
+                "Specialised Accounting", "Advanced Accountancy", "Advanced Company Accounts",
+                "Business Statistics", "Marketing Strategy", "Internship",
+                "SWAYAM", "8-week course", "AI in Bookkeeping and Tax", "RPA and AI",
+                "Fathom, Digits, Canopy, Karbon, AI and Keeper", "GPT and API",
+                "Week 8", "Ethical and Practical Considerations in AI for Accounting",
+            ))
+            check("BHU semester-wise coursework and IIMB SWAYAM 8-week syllabus render", coursework_ok)
             expected_projects = {"PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
                                  "Financial Data Analytics", "Creative Design Portfolio", "Photography & Video Editing"}
             check("all six portfolio projects are listed", expected_projects.issubset(set(portfolio["projects"])), portfolio["projects"])

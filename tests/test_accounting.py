@@ -266,8 +266,8 @@ def test_home_and_navigation_render(problems):
                   "Third-year", "Bachelor's in Accounting", "Academic Projects Only"):
         assert claim not in html, claim
     # Required portfolio sections and anchors.
-    for section_id in ("about", "education", "skills", "projects", "analytics",
-                       "ai-automation", "creative", "vision", "resume", "contact", "studio"):
+    for section_id in ("about", "education", "coursework", "iimb-course", "skills", "projects",
+                       "analytics", "ai-automation", "creative", "vision", "resume", "contact", "studio"):
         assert f'id="{section_id}"' in html, section_id
     # All six projects and the required skill names.
     for project in ("PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
@@ -304,6 +304,36 @@ def test_home_and_navigation_render(problems):
                  "Internships", "Creative Freelance Projects", "Collaborations", "Global Connections"):
         assert item in html, item
     assert "Graphic Designer" in html and "Photo &amp; Video Ads" in html
+    # BHU semester-wise coursework record (Semesters 1–5) from the supplied Samarth screenshots.
+    assert "32 papers" in html and "100 credits" in html
+    for code in ("COMMJ11", "COMMN11", "COMSE11", "ENVVA11", "AYUVA11", "ENGAE11", "VYAMD11",
+                 "COMMJ21", "COMMN21", "COMSE21", "DHAMD21", "YOGVA21",
+                 "COMMJ31", "COMMJ32", "COMMV31", "COMSE31", "SOCMD31",
+                 "COMMJ41", "COMMJ42", "COMMJ43", "COMMJ44", "COMMN41", "ENGAE41",
+                 "COMMJ51", "COMMJ52", "COMMJ53", "COMMJ55", "COMMV51", "COMIN51"):
+        assert code in html, code
+    for course in ("Business Economics", "Business Entrepreneurship", "Environmental Sciences",
+                   "Ayurveda: Traditional Health Care &amp; Management Principles", "Writing Skills",
+                   "Business Management", "Monetary Theory", "Listening and Speaking Skills",
+                   "Fundamentals of Marketing", "Human Resource Management", "Specialised Accounting",
+                   "Public Finance", "Reading Skills", "Cinema and Society", "Advanced Accountancy",
+                   "Financial Management", "Marketing Strategy", "Industrial Relations",
+                   "Business Statistics", "Academic Writing", "Advanced Company Accounts",
+                   "Business Environment", "Internship"):
+        assert course in html, course
+    # IIM Bangalore SWAYAM course + 8-week outline.
+    assert "SWAYAM" in html
+    for week in ("Week 1", "Week 2", "Week 3", "Week 4", "Week 5", "Week 6", "Week 7", "Week 8"):
+        assert week in html, week
+    for topic in ("Introduction to Accounting", "AI in Bookkeeping and Tax",
+                  "AI Applications in Accounting, RPA and AI", "AI Models for Accounting",
+                  "Implementing and Managing AI Systems",
+                  "AI in Financial Analysis and Strategic Planning",
+                  "Integrating AI Tools into Existing Systems",
+                  "Ethical and Practical Considerations in AI for Accounting",
+                  "Fathom, Digits, Canopy, Karbon, AI and Keeper", "GPT and API",
+                  "AI Ethics in Accounting", "AI Integration &amp; Change Management"):
+        assert topic in html, topic
     # Contact links and downloadable outputs.
     assert "mailto:fakruuddinpapon@gmail.com" in html
     assert "https://linkedin.com/in/fakru-uddin-papon-635884412" in html
@@ -333,7 +363,15 @@ def test_resume_page_renders_only_supplied_facts():
     assert "B.Com (Hons.)" in html
     assert "Banaras Hindu University (BHU), India" in html
     assert "Indian Institute of Management Bangalore (IIMB)" in html
-    assert "Coursework completed" in html
+    assert "SWAYAM" in html and "Completed 8-week course" in html
+    assert "Coursework through Semester 5 completed (July 2026)" in html
+    for item in ("Semester 1 · July 2024", "Semester 5 · July 2026",
+                 "Week 1 · Introduction to Accounting",
+                 "Week 8 · Ethical and Practical Considerations in AI for Accounting",
+                 "Fathom, Digits, Canopy, Karbon, AI and Keeper",
+                 "Financial Accounting", "Advanced Company Accounts", "Business Statistics",
+                 "Marketing Strategy", "Income Tax Law &amp; Practices", "Internship"):
+        assert item in html, item
     for claim in ("Bachelor's in Accounting", "Third Year Student", "Third-year",
                   "Academic Projects Only"):
         assert claim not in html, claim

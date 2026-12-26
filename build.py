@@ -26,8 +26,12 @@ ASSETS = ROOT / "assets"
 SITE = ROOT / "site"
 
 BRAND = "Fakru Uddin Papon"
-SITE_TITLE = "Fakru Uddin Papon — Accounting, Finance & Data Portfolio"
-ROLE = "Aspiring Accounting & Finance Professional | Data Analysis | AI in Accounting | Automation"
+SITE_TITLE = "Fakru Uddin Papon — Commerce, Finance, AI & Creativity Portfolio"
+ROLE = (
+    "B.Com (Hons.) Student at Banaras Hindu University | Accounting, Finance & Business Management | "
+    "AI in Accounting Coursework | Python, Excel & Power BI | Data Analytics & AI Automation | "
+    "Graphic Designer | Photo & Video Ads"
+)
 EMAIL = "fakruuddinpapon@gmail.com"
 LINKEDIN_URL = "https://linkedin.com/in/fakru-uddin-papon-635884412"
 GITHUB_URL = "https://github.com/fakruuddinpapon-arch"
@@ -41,55 +45,93 @@ SOCIAL_CHANNELS = [
 ]
 SITE_URL = "https://fakruuddinpapon-arch.github.io/finance101-test/"
 META_DESCRIPTION = (
-    "Portfolio of Fakru Uddin Papon — third-year Accounting & Finance student working across "
-    "financial accounting, financial reporting, Python data analytics (NumPy, Pandas, Matplotlib) "
-    "and AI-enabled accounting automation. Academic projects only."
+    "Portfolio of Fakru Uddin Papon — Bangladeshi international student pursuing B.Com (Hons.) at "
+    "Banaras Hindu University, India. Commerce, accounting, finance, business management, AI in "
+    "accounting coursework (IIM Bangalore), Python, Excel, Power BI, data analytics, automation, "
+    "graphic design and photo & video ads. Open to internships, networking and collaborations."
 )
 
 SKILL_GROUPS = [
     {
         "key": "accounting",
-        "label": "Accounting & Finance",
+        "label": "Accounting, Finance & Commerce",
         "icon": "library",
         "tone": "",
-        "blurb": "Academic coursework and final-accounts practice across reporting and analysis.",
+        "blurb": "Core Commerce disciplines at Banaras Hindu University — from financial accounting and taxation to law, economics, statistics and management.",
         "skills": [
-            "Financial Accounting", "Financial Reporting", "Final Accounts Preparation",
-            "Trial Balance", "Balance Sheet", "Profit & Loss Account",
-            "Bank Reconciliation", "Audit & Financial Analysis",
+            "Financial Accounting & Advanced Accountancy",
+            "Specialized Accounting & Advanced Company Accounts",
+            "Business Finance & Financial Management",
+            "Public Finance & Monetary Theory",
+            "Financial Markets & Institutions",
+            "Business Economics & Business Management",
+            "Income Tax Law & Practices",
+            "Business Law & Business Environment",
+            "Business Statistics & Industrial Relations",
+            "Final Accounts Preparation",
+            "Trial Balance",
+            "Balance Sheet",
+            "Profit & Loss Account",
+            "Bank Reconciliation",
+            "Audit & Financial Analysis",
         ],
     },
     {
         "key": "programming",
-        "label": "Programming & Data Analysis",
+        "label": "AI, Technology & Data Analytics",
         "icon": "code",
         "tone": "amber",
-        "blurb": "Python and spreadsheet-based analysis, cleaning and financial data visualization.",
+        "blurb": "Python, spreadsheets, Power BI and analytics for financial data, reporting and forecasting.",
         "skills": [
-            "Python", "NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas",
-            "Google Sheets", "Data Cleaning", "Data Visualization", "Financial Data Analysis",
+            "Python",
+            "Microsoft Excel",
+            "Google Sheets",
+            "Power BI & Data Analytics",
+            "NumPy",
+            "Pandas",
+            "Matplotlib",
+            "Matplotlib Pyplot (plt)",
+            "Machine Learning Fundamentals",
+            "Natural Language Processing (NLP)",
+            "Data Cleaning & Visualization",
+            "Financial Data Analysis",
+            "Revenue Forecasting Concepts",
         ],
     },
     {
         "key": "ai",
-        "label": "AI & Automation",
+        "label": "AI in Accounting & Automation",
         "icon": "spark",
         "tone": "blue",
-        "blurb": "Learning focus on practical AI-assisted accounting workflows and automation.",
+        "blurb": "AI in Accounting coursework from IIM Bangalore, plus exploration of AI-driven accounting and automation workflows.",
         "skills": [
-            "AI in Accounting", "Accounting Automation", "AI-powered Financial Workflows",
+            "AI in Accounting — IIM Bangalore Coursework",
+            "AI-driven Accounting Software",
+            "Robotic Process Automation (RPA)",
+            "Automated Bookkeeping",
+            "Automated Financial Reporting",
+            "AI-powered Financial Workflows",
             "Python-based Accounting Solutions",
+            "AI Automation & Financial Technology",
         ],
     },
     {
         "key": "creative",
-        "label": "Creative Skills",
+        "label": "Creative & Digital Expertise",
         "icon": "palette",
         "tone": "amber",
-        "blurb": "Visual communication, branding and creative storytelling tools.",
+        "blurb": "Graphic design, brand identity, photography, editing and digital advertising for brands, university events and social media.",
         "skills": [
-            "Canva", "Graphic Design", "Poster Design", "Logo Design",
-            "Photography", "Video Editing",
+            "Graphic Design & Brand Identity",
+            "Professional Posters & University Event Designs",
+            "Book Cover Design",
+            "Photography & Visual Storytelling",
+            "Photo Editing & Color Grading",
+            "Video Editing & Ads",
+            "Promotional Videos & Digital Advertising",
+            "Social Media Content Creation",
+            "Canva",
+            "Logo Design",
         ],
     },
 ]
@@ -132,12 +174,13 @@ PROJECTS = [
         "category": "AI & Automation",
         "icon": "spark",
         "tone": "blue",
-        "description": "Python and Google Sheets-based accounting automation.",
+        "description": "Python and Google Sheets-based accounting automation, connected to AI in Accounting coursework at IIM Bangalore.",
         "detail": (
-            "An academic exploration of accounting automation using Python and Google Sheets. "
+            "An exploration of accounting automation using Python and Google Sheets, connected to "
+            "AI in Accounting coursework from the Indian Institute of Management Bangalore (IIMB). "
             "The focus is on repeatable workflows that reduce manual handling of accounting data."
         ),
-        "tags": ["Python", "Google Sheets", "Accounting Automation"],
+        "tags": ["Python", "Google Sheets", "AI in Accounting", "Accounting Automation"],
         "links": [("Related: PAPON LedgerWorks", "#accounting-projects", "calculator")],
     },
     {
@@ -161,12 +204,12 @@ PROJECTS = [
         "category": "Creative",
         "icon": "palette",
         "tone": "amber",
-        "description": "Graphic design, posters and branding.",
+        "description": "Graphic design, brand identity, posters, university event creatives and book covers.",
         "detail": (
-            "Creative design work covering graphic design, poster design, logo design and branding "
-            "using Canva."
+            "Creative design work spanning graphic design and brand identity, professional posters "
+            "and university event designs, book cover design and logo design using Canva."
         ),
-        "tags": ["Canva", "Graphic Design", "Poster Design", "Logo Design"],
+        "tags": ["Canva", "Graphic Design", "Brand Identity", "Poster Design", "Book Cover Design"],
         "links": [],
     },
     {
@@ -175,9 +218,12 @@ PROJECTS = [
         "category": "Creative",
         "icon": "camera",
         "tone": "blue",
-        "description": "Creative visual storytelling.",
-        "detail": "Creative visual storytelling through photography and video editing.",
-        "tags": ["Photography", "Video Editing", "Visual Storytelling"],
+        "description": "Photography, photo editing, video editing, photo & video ads and promotional content.",
+        "detail": (
+            "Visual storytelling through photography, photo editing and color grading, video editing, "
+            "promotional videos, digital advertising and social media content creation."
+        ),
+        "tags": ["Photography", "Photo Editing", "Color Grading", "Video Editing", "Digital Ads"],
         "links": [],
     },
 ]
@@ -410,7 +456,7 @@ def site_header(active: str, base: str) -> str:
         '<div class="container nav">'
         f'<a class="brand" href="{base}index.html" aria-label="Fakru Uddin Papon — portfolio home">'
         f'<span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Accounting · Finance · Data</span></span>'
+        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Commerce · Finance · Creativity</span></span>'
         '</a>'
         f'<nav class="nav-links" aria-label="Primary">{links}</nav>'
         '<div class="nav-cta">'
@@ -465,9 +511,9 @@ def site_footer(base: str) -> str:
         '<div class="footer-grid pf-footer-grid">'
         '<div class="footer-brand">'
         f'<a class="brand" href="{base}index.html"><span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Accounting · Finance · Data</span></span></a>'
-        '<p>Accounting &amp; Finance student building academic and personal projects across final accounts, '
-        'Python data analytics, AI-enabled accounting automation and creative design.</p>'
+        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Commerce · Finance · Creativity</span></span></a>'
+        '<p>Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University, India — '
+        'connecting Commerce, Finance, Technology, Creativity and International Business.</p>'
         '<div class="pf-footer-socials">'
         f'<a href="mailto:{EMAIL}" aria-label="Email Fakru Uddin Papon">{icon("mail")}<span>Email</span></a>'
         f'<a href="{LINKEDIN_URL}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">{icon("linkedin")}<span>LinkedIn</span></a>'
@@ -479,7 +525,7 @@ def site_footer(base: str) -> str:
         f'<div class="footer-col"><h4>Accounting Lab</h4><div class="footer-links pf-footer-links">{lab_links}</div></div>'
         '</div>'
         '<div class="footer-meta"><span>© 2026 Fakru Uddin Papon · Built with Python + vanilla JavaScript — no trackers, no CDN, works offline.</span>'
-        '<span>Academic projects only. Illustration 12 transcribed from supplied textbook photos; practice sets are original problems.</span></div>'
+        '<span>Academic and personal projects only. Illustration 12 transcribed from supplied textbook photos; practice sets are original problems.</span></div>'
         '</div></footer>'
     )
 
@@ -499,12 +545,25 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         "email": f"mailto:{EMAIL}",
         "sameAs": [LINKEDIN_URL, GITHUB_URL, INSTAGRAM_URL, FACEBOOK_URL, YOUTUBE_URL],
         "description": META_DESCRIPTION,
+        "nationality": "Bangladeshi",
+        "affiliation": [
+            {"@type": "CollegeOrUniversity", "name": "Banaras Hindu University"},
+            {"@type": "CollegeOrUniversity", "name": "Indian Institute of Management Bangalore"},
+        ],
         "knowsAbout": [
-            "Financial Accounting", "Financial Reporting", "Final Accounts", "Trial Balance",
-            "Balance Sheet", "Profit and Loss Account", "Bank Reconciliation",
-            "Audit and Financial Analysis", "Python", "NumPy", "Pandas", "Matplotlib",
-            "Matplotlib Pyplot", "Google Sheets", "AI in Accounting", "Accounting Automation",
-            "Canva", "Graphic Design", "Photography", "Video Editing",
+            "Commerce", "Financial Accounting", "Advanced Accountancy", "Advanced Company Accounts",
+            "Business Finance", "Financial Management", "Public Finance", "Monetary Theory",
+            "Financial Markets and Institutions", "Business Economics", "Business Management",
+            "Income Tax Law and Practices", "Business Law", "Business Environment",
+            "Business Statistics", "Industrial Relations", "International Business",
+            "Python", "Microsoft Excel", "Google Sheets", "Power BI", "Data Analytics",
+            "NumPy", "Pandas", "Matplotlib", "Matplotlib Pyplot", "Machine Learning",
+            "Natural Language Processing", "Robotic Process Automation", "AI in Accounting",
+            "AI-driven Accounting Software", "Automated Bookkeeping", "Financial Reporting",
+            "Revenue Forecasting", "AI Automation", "Financial Technology", "Canva",
+            "Graphic Design", "Brand Identity", "Poster Design", "Book Cover Design",
+            "Photography", "Photo Editing", "Color Grading", "Video Editing", "Digital Advertising",
+            "Social Media Content Creation",
         ],
     }, ensure_ascii=False).replace("</", "<\\/")
     return (
@@ -513,7 +572,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
         f'<meta name="author" content="{esc(BRAND)}">\n'
-        f'<meta name="keywords" content="Fakru Uddin Papon, accounting portfolio, finance student, financial accounting, Python, NumPy, Pandas, Matplotlib, AI in accounting, accounting automation">\n'
+        f'<meta name="keywords" content="Fakru Uddin Papon, B.Com Hons, Banaras Hindu University, BHU, international student India, Commerce, Accounting, Finance, Business Management, AI in Accounting, IIM Bangalore, Python, Excel, Power BI, Data Analytics, RPA, Graphic Design, Photo Video Ads, Papon From BD">\n'
         f'<meta name="theme-color" content="#0c4e39">\n'
         '<meta name="robots" content="index, follow">\n'
         f'{canonical_tag}'
@@ -912,10 +971,10 @@ def render_home(problems: list[dict]) -> str:
     analytics_html = analytics_section_html(metrics, analytics_rows, by_id["financial-data-analytics"])
 
     creative_tiles = [
-        ("palette", "Canva &amp; Graphic Design", "Layouts, colour and visual systems for digital and print pieces."),
-        ("pen", "Poster &amp; Logo Design", "Poster concepts, logo marks and brand-led visual identity exercises."),
-        ("camera", "Photography", "Framing, lighting and composition for creative visual storytelling."),
-        ("film", "Video Editing", "Sequencing, pacing and finishing edits for short-form visual stories."),
+        ("palette", "Graphic Design &amp; Brand Identity", "Logos, brand identity systems, book covers and print or digital layouts."),
+        ("pen", "Posters &amp; University Event Designs", "Professional posters and promotional creatives for university events and campaigns."),
+        ("camera", "Photography &amp; Photo Editing", "Visual storytelling, photo editing and color grading for brands and social content."),
+        ("film", "Video Editing, Ads &amp; Social Content", "Promotional videos, photo &amp; video ads, and social media content creation."),
     ]
     creative_tiles_html = "".join(
         f'<div class="creative-tile tone-{i}"><span class="creative-tile-icon">{icon(ic, 26)}</span>'
@@ -929,10 +988,10 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="hero-grid pf-hero-grid">
         <div class="pf-hero-copy">
-          <span class="eyebrow">Accounting &amp; Finance · Data Analytics · Automation</span>
+          <span class="eyebrow">Commerce · Finance · AI &amp; Technology · Creativity · International Business</span>
           <h1>Fakru Uddin Papon</h1>
-          <p class="pf-role">Aspiring Accounting &amp; Finance Professional <span>|</span> Data Analysis <span>|</span> AI in Accounting <span>|</span> Automation</p>
-          <p class="lead">Third-year Accounting &amp; Finance student building practical skills across financial accounting, financial reporting, Python data analysis and AI-enabled accounting automation — with a creative eye for design.</p>
+          <p class="pf-role">B.Com (Hons.) Student at Banaras Hindu University <span>|</span> Accounting, Finance &amp; Business Management <span>|</span> AI in Accounting Coursework <span>|</span> Python, Excel &amp; Power BI <span>|</span> Data Analytics &amp; AI Automation <span>|</span> Graphic Designer <span>|</span> Photo &amp; Video Ads</p>
+          <p class="lead">A Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University, India — connecting Commerce, Finance, Technology, Creativity and International Business with a global outlook.</p>
           <div class="hero-actions">
             <a class="btn btn-primary btn-lg" href="#projects">{icon("briefcase")} Explore my projects</a>
             <a class="btn btn-outline btn-lg" href="assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Download resume</a>
@@ -947,11 +1006,11 @@ def render_home(problems: list[dict]) -> str:
         <div class="hero-art pf-portrait-wrap">
           <figure class="pf-portrait-card">
             <img class="pf-portrait" src="assets/{esc(profile)}" alt="Fakru Uddin Papon" width="640" height="760">
-            <figcaption class="pf-portrait-caption"><span class="pf-pulse"></span> Academic portfolio · 2026</figcaption>
+            <figcaption class="pf-portrait-caption"><span class="pf-pulse"></span> Portfolio · 2026</figcaption>
           </figure>
           <div class="pf-float pf-float-top">
             <span class="pf-float-icon">{icon("graduation")}</span>
-            <div><b>Bachelor's in Accounting &amp; Finance</b><small>Third Year Student</small></div>
+            <div><b>B.Com (Hons.) · Banaras Hindu University</b><small>International student from Bangladesh</small></div>
           </div>
           <div class="pf-float pf-float-bottom">
             <span class="pf-float-icon amber">{icon("spark")}</span>
@@ -961,9 +1020,9 @@ def render_home(problems: list[dict]) -> str:
       </div>
 
       <div class="stats-strip pf-stats">
-        <div class="stat-cell"><div class="stat-num">6</div><div class="stat-label">Academic &amp; personal projects across six disciplines</div></div>
+        <div class="stat-cell"><div class="stat-num">6</div><div class="stat-label">Projects across accounting, analytics, AI, design and media</div></div>
         <div class="stat-cell"><div class="stat-num">{len(problems)}</div><div class="stat-label">Worked final-account problems in the live lab</div></div>
-        <div class="stat-cell"><div class="stat-num">{total_skills}</div><div class="stat-label">Listed skills across {len(SKILL_GROUPS)} technical &amp; creative areas</div></div>
+        <div class="stat-cell"><div class="stat-num">{total_skills}</div><div class="stat-label">Listed skills across {len(SKILL_GROUPS)} commerce, tech, AI &amp; creative areas</div></div>
         <div class="stat-cell"><div class="stat-num">3</div><div class="stat-label">Analytics charts built with NumPy, Pandas &amp; Matplotlib.pyplot</div></div>
       </div>
     </div>
@@ -972,27 +1031,28 @@ def render_home(problems: list[dict]) -> str:
   <section class="section" id="about">
     <div class="container">
       <div class="section-head">
-        <div><span class="eyebrow">About me</span><h2 style="margin-top:10px">Accounting foundations, data skills, and a builder's mindset.</h2></div>
-        <p class="muted">Who I am, what I am studying and how the projects in this portfolio fit together.</p>
+        <div><span class="eyebrow">About me</span><h2 style="margin-top:10px">A global Commerce student building across finance, technology and creativity.</h2></div>
+        <p class="muted">Who I am, what I am studying, and the vision behind this portfolio.</p>
       </div>
       <div class="pf-about-grid">
         <div class="card card-pad pf-about-card">
-          <p class="lead">I'm <strong>Fakru Uddin Papon</strong>, a third-year Bachelor's student in Accounting &amp; Finance. I enjoy turning accounting ideas into clear, repeatable workflows — and pairing the numbers with clean visual communication.</p>
-          <p>My portfolio sits at the intersection of accounting and technology. It spans final-accounts automation and reconciliation, a business accounting and sales management concept, AI-in-accounting workflows using Python and Google Sheets, and financial data analytics with NumPy, Pandas and Matplotlib.pyplot.</p>
-          <p>Alongside the numbers, I work on creative design, photography and video editing. Every project shown here is academic or personal work, presented honestly without inflated claims.</p>
+          <p class="lead">I'm <strong>Fakru Uddin Papon</strong>, a Bangladeshi international student currently pursuing B.Com (Hons.) at Banaras Hindu University (BHU), India. My journey as an international student has strengthened my interest in business, global perspectives, cultural diversity and professional development.</p>
+          <p>I aspire to build a career that connects Commerce, Finance, Technology, Creativity and International Business. My academic background spans financial and advanced accounting, company accounts, business finance, public finance, financial markets, economics, taxation, business law and statistics — while I also explore Python, Excel, Power BI, AI in accounting and automation.</p>
+          <p>Alongside the numbers, I work on graphic design and brand identity, posters and university event designs, book covers, photography, photo and video editing, promotional ads and social media content. Every project shown here is academic or personal work, presented honestly.</p>
           <div class="tags" style="margin-top:16px">
-            <span class="tag">Accounting &amp; Finance</span><span class="tag tag-amber">Python &amp; Data</span>
-            <span class="tag">AI &amp; Automation</span><span class="tag tag-amber">Creative Design</span>
+            <span class="tag">Commerce &amp; Finance</span><span class="tag tag-amber">AI &amp; Data</span>
+            <span class="tag">International Business</span><span class="tag tag-amber">Creative Design</span>
           </div>
         </div>
         <aside class="card card-pad pf-info-card">
           <h3>At a glance</h3>
           <ul class="pf-info-list">
             <li><span>Full name</span><b>Fakru Uddin Papon</b></li>
-            <li><span>Degree</span><b>Bachelor's in Accounting &amp; Finance</b></li>
-            <li><span>Current year</span><b>Third Year Student</b></li>
-            <li><span>Focus</span><b>Accounting, Data Analysis, AI &amp; Automation</b></li>
-            <li><span>Experience</span><b>Academic Projects Only</b></li>
+            <li><span>Degree</span><b>B.Com (Hons.) · Banaras Hindu University</b></li>
+            <li><span>Background</span><b>Bangladeshi international student in India</b></li>
+            <li><span>Coursework</span><b>AI in Accounting · IIM Bangalore</b></li>
+            <li><span>Focus</span><b>Commerce, Finance, Technology, Creativity &amp; International Business</b></li>
+            <li><span>Open to</span><b>Internships, networking, collaborations &amp; freelance</b></li>
           </ul>
           <div class="row row-wrap" style="margin-top:18px">
             <a class="btn btn-primary btn-sm" href="#contact">{icon("mail")} Get in touch</a>
@@ -1007,24 +1067,34 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="section-head">
         <div><span class="eyebrow">Education</span><h2 style="margin-top:10px">Academic background</h2></div>
+        <p class="muted">Commerce education at Banaras Hindu University, complemented by AI in Accounting coursework from IIM Bangalore.</p>
       </div>
       <div class="pf-edu-grid">
         <article class="card pf-edu-card">
           <span class="pf-edu-icon">{icon("graduation", 28)}</span>
           <div>
             <span class="pill pill-green">Currently pursuing</span>
-            <h3 style="margin-top:10px">Bachelor's in Accounting &amp; Finance</h3>
-            <p class="pf-edu-meta">Third Year Student</p>
-            <p class="muted small">Coursework and self-study centred on financial accounting, financial reporting, final accounts, audit and financial analysis — reinforced through the applied academic projects in this portfolio.</p>
+            <h3 style="margin-top:10px">B.Com (Hons.)</h3>
+            <p class="pf-edu-meta">Banaras Hindu University (BHU) · India</p>
+            <p class="muted small">Bangladeshi international student building a Commerce foundation across financial and advanced accounting, specialized and advanced company accounts, business finance, public finance, financial markets, economics, income tax, business law, statistics and management.</p>
+            <div class="tags" style="margin-top:12px">
+              <span class="tag">Financial Accounting</span><span class="tag">Advanced Company Accounts</span>
+              <span class="tag">Business Finance</span><span class="tag">Income Tax</span>
+              <span class="tag">Business Law</span><span class="tag">Business Statistics</span>
+            </div>
           </div>
         </article>
-        <article class="card pf-edu-card pf-edu-focus">
-          <span class="eyebrow no-rule">Learning focus</span>
-          <div class="pf-focus-grid">
-            <div><b>Accounting</b><span>Final accounts, reporting, reconciliation</span></div>
-            <div><b>Data</b><span>Python, NumPy, Pandas, Matplotlib</span></div>
-            <div><b>Automation</b><span>AI in accounting, Google Sheets workflows</span></div>
-            <div><b>Creative</b><span>Design, photography, video editing</span></div>
+        <article class="card pf-edu-card">
+          <span class="pf-edu-icon amber">{icon("spark", 28)}</span>
+          <div>
+            <span class="pill pill-amber">Coursework completed</span>
+            <h3 style="margin-top:10px">AI in Accounting</h3>
+            <p class="pf-edu-meta">Indian Institute of Management Bangalore (IIMB)</p>
+            <p class="muted small">Completed AI in Accounting coursework exploring the applications of AI in modern financial operations — connecting accounting with AI-driven software, automation, bookkeeping, reporting and financial technology.</p>
+            <div class="tags" style="margin-top:12px">
+              <span class="tag tag-amber">AI in Accounting</span><span class="tag tag-amber">Financial Operations</span>
+              <span class="tag tag-amber">Automation</span>
+            </div>
           </div>
         </article>
       </div>
@@ -1035,19 +1105,23 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="section-head">
         <div><span class="eyebrow">Technical skills</span><h2 style="margin-top:10px">Interactive skills dashboard</h2></div>
-        <p class="muted">Switch between the four skill groups. Each panel lists the exact tools and topics I work with across accounting, data, automation and creative work.</p>
+        <p class="muted">Switch between the four skill groups. Each panel lists the Commerce subjects, tools and creative disciplines I study and work with across accounting, finance, AI, data and design.</p>
       </div>
       {skills_html}
       <div class="pf-toolbelt">
         <span class="pf-toolbelt-label">Core toolkit</span>
         <span class="pf-tool"><code>Python</code></span>
+        <span class="pf-tool"><code>Microsoft Excel</code></span>
+        <span class="pf-tool"><code>Google Sheets</code></span>
+        <span class="pf-tool"><code>Power BI</code></span>
         <span class="pf-tool"><code>NumPy</code></span>
         <span class="pf-tool"><code>Pandas</code></span>
         <span class="pf-tool"><code>Matplotlib</code></span>
         <span class="pf-tool"><code>Matplotlib.pyplot (plt)</code></span>
-        <span class="pf-tool"><code>Google Sheets</code></span>
+        <span class="pf-tool"><code>RPA</code></span>
+        <span class="pf-tool"><code>Machine Learning</code></span>
+        <span class="pf-tool"><code>NLP</code></span>
         <span class="pf-tool"><code>Canva</code></span>
-        <span class="pf-tool"><code>AI Workflows</code></span>
       </div>
     </div>
   </section>
@@ -1076,8 +1150,8 @@ def render_home(problems: list[dict]) -> str:
   <section class="section-tight" id="ai-automation">
     <div class="container">
       <div class="section-head">
-        <div><span class="eyebrow">AI &amp; Automation</span><h2 style="margin-top:10px">AI &amp; Automation</h2></div>
-        <p class="muted">Exploring how Python and Google Sheets can make accounting work more repeatable and less manual.</p>
+        <div><span class="eyebrow">AI in Accounting &amp; Automation</span><h2 style="margin-top:10px">AI &amp; Automation</h2></div>
+        <p class="muted">Exploring AI in modern financial operations — from IIM Bangalore coursework to Python, Google Sheets, RPA and automated bookkeeping and reporting workflows.</p>
       </div>
       <div class="project-grid project-grid-single" id="ai-projects">{ai_card}</div>
     </div>
@@ -1087,10 +1161,37 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="section-head">
         <div><span class="eyebrow">Creative Portfolio</span><h2 style="margin-top:10px">Creative Portfolio</h2></div>
-        <p class="muted">Design, photography and video editing bring a visual storytelling layer to the analytical work.</p>
+        <p class="muted">Graphic design, brand identity, posters, book covers, photography, video editing and digital ads bring a visual storytelling layer to the analytical work.</p>
       </div>
       <div class="project-grid" id="creative-projects">{creative_cards}</div>
       <div class="creative-tiles">{creative_tiles_html}</div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="vision">
+    <div class="container">
+      <div class="pf-vision card-green">
+        <div class="pf-vision-copy">
+          <span class="eyebrow no-rule" style="color:#f2d28f">My vision</span>
+          <h2>THINK GLOBALLY, BUILD INTERNATIONALLY</h2>
+          <p>Coming from Bangladesh and studying in India as an international student, I dream of building an international business career — exploring global markets, connecting with people across borders and creating business opportunities internationally.</p>
+          <p>My long-term ambition is to combine Accounting, Finance, Business Management, AI, Technology and Creativity to develop innovative ideas and contribute to the global business environment.</p>
+          <blockquote class="pf-quote">“Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders.”</blockquote>
+        </div>
+        <aside class="pf-vision-side">
+          <span class="eyebrow no-rule" style="color:#f2d28f">Open to</span>
+          <h3>Let's connect, exchange ideas, and create opportunities together!</h3>
+          <ul class="pf-open-list">
+            <li>{icon("check", 15)} International Business Networking</li>
+            <li>{icon("check", 15)} Accounting &amp; Finance Opportunities</li>
+            <li>{icon("check", 15)} Internships</li>
+            <li>{icon("check", 15)} Creative Freelance Projects</li>
+            <li>{icon("check", 15)} Collaborations</li>
+            <li>{icon("check", 15)} Global Connections</li>
+          </ul>
+          <a class="btn btn-amber" href="#contact">{icon("mail")} Start a conversation</a>
+        </aside>
+      </div>
     </div>
   </section>
 
@@ -1168,7 +1269,7 @@ def render_home(problems: list[dict]) -> str:
       <div class="cta-band pf-resume-band">
         <div><span class="eyebrow no-rule">Resume</span>
           <h2 style="margin-top:8px">Take the one-page resume with you.</h2>
-          <p>A concise PDF built only from the details on this site — education, skills, academic projects and contact links. Nothing is invented or overstated.</p></div>
+          <p>A concise PDF built from the details on this site — education, AI in Accounting coursework, skills, projects, vision and contact links.</p></div>
         <div class="row row-wrap">
           <a class="btn btn-primary" href="assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Download resume PDF</a>
           <a class="btn btn-outline" href="resume.html">{icon("file")} View resume page</a>
@@ -1183,7 +1284,7 @@ def render_home(problems: list[dict]) -> str:
         <div class="contact-copy">
           <span class="eyebrow no-rule" style="color:#f2d28f">Contact</span>
           <h2 style="margin-top:8px">Let's connect.</h2>
-          <p class="muted">For questions about the projects, academic collaboration or a conversation about accounting, data and automation, reach out by email or connect on LinkedIn — and follow <strong>Papon From BD</strong> on Instagram, Facebook and YouTube.</p>
+          <p class="muted">Let's connect, exchange ideas, and create opportunities together! Reach out for international business networking, accounting and finance opportunities, internships, creative freelance projects or collaborations — or follow <strong>Papon From BD</strong> on Instagram, Facebook and YouTube.</p>
           <div class="row row-wrap" style="margin-top:20px;align-items:center">
             <a class="btn btn-amber" href="mailto:{EMAIL}">{icon("mail")} Email me</a>
             <button class="btn btn-outline pf-copy-btn" id="copyEmailBtn" type="button" data-email="{EMAIL}">{icon("copy")} Copy email</button>
@@ -1253,14 +1354,18 @@ def render_resume() -> str:
         <div class="resume-grid">
           <aside class="resume-side">
             <section class="resume-block">
-              <h3>Education</h3>
+              <h3>Education &amp; Coursework</h3>
               <div class="resume-item">
-                <h4>Bachelor's in Accounting &amp; Finance</h4>
-                <p>Third Year Student</p>
+                <h4>B.Com (Hons.)</h4>
+                <p>Banaras Hindu University (BHU), India<br>Currently pursuing · Bangladeshi international student</p>
+              </div>
+              <div class="resume-item">
+                <h4>AI in Accounting — Coursework</h4>
+                <p>Indian Institute of Management Bangalore (IIMB)<br>Coursework completed</p>
               </div>
             </section>
             <section class="resume-block">
-              <h3>Technical Skills</h3>
+              <h3>Skills &amp; Expertise</h3>
               {skill_rows}
             </section>
             <section class="resume-block">
@@ -1274,24 +1379,26 @@ def render_resume() -> str:
           <div class="resume-main">
             <section class="resume-block">
               <h3>Profile</h3>
-              <p class="small">Third-year Accounting &amp; Finance student building practical skills across financial accounting, financial reporting, Python data analysis and AI-enabled accounting automation. Experience consists of academic projects only.</p>
+              <p class="small">Bangladeshi international student pursuing B.Com (Hons.) at Banaras Hindu University, India, with AI in Accounting coursework completed from the Indian Institute of Management Bangalore (IIMB). I connect Commerce, Finance, Business Management, AI, Technology, Creativity and International Business — working with Python, Excel, Power BI, data analytics, AI automation, graphic design and photo &amp; video ads.</p>
             </section>
             <section class="resume-block">
-              <h3>Experience</h3>
-              <p class="small"><strong>Academic Projects Only</strong> — no professional experience, certificates or results are claimed beyond the details listed here.</p>
-            </section>
-            <section class="resume-block">
-              <h3>Academic Projects</h3>
+              <h3>Projects &amp; Practical Work</h3>
+              <p class="small">Academic and personal projects across final-accounts automation, business accounting, financial data analytics, AI-assisted accounting workflows, graphic design and multimedia storytelling.</p>
               <div class="resume-items">{project_items}</div>
+            </section>
+            <section class="resume-block">
+              <h3>Vision &amp; Open To</h3>
+              <p class="small"><strong>THINK GLOBALLY, BUILD INTERNATIONALLY.</strong> Coming from Bangladesh and studying in India, I aspire to build an international business career connecting Commerce, Finance, Business Management, AI, Technology and Creativity. “Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders.”</p>
+              <p class="small">Open to: International Business Networking · Accounting &amp; Finance Opportunities · Internships · Creative Freelance Projects · Collaborations · Global Connections. Let's connect, exchange ideas, and create opportunities together!</p>
             </section>
           </div>
         </div>
-        <footer class="resume-footer small muted">Resume content reflects the information supplied by Fakru Uddin Papon. Academic projects only.</footer>
+        <footer class="resume-footer small muted">Resume content reflects the information supplied by Fakru Uddin Papon.</footer>
       </article>
     </div>
   </section>
 </main>'''
-    return page("Resume", f"Resume of {BRAND}: education, technical skills, academic projects and contact details. Download the PDF or print the page.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
+    return page("Resume", f"Resume of {BRAND}: B.Com (Hons.) at Banaras Hindu University, AI in Accounting coursework from IIM Bangalore, skills, projects, vision and contact details. Download the PDF or print the page.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
 
 
 # ---------------------------------------------------------------------------

@@ -162,7 +162,8 @@ def main():
             check("index has header + footer", c.evaluate("!!document.querySelector('.site-header') && !!document.querySelector('.site-footer')"))
             portfolio = c.evaluate("""(() => ({
               title: document.title,
-              ids: ['home','about','education','skills','projects','analytics','ai-automation','creative','resume','contact','studio'].filter(id => !!document.getElementById(id)),
+              ids: ['home','about','education','skills','projects','analytics','ai-automation','creative','vision','resume','contact','studio'].filter(id => !!document.getElementById(id)),
+              bodyText: document.body.innerText,
               projects: [...document.querySelectorAll('.project-card h3')].map(x => x.textContent.trim()),
               resumeLinks: [...document.querySelectorAll('a[download]')].map(a => a.getAttribute('href')),
               portrait: (() => { const i = document.querySelector('.pf-portrait'); return i ? {src: i.getAttribute('src'), w: i.naturalWidth, done: i.complete} : null; })(),
@@ -171,8 +172,20 @@ def main():
               paponFromBd: document.body.innerText.includes('Papon From BD'),
               overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
             }))()""")
-            check("portfolio sections render with personal title", "Fakru Uddin Papon" in portfolio["title"] and len(portfolio["ids"]) == 11,
+            check("portfolio sections render with personal title", "Fakru Uddin Papon" in portfolio["title"] and len(portfolio["ids"]) == 12,
                   {"title": portfolio["title"], "ids": portfolio["ids"]})
+            bio_ok = all(s in portfolio["bodyText"] for s in (
+                "B.Com (Hons.) Student at Banaras Hindu University",
+                "Banaras Hindu University (BHU)",
+                "Indian Institute of Management Bangalore (IIMB)",
+                "THINK GLOBALLY, BUILD INTERNATIONALLY",
+                "Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders.",
+                "Let's connect, exchange ideas, and create opportunities together!",
+                "International Business Networking", "Creative Freelance Projects",
+                "Graphic Designer", "Photo & Video Ads",
+            )) and not any(s in portfolio["bodyText"] for s in (
+                "Third Year Student", "Third-year", "Bachelor's in Accounting", "Academic Projects Only"))
+            check("updated bio, education, coursework, vision and open-to copy render (no old claims)", bio_ok)
             expected_projects = {"PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
                                  "Financial Data Analytics", "Creative Design Portfolio", "Photography & Video Editing"}
             check("all six portfolio projects are listed", expected_projects.issubset(set(portfolio["projects"])), portfolio["projects"])
@@ -180,9 +193,9 @@ def main():
                   "assets/Fakru_Uddin_Papon_Resume.pdf" in portfolio["resumeLinks"]
                   and "assets/analytics_demo.py" in portfolio["resumeLinks"]
                   and "assets/analytics/sample_financials.csv" in portfolio["resumeLinks"], portfolio["resumeLinks"])
-            check("real profile portrait loads in the hero",
+            check("HD profile portrait loads in the hero",
                   portfolio["portrait"] is not None and portfolio["portrait"]["src"] == "assets/profile.jpg"
-                  and portfolio["portrait"]["done"] and portfolio["portrait"]["w"] == 359, portfolio["portrait"])
+                  and portfolio["portrait"]["done"] and portfolio["portrait"]["w"] == 1176, portfolio["portrait"])
             check("Instagram, Facebook and YouTube links for Papon From BD appear in hero, contact and footer",
                   all(n >= 3 for n in portfolio["socials"]) and portfolio["paponFromBd"], portfolio["socials"])
             check("desktop index has no horizontal overflow", portfolio["overflow"] <= 1, portfolio["overflow"])
@@ -195,12 +208,15 @@ def main():
               const visiblePanels = [...document.querySelectorAll('[data-skill-panel]')].filter(p => !p.hidden).length;
               return {count: all.length, selected: target.getAttribute('aria-selected'),
                       hidden: panel.hidden, visiblePanels, text: panel.innerText,
+                      allText: [...document.querySelectorAll('[data-skill-panel]')].map(p => p.innerText).join(' '),
                       activeTabs: document.querySelectorAll('.skill-tab.active').length};
             })()""")
-            check("skills dashboard tabs switch panels and include NumPy/Matplotlib/Pandas/Pyplot",
+            check("skills dashboard tabs switch panels and include Python, Excel, Power BI, NLP and RPA",
                   tabs["count"] == 4 and tabs["selected"] == "true" and not tabs["hidden"] and tabs["visiblePanels"] == 1
                   and tabs["activeTabs"] == 1
-                  and all(s in tabs["text"] for s in ("NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets")), tabs)
+                  and all(s in tabs["text"] for s in ("NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets",
+                                                       "Microsoft Excel", "Power BI", "Machine Learning", "Natural Language Processing (NLP)"))
+                  and "Robotic Process Automation (RPA)" in tabs["allText"], tabs)
             charts = c.evaluate("""(async () => {
               document.getElementById('analytics').scrollIntoView();
               await new Promise(r => setTimeout(r, 900));

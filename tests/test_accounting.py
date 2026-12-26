@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -250,7 +251,7 @@ def problems():
 
 def test_home_and_navigation_render(problems):
     html = build.render_home(problems)
-    assert "<title>Fakru Uddin Papon — Accounting, Finance &amp; Data Portfolio</title>" in html
+    assert "<title>Fakru Uddin Papon — Commerce, Finance, AI &amp; Creativity Portfolio</title>" in html
     assert "assets/styles.css" in html and "assets/app.js" in html and "assets/engine.js" in html
     assert "assets/portfolio.js" in html
     assert 'class="active" aria-current="page">Home</a>' in html
@@ -259,11 +260,14 @@ def test_home_and_navigation_render(problems):
         assert href in html, href
     assert "₹31,882" in html and "₹5,544" in html and "₹3,318" in html
     assert "Fakru Uddin Papon" in html
-    assert "Aspiring Accounting &amp; Finance Professional" in html
-    assert "Third Year Student" in html
+    # Updated bio facts replace the old/fake profile claims.
+    assert "B.Com (Hons.) Student at Banaras Hindu University" in html
+    for claim in ("Aspiring Accounting &amp; Finance Professional", "Third Year Student",
+                  "Third-year", "Bachelor's in Accounting", "Academic Projects Only"):
+        assert claim not in html, claim
     # Required portfolio sections and anchors.
     for section_id in ("about", "education", "skills", "projects", "analytics",
-                       "ai-automation", "creative", "resume", "contact", "studio"):
+                       "ai-automation", "creative", "vision", "resume", "contact", "studio"):
         assert f'id="{section_id}"' in html, section_id
     # All six projects and the required skill names.
     for project in ("PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
@@ -271,8 +275,35 @@ def test_home_and_navigation_render(problems):
                     "Photography &amp; Video Editing"):
         assert project in html, project
     for skill in ("NumPy", "Matplotlib", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets",
-                  "Canva", "Photography", "Video Editing", "AI in Accounting"):
+                  "Canva", "Photography", "Video Editing", "AI in Accounting",
+                  "Microsoft Excel", "Power BI", "RPA", "Machine Learning Fundamentals",
+                  "Natural Language Processing (NLP)", "Revenue Forecasting Concepts",
+                  "Financial Accounting &amp; Advanced Accountancy",
+                  "Specialized Accounting &amp; Advanced Company Accounts",
+                  "Business Finance &amp; Financial Management",
+                  "Public Finance &amp; Monetary Theory", "Financial Markets &amp; Institutions",
+                  "Business Economics &amp; Business Management", "Income Tax Law &amp; Practices",
+                  "Business Law &amp; Business Environment",
+                  "Business Statistics &amp; Industrial Relations",
+                  "AI-driven Accounting Software", "Automated Bookkeeping",
+                  "Automated Financial Reporting", "AI Automation &amp; Financial Technology",
+                  "Graphic Design &amp; Brand Identity",
+                  "Professional Posters &amp; University Event Designs", "Book Cover Design",
+                  "Photography &amp; Visual Storytelling", "Photo Editing &amp; Color Grading",
+                  "Video Editing &amp; Ads", "Promotional Videos &amp; Digital Advertising",
+                  "Social Media Content Creation"):
         assert skill in html, skill
+    # Education, coursework and vision copy.
+    assert "Banaras Hindu University (BHU) · India" in html
+    assert "Indian Institute of Management Bangalore (IIMB)" in html
+    assert "AI in Accounting coursework" in html
+    assert "THINK GLOBALLY, BUILD INTERNATIONALLY" in html
+    assert "Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders." in html
+    assert "Let's connect, exchange ideas, and create opportunities together!" in html
+    for item in ("International Business Networking", "Accounting &amp; Finance Opportunities",
+                 "Internships", "Creative Freelance Projects", "Collaborations", "Global Connections"):
+        assert item in html, item
+    assert "Graphic Designer" in html and "Photo &amp; Video Ads" in html
     # Contact links and downloadable outputs.
     assert "mailto:fakruuddinpapon@gmail.com" in html
     assert "https://linkedin.com/in/fakru-uddin-papon-635884412" in html
@@ -299,15 +330,22 @@ def test_resume_page_renders_only_supplied_facts():
     html = build.render_resume()
     assert "<title>Resume · Fakru Uddin Papon</title>" in html
     assert 'class="active" aria-current="page">Resume</a>' in html
-    assert "Bachelor's in Accounting &amp; Finance" in html
-    assert "Third Year Student" in html
-    assert "Academic Projects Only" in html
+    assert "B.Com (Hons.)" in html
+    assert "Banaras Hindu University (BHU), India" in html
+    assert "Indian Institute of Management Bangalore (IIMB)" in html
+    assert "Coursework completed" in html
+    for claim in ("Bachelor's in Accounting", "Third Year Student", "Third-year",
+                  "Academic Projects Only"):
+        assert claim not in html, claim
+    assert "THINK GLOBALLY, BUILD INTERNATIONALLY" in html
+    assert "Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders." in html
     assert "assets/Fakru_Uddin_Papon_Resume.pdf" in html
     for project in ("PAPON LedgerWorks", "STAR GREEN HEAVEN", "AI in Accounting",
                     "Financial Data Analytics", "Creative Design Portfolio",
                     "Photography &amp; Video Editing"):
         assert project in html, project
-    for skill in ("NumPy", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets"):
+    for skill in ("NumPy", "Matplotlib Pyplot (plt)", "Pandas", "Google Sheets", "Power BI",
+                  "Financial Accounting &amp; Advanced Accountancy", "RPA"):
         assert skill in html, skill
     for url in ("https://www.instagram.com/paponfrombd/", "https://www.facebook.com/paponfrombd",
                 "https://www.youtube.com/@paponfrombd"):
@@ -318,6 +356,8 @@ def test_resume_page_renders_only_supplied_facts():
 def test_generated_resume_and_analytics_assets_exist():
     resume = build.ASSETS / "Fakru_Uddin_Papon_Resume.pdf"
     assert resume.exists() and resume.read_bytes().startswith(b"%PDF")
+    resume_pages = re.findall(rb"/Type\s*/Page\b", resume.read_bytes())
+    assert len(resume_pages) == 1, "resume PDF must stay one page"
     metrics = json.loads((build.ASSETS / "analytics" / "analytics_metrics.json").read_text(encoding="utf-8"))
     assert metrics["dataset_note"].startswith("Synthetic")
     assert metrics["latest_year"] == 2025
@@ -329,7 +369,8 @@ def test_generated_resume_and_analytics_assets_exist():
     assert (build.ASSETS / "profile.jpg").exists()
     from PIL import Image
     with Image.open(build.ASSETS / "profile.jpg") as portrait:
-        assert portrait.size == (359, 359)
+        assert portrait.size == (1176, 1470)
+        assert portrait.mode == "RGB"
     assert (build.ASSETS / "portfolio.js").exists()
 
 

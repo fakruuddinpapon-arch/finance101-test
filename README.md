@@ -83,7 +83,7 @@ It drives headless Chrome through 66 checks covering the portfolio sections, rea
 The site is deployed with GitHub Pages from the `main` branch via **`.github/workflows/pages.yml`**:
 
 - **Live URL:** [https://fakruuddinpapon-arch.github.io/finance101-test/](https://fakruuddinpapon-arch.github.io/finance101-test/)
-- The workflow runs on every push to `main` and can also be started manually (`workflow_dispatch`). It installs the Python build dependencies, regenerates the analytics showcase and resume PDF, runs `python build.py`, runs `python -m pytest -q`, enables/verifies Pages (`actions/configure-pages@v5` with `enablement: true`), uploads `site/` as the Pages artifact and deploys it with `actions/deploy-pages@v4`.
+- The workflow runs on every push to `main` and can also be started manually (`workflow_dispatch`). It installs the Python build dependencies, regenerates the analytics showcase and resume PDF, runs `python build.py`, runs `python -m pytest -q`, configures Pages (`actions/configure-pages@v5`), uploads `site/` as the Pages artifact and deploys it with `actions/deploy-pages@v4`.
 - `build.py` writes `site/robots.txt`, `site/sitemap.xml` and `site/.nojekyll`, and every generated page has a canonical URL, Open Graph/Twitter metadata and `Person` JSON-LD.
 - If the repository name or domain changes, update `SITE_URL` at the top of `build.py` and rebuild before pushing.
 - Repository **Settings → Pages → Build and deployment → Source** must remain **GitHub Actions**.

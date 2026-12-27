@@ -13,6 +13,7 @@ from __future__ import annotations
 import csv
 import html
 import json
+import math
 import shutil
 from collections import Counter
 from pathlib import Path
@@ -22,11 +23,18 @@ from accounting_engine import calculate, inr
 ROOT = Path(__file__).resolve().parent
 DATA_CSV = ROOT / "data" / "accounting_dataset.csv"
 TEMPLATE_CSV = ROOT / "data" / "upload_trial_balance_template.csv"
+CERT_CSV = ROOT / "data" / "certificates.csv"
+SAMPLE_INVOICES_CSV = ROOT / "data" / "sample_invoices.csv"
+INVOICE_COLUMNS = ("invoice_no", "date", "vendor", "amount", "tax", "total")
+LARGE_INVOICE_THRESHOLD = 100000.0  # ₹1,00,000 or more total is flagged as unusually large in the demo.
+CERT_COLUMNS = ("category", "title", "issuer", "date", "status", "file", "verify_link")
 ASSETS = ROOT / "assets"
 SITE = ROOT / "site"
+LOGO_FILE = ASSETS / "logo.png"
+VINE_FILE = ASSETS / "vine-border.png"
 
 BRAND = "Fakru Uddin Papon"
-SITE_TITLE = "Fakru Uddin Papon — Commerce, Finance, AI & Creativity Portfolio"
+SITE_TITLE = "Fakru Uddin Papon — Accounting, Finance & AI Portfolio"
 ROLE = (
     "B.Com (Hons.) Student at Banaras Hindu University | Accounting, Finance & Business Management | "
     "AI in Accounting Coursework | Python, Excel & Power BI | Data Analytics & AI Automation | "
@@ -45,11 +53,8 @@ SOCIAL_CHANNELS = [
 ]
 SITE_URL = "https://fakruuddinpapon-arch.github.io/finance101-test/"
 META_DESCRIPTION = (
-    "Portfolio of Fakru Uddin Papon — Bangladeshi international student pursuing B.Com (Hons.) at "
-    "Banaras Hindu University, India. Semester-wise BHU commerce coursework (Semesters 1–5) and the "
-    "AI in Accounting course (IIM Bangalore · SWAYAM) completed, covering AI bookkeeping & tax, RPA, "
-    "AI tools, GPT & API, forecasting and accounting ethics. Python, Excel, Power BI, data analytics, "
-    "automation, graphic design and photo & video ads. Open to internships, networking and collaborations."
+    "Fakru Uddin Papon — B.Com (Hons.) student at BHU. Accounting lab, AI in Accounting, Python for "
+    "finance, invoice processing and financial reporting."
 )
 
 # BHU Samarth programme curriculum shown in the supplied screenshots (Semesters 1–5).
@@ -295,7 +300,9 @@ PROJECTS = [
             "The focus is on repeatable workflows that reduce manual handling of accounting data."
         ),
         "tags": ["Python", "Google Sheets", "AI in Accounting", "Accounting Automation"],
-        "links": [("Related: PAPON LedgerWorks", "#accounting-projects", "calculator")],
+        "links": [("Explore AI in Accounting", "ai-in-accounting.html", "spark"),
+                  ("Invoice processing demo", "invoice-processing.html", "file"),
+                  ("Related: PAPON LedgerWorks", "#accounting-projects", "calculator")],
     },
     {
         "id": "financial-data-analytics",
@@ -524,20 +531,186 @@ def load_dataset(path: Path = DATA_CSV) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# Certificates (data/certificates.csv)
+# ---------------------------------------------------------------------------
+CERT_TABS = [
+    ("academic", "Academic Certificates", "Academic"),
+    ("extracurricular", "Extra-Curricular Certificates", "Extra-Curricular"),
+]
+CERT_IMAGE_EXT = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".avif")
+
+
+def _slug_category(value: str) -> str:
+    return "".join(ch for ch in (value or "").lower() if ch.isalnum())
+
+
+def load_certificates(path: Path = CERT_CSV) -> dict[str, list[dict]]:
+    """Read certificate entries from data/certificates.csv and group them by tab.
+
+    An absent or header-only CSV is valid: both tabs then show "Coming soon".
+    """
+    groups: dict[str, list[dict]] = {"Academic": [], "Extra-Curricular": []}
+    if not path.exists():
+        return groups
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        reader = csv.DictReader(fh)
+        fieldnames = [(name or "").strip() for name in (reader.fieldnames or [])]
+        missing = [col for col in CERT_COLUMNS if col not in fieldnames]
+        if missing:
+            raise SystemExit("Certificates CSV is missing column(s): " + ", ".join(missing))
+        for line_no, row in enumerate(reader, start=2):
+            entry = {col: (row.get(col) or "").strip() for col in CERT_COLUMNS}
+            if not any(entry.values()):
+                continue
+            key = _slug_category(entry["category"])
+            if key.startswith("academic"):
+                group = "Academic"
+            elif key.startswith("extra") or "curric" in key:
+                group = "Extra-Curricular"
+            else:
+                raise SystemExit(
+                    f"Certificates CSV line {line_no}: category must be 'Academic' or "
+                    f"'Extra-Curricular' (got {entry['category']!r})."
+                )
+            if not entry["title"]:
+                raise SystemExit(f"Certificates CSV line {line_no}: title is empty.")
+            groups[group].append(entry)
+    return groups
+
+
+def safe_href(value: str) -> str:
+    """Reject script-bearing URLs; allow https/http, mailto and relative file paths."""
+    href = (value or "").strip()
+    if not href:
+        return ""
+    low = href.lower()
+    if low.startswith(("javascript:", "vbscript:", "data:")):
+        return ""
+    return href
+
+
+def _cert_is_image(href: str) -> bool:
+    clean = href.split("?", 1)[0].split("#", 1)[0].lower()
+    return clean.endswith(CERT_IMAGE_EXT)
+
+
+def cert_status_pill(status: str) -> str:
+    text = (status or "").strip()
+    if not text:
+        return ""
+    low = text.lower()
+    if low == "completed":
+        cls = "pill-green"
+    elif low == "exam pending":
+        cls = "pill-amber"
+    else:
+        cls = "pill-outline"
+    return f'<span class="pill {cls}">{esc(text)}</span>'
+
+
+def certificate_card_html(entry: dict) -> str:
+    title = esc(entry["title"])
+    file_href = safe_href(entry["file"])
+    verify_href = safe_href(entry["verify_link"])
+    if file_href and _cert_is_image(file_href):
+        thumb = (
+            f'<div class="cert-thumb"><img src="{esc(file_href)}" '
+            f'alt="{title} certificate thumbnail" loading="lazy" decoding="async"></div>'
+        )
+    else:
+        label = "PDF / document" if file_href else "Preview not uploaded"
+        thumb = (
+            f'<div class="cert-thumb cert-thumb-doc" aria-hidden="true">'
+            f'{icon("award", 30)}<span>{label}</span></div>'
+        )
+    meta = " · ".join(part for part in (esc(entry["issuer"]), esc(entry["date"])) if part)
+    meta_html = f'<p class="cert-meta">{meta}</p>' if meta else ""
+    status_html = cert_status_pill(entry["status"])
+    actions = []
+    view_href = file_href or verify_href
+    if view_href:
+        actions.append(
+            f'<a class="btn btn-primary btn-sm" href="{esc(view_href)}" target="_blank" '
+            f'rel="noopener noreferrer">{icon("file", 15)} View</a>'
+        )
+    else:
+        actions.append('<button class="btn btn-primary btn-sm" type="button" disabled>View</button>')
+    if verify_href and verify_href != file_href:
+        actions.append(
+            f'<a class="btn btn-outline btn-sm" href="{esc(verify_href)}" target="_blank" '
+            f'rel="noopener noreferrer">Verify</a>'
+        )
+    return (
+        '<article class="card cert-card">'
+        f'{thumb}'
+        '<div class="cert-body">'
+        f'<div class="cert-head">{status_html}</div>'
+        f'<h3>{title}</h3>'
+        f'{meta_html}'
+        f'<div class="cert-actions">{"".join(actions)}</div>'
+        '</div></article>'
+    )
+
+
+def certificates_html(groups: dict[str, list[dict]] | None = None) -> str:
+    data = load_certificates() if groups is None else groups
+    tabs, panels = [], []
+    for index, (key, label, group) in enumerate(CERT_TABS):
+        entries = data.get(group, [])
+        active = index == 0
+        tabs.append(
+            f'<button class="cert-tab{" active" if active else ""}" type="button" role="tab" '
+            f'id="cert-tab-{key}" aria-selected="{"true" if active else "false"}" '
+            f'aria-controls="cert-panel-{key}" data-cert-tab="{key}" '
+            f'tabindex="{0 if active else -1}">{esc(label)}<b>{len(entries)}</b></button>'
+        )
+        if entries:
+            content = '<div class="cert-grid">' + "".join(certificate_card_html(e) for e in entries) + '</div>'
+        else:
+            content = (
+                '<div class="cert-empty">'
+                f'<span class="cert-empty-icon">{icon("award", 28)}</span>'
+                '<h3>Coming soon</h3>'
+                f'<p>No {esc(label.lower())} have been added yet.</p>'
+                '</div>'
+            )
+        panels.append(
+            f'<div class="cert-panel{" active" if active else ""}" id="cert-panel-{key}" role="tabpanel" '
+            f'aria-labelledby="cert-tab-{key}" data-cert-panel="{key}"{"" if active else " hidden"}>'
+            f'{content}</div>'
+        )
+    return f'''
+  <section class="section" id="certificates">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Certificates</span><h2>Certificates</h2></div>
+        <p class="muted">Academic and extra-curricular certificates, listed with the status shown on each record.</p>
+      </div>
+      <div class="card cert-board">
+        <div class="cert-tabs" role="tablist" aria-label="Certificate categories">{"".join(tabs)}</div>
+        {"".join(panels)}
+      </div>
+    </div>
+  </section>'''
+
+
+# ---------------------------------------------------------------------------
 # Shared page chrome
 # ---------------------------------------------------------------------------
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-           "%3Crect width='64' height='64' rx='16' fill='%23142B4A'/%3E"
+           "%3Crect width='64' height='64' rx='16' fill='%23306998'/%3E"
            "%3Cpath d='M19 16h26v34H24a7 7 0 0 0-5 2z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E"
-           "%3Cpath d='M25 25h13M25 33h9' stroke='%239DC3EE' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+           "%3Cpath d='M25 25h13M25 33h9' stroke='%23FFD43B' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
 
 NAV_ITEMS = [
     ("home", "Home", "index.html"),
     ("about", "About", "index.html#about"),
+    ("certificates", "Certificates", "index.html#certificates"),
     ("projects", "Projects", "index.html#projects"),
     ("analytics", "Analytics", "index.html#analytics"),
     ("creative", "Creative", "index.html#creative"),
     ("lab", "Accounting Lab", "browse.html"),
+    ("ai", "AI in Accounting", "ai-in-accounting.html"),
     ("resume", "Resume", "resume.html"),
     ("contact", "Contact", "index.html#contact"),
 ]
@@ -546,6 +719,7 @@ LAB_LINKS = [
     ("Problem library", "browse.html"),
     ("Auto-calculator", "calculator.html"),
     ("Visual insights", "insights.html"),
+    ("Invoice processing demo", "invoice-processing.html"),
     ("Sample dataset CSV", "data/accounting_dataset.csv"),
     ("Resume PDF", "assets/Fakru_Uddin_Papon_Resume.pdf"),
 ]
@@ -561,6 +735,29 @@ def profile_image_name() -> str:
     return "profile-placeholder.svg"
 
 
+def avatar_attrs(base: str, sizes_css: str) -> str:
+    """Serve the sharp 96px / 192px square crops with srcset when available."""
+    profile = profile_image_name()
+    crops = (ASSETS / "profile-96.jpg", ASSETS / "profile-192.jpg")
+    if profile != "profile-placeholder.svg" and all(p.exists() for p in crops):
+        return (
+            f'src="{base}assets/profile-192.jpg" '
+            f'srcset="{base}assets/profile-96.jpg 96w, {base}assets/profile-192.jpg 192w" '
+            f'sizes="{sizes_css}"'
+        )
+    return f'src="{base}assets/{esc(profile)}"'
+
+
+def brand_mark_html(base: str, sidebar: bool = False) -> str:
+    """Use assets/logo.png when supplied; otherwise keep the inline brand monogram."""
+    if sidebar and LOGO_FILE.exists():
+        return (
+            '<span class="brand-mark brand-mark-logo">'
+            f'<img src="{base}assets/logo.png" alt="" width="36" height="36"></span>'
+        )
+    return f'<span class="brand-mark">{icon("logo")}</span>'
+
+
 NOTIFICATIONS = [
     ("graduation", "Course milestone completed",
      "AI in Accounting (IIMB · SWAYAM) — the 8-week syllabus is now in Education.", "index.html#iimb-course", "Recently"),
@@ -570,12 +767,20 @@ NOTIFICATIONS = [
      "BHU Semesters 1–5 coursework and the IIMB course are now included.", "resume.html", "Profile"),
 ]
 
-TOPBAR_LABELS = {"home": "Dashboard", "lab": "Accounting Lab", "resume": "Resume"}
+TOPBAR_LABELS = {
+    "home": "Dashboard",
+    "lab": "Accounting Lab",
+    "ai": "AI in Accounting",
+    "invoice": "Invoice Processing",
+    "resume": "Resume",
+}
 
 
 def site_header(active: str, base: str) -> str:
+    # The invoice demo lives under AI in Accounting, so highlight that sidebar entry.
+    nav_active = "ai" if active == "invoice" else active
     links = "".join(
-        f'<a href="{base}{href}"{" class=\"active\" aria-current=\"page\"" if key == active else ""}>{label}</a>'
+        f'<a href="{base}{href}"{" class=\"active\" aria-current=\"page\"" if key == nav_active else ""}>{label}</a>'
         for key, label, href in NAV_ITEMS
     )
     profile = profile_image_name()
@@ -583,7 +788,7 @@ def site_header(active: str, base: str) -> str:
         '<header class="site-header" id="siteSidebar">'
         '<div class="sidebar-head">'
         f'<a class="brand" href="{base}index.html" aria-label="Fakru Uddin Papon — portfolio home">'
-        f'<span class="brand-mark">{icon("logo")}</span>'
+        f'{brand_mark_html(base, sidebar=True)}'
         '<span class="brand-text"><span class="brand-name">Fakru Uddin Papon</span>'
         '<span class="brand-sub">Commerce · Finance · Creativity</span></span>'
         '</a>'
@@ -597,7 +802,7 @@ def site_header(active: str, base: str) -> str:
         '<div class="sidebar-spacer"></div>'
         '<div class="sidebar-label">Profile</div>'
         f'<a class="sidebar-profile" href="{base}resume.html" aria-label="View the resume of Fakru Uddin Papon">'
-        f'<img src="{base}assets/{esc(profile)}" alt="" width="72" height="90" loading="lazy">'
+        f'<img {avatar_attrs(base, "38px")} alt="" width="38" height="38" loading="lazy" decoding="async">'
         '<span class="sidebar-profile-copy"><b>Fakru Uddin Papon</b><small>B.Com (Hons.) · BHU</small></span>'
         '<span class="profile-dot" aria-hidden="true"></span>'
         '</a>'
@@ -641,7 +846,7 @@ def site_topbar(active: str, base: str, title: str) -> str:
         '</div>'
         '</div>'
         f'<a class="topbar-profile" href="{base}resume.html" aria-label="Fakru Uddin Papon — profile">'
-        f'<img src="{base}assets/{esc(profile)}" alt="" width="72" height="90">'
+        f'<img {avatar_attrs(base, "32px")} alt="" width="32" height="32" decoding="async">'
         '<span><b>Fakru Uddin Papon</b><small>B.Com (Hons.) · BHU</small></span></a>'
         f'<a class="btn btn-primary btn-sm topbar-cta" href="{base}calculator.html">{icon("calculator")} New calculation</a>'
         '</div>'
@@ -683,7 +888,7 @@ def social_resume_links(icon_size: int = 15) -> str:
 def site_footer(base: str) -> str:
     portfolio_links = "".join(
         f'<a href="{base}{href}">{label}</a>'
-        for key, label, href in NAV_ITEMS if key in {"about", "projects", "analytics", "creative", "resume", "contact"}
+        for key, label, href in NAV_ITEMS if key in {"about", "certificates", "projects", "analytics", "creative", "ai", "resume", "contact"}
     )
     lab_links = "".join(f'<a href="{base}{href}">{label}</a>' for label, href in LAB_LINKS)
     return (
@@ -710,19 +915,53 @@ def site_footer(base: str) -> str:
     )
 
 
+def social_image_url() -> str:
+    """Absolute URL of the image used for Open Graph / Twitter cards."""
+    for name in ("profile.jpg", "profile-192.jpg", "profile-placeholder.svg"):
+        if (ASSETS / name).exists():
+            return SITE_URL + "assets/" + name
+    return SITE_URL + "assets/profile-placeholder.svg"
+
+
 def page(title: str, description: str, active: str, base: str, body: str, body_class: str = "",
          canonical: str = "", topbar_title: str = "") -> str:
     full_title = title if (title == SITE_TITLE or title.startswith(BRAND)) else f"{title} · {BRAND}"
-    cls = f' class="{body_class}"' if body_class else ""
+    page_class = " ".join(part for part in (body_class, "has-vine" if VINE_FILE.exists() else "") if part)
+    cls = f' class="{page_class}"' if page_class else ""
     body = body.replace("<main>", '<main id="main" tabindex="-1">', 1)
+    favicon_tag = (f'<link rel="icon" type="image/png" href="{base}assets/logo.png">' if LOGO_FILE.exists()
+                   else f'<link rel="icon" href="{FAVICON}">')
     canonical_tag = f'<link rel="canonical" href="{esc(canonical)}">\n' if canonical else ""
     og_url = f'<meta property="og:url" content="{esc(canonical)}">\n' if canonical else ""
+    social_image = social_image_url()
+    knows_about = list(dict.fromkeys([
+        "Commerce", "Financial Accounting", "Advanced Accountancy", "Advanced Company Accounts",
+        "Business Finance", "Financial Management", "Public Finance", "Monetary Theory",
+        "Financial Markets and Institutions", "Business Economics", "Business Management",
+        "Income Tax Law and Practices", "Business Law", "Business Environment",
+        "Business Statistics", "Industrial Relations", "International Business",
+        "Business Entrepreneurship", "Fundamentals of Marketing", "Human Resource Management",
+        "Marketing Strategy", "Specialised Accounting", "Environmental Sciences",
+        "Python", "Microsoft Excel", "Google Sheets", "Power BI", "Data Analytics",
+        "NumPy", "Pandas", "Matplotlib", "Matplotlib Pyplot", "Machine Learning",
+        "Natural Language Processing", "Robotic Process Automation", "AI in Accounting",
+        "SWAYAM", "IIM Bangalore", "AI in Bookkeeping and Tax", "RPA and AI",
+        "Fathom", "Digits", "Canopy", "Karbon", "AI and Keeper", "GPT and API",
+        "Cloud-based AI Accounting Systems", "AI in Financial Forecasting",
+        "Risk Management and Compliance", "Strategic Planning with AI", "AI Ethics",
+        "AI-driven Accounting Software", "Automated Bookkeeping", "Financial Reporting",
+        "Revenue Forecasting", "AI Automation", "Financial Technology", "Canva",
+        "Graphic Design", "Brand Identity", "Poster Design", "Book Cover Design",
+        "Photography", "Photo Editing", "Color Grading", "Video Editing", "Digital Advertising",
+        "Social Media Content Creation",
+    ]))
     person_ld = json.dumps({
         "@context": "https://schema.org",
         "@type": "Person",
         "name": BRAND,
         "url": SITE_URL,
-        "email": f"mailto:{EMAIL}",
+        "image": social_image,
+        "email": EMAIL,
         "sameAs": [LINKEDIN_URL, GITHUB_URL, INSTAGRAM_URL, FACEBOOK_URL, YOUTUBE_URL],
         "description": META_DESCRIPTION,
         "nationality": "Bangladeshi",
@@ -730,29 +969,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
             {"@type": "CollegeOrUniversity", "name": "Banaras Hindu University"},
             {"@type": "CollegeOrUniversity", "name": "Indian Institute of Management Bangalore"},
         ],
-        "knowsAbout": [
-            "Commerce", "Financial Accounting", "Advanced Accountancy", "Advanced Company Accounts",
-            "Business Finance", "Financial Management", "Public Finance", "Monetary Theory",
-            "Financial Markets and Institutions", "Business Economics", "Business Management",
-            "Income Tax Law and Practices", "Business Law", "Business Environment",
-            "Business Statistics", "Industrial Relations", "International Business",
-            "Business Entrepreneurship", "Fundamentals of Marketing", "Human Resource Management",
-            "Marketing Strategy", "Specialised Accounting", "Advanced Accountancy",
-            "Financial Management", "Public Finance", "Monetary Theory",
-            "Financial Markets and Institutions", "Environmental Sciences",
-            "Python", "Microsoft Excel", "Google Sheets", "Power BI", "Data Analytics",
-            "NumPy", "Pandas", "Matplotlib", "Matplotlib Pyplot", "Machine Learning",
-            "Natural Language Processing", "Robotic Process Automation", "AI in Accounting",
-            "SWAYAM", "IIM Bangalore", "AI in Bookkeeping and Tax", "RPA and AI",
-            "Fathom", "Digits", "Canopy", "Karbon", "AI and Keeper", "GPT and API",
-            "Cloud-based AI Accounting Systems", "AI in Financial Forecasting",
-            "Risk Management and Compliance", "Strategic Planning with AI", "AI Ethics",
-            "AI-driven Accounting Software", "Automated Bookkeeping", "Financial Reporting",
-            "Revenue Forecasting", "AI Automation", "Financial Technology", "Canva",
-            "Graphic Design", "Brand Identity", "Poster Design", "Book Cover Design",
-            "Photography", "Photo Editing", "Color Grading", "Video Editing", "Digital Advertising",
-            "Social Media Content Creation",
-        ],
+        "knowsAbout": knows_about,
     }, ensure_ascii=False).replace("</", "<\\/")
     return (
         '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
@@ -760,19 +977,22 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
         f'<meta name="author" content="{esc(BRAND)}">\n'
-        f'<meta name="keywords" content="Fakru Uddin Papon, B.Com Hons, Banaras Hindu University, BHU, Samarth, international student India, Commerce, Financial Accounting, Advanced Accountancy, Advanced Company Accounts, Business Finance, Financial Management, Business Statistics, Marketing Strategy, Income Tax, Business Law, AI in Accounting, IIM Bangalore, IIMB, SWAYAM, AI Bookkeeping, RPA, GPT API, Fathom, Digits, Canopy, Karbon, Python, Excel, Power BI, Data Analytics, Graphic Design, Photo Video Ads, Papon From BD">\n'
-        f'<meta name="theme-color" content="#142B4A">\n'
+        f'<meta name="theme-color" content="#306998">\n'
         '<meta name="robots" content="index, follow">\n'
         f'{canonical_tag}'
         f'<meta property="og:type" content="website">\n'
         f'<meta property="og:site_name" content="{esc(BRAND)}">\n'
+        '<meta property="og:locale" content="en_IN">\n'
         f'<meta property="og:title" content="{esc(full_title)}">\n'
         f'<meta property="og:description" content="{esc(description)}">\n'
+        f'<meta property="og:image" content="{esc(social_image)}">\n'
+        '<meta property="og:image:alt" content="Fakru Uddin Papon — B.Com (Hons.) student at BHU">\n'
         f'{og_url}'
-        '<meta name="twitter:card" content="summary">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
         f'<meta name="twitter:title" content="{esc(full_title)}">\n'
         f'<meta name="twitter:description" content="{esc(description)}">\n'
-        f'<link rel="icon" href="{FAVICON}">\n'
+        f'<meta name="twitter:image" content="{esc(social_image)}">\n'
+        f'{favicon_tag}\n'
         f'<link rel="stylesheet" href="{base}assets/styles.css">\n'
         f'<script type="application/ld+json">{person_ld}</script>\n'
         '</head>\n'
@@ -1043,7 +1263,7 @@ def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> st
         f'<figure class="analytics-chart card"><div class="chart-head"><div><h3>{esc(title)}</h3>'
         f'<p class="chart-sub">Generated with Matplotlib.pyplot.</p></div>'
         f'<span class="pill pill-green">{esc(badge)}</span></div>'
-        f'<img src="assets/analytics/{file}" alt="{esc(alt)}" width="740" height="420">'
+        f'<img src="assets/analytics/{file}" alt="{esc(alt)}" width="740" height="420" loading="lazy" decoding="async">'
         f'</figure>'
         for file, title, alt, badge in chart_specs
     )
@@ -1054,7 +1274,7 @@ def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> st
         "years = np.array([2021, 2022, 2023, 2024, 2025])\n"
         "revenue = np.array([1200.0, 1380.0, 1560.0, 1750.0, 1980.0])\n"
         "cagr = (revenue[-1] / revenue[0]) ** (1 / (len(revenue) - 1)) - 1\n\n"
-        "plt.plot(years, revenue, marker=\"o\", color=\"#142B4A\")\n"
+        "plt.plot(years, revenue, marker=\"o\", color=\"#306998\")\n"
         "plt.title(f\"Revenue trend · CAGR {cagr:.1%} (sample data)\")\n"
         "plt.show()"
     )
@@ -1253,6 +1473,7 @@ def render_home(problems: list[dict]) -> str:
     )
 
     skills_html = skill_dashboard_html()
+    certificates_section = certificates_html()
     analytics_html = analytics_section_html(metrics, analytics_rows, by_id["financial-data-analytics"])
 
     creative_tiles = [
@@ -1290,16 +1511,18 @@ def render_home(problems: list[dict]) -> str:
         </div>
         <div class="hero-art pf-portrait-wrap">
           <figure class="pf-portrait-card">
-            <img class="pf-portrait" src="assets/{esc(profile)}" alt="Fakru Uddin Papon" width="640" height="760">
+            <img class="pf-portrait" src="assets/{esc(profile)}" alt="Fakru Uddin Papon" width="640" height="800">
             <figcaption class="pf-portrait-caption"><span class="pf-pulse"></span> Portfolio · 2026</figcaption>
           </figure>
-          <div class="pf-float pf-float-top">
-            <span class="pf-float-icon">{icon("graduation")}</span>
-            <div><b>B.Com (Hons.) · Banaras Hindu University</b><small>International student from Bangladesh</small></div>
-          </div>
-          <div class="pf-float pf-float-bottom">
-            <span class="pf-float-icon amber">{icon("spark")}</span>
-            <div><b>PAPON LedgerWorks</b><small>Final accounts automation, audit &amp; reconciliation</small></div>
+          <div class="pf-hero-cards">
+            <div class="pf-float pf-float-top">
+              <span class="pf-float-icon">{icon("graduation")}</span>
+              <div><b>B.Com (Hons.) · Banaras Hindu University</b><small>International student from Bangladesh</small></div>
+            </div>
+            <div class="pf-float pf-float-bottom">
+              <span class="pf-float-icon amber">{icon("spark")}</span>
+              <div><b>PAPON LedgerWorks</b><small>Final accounts automation, audit &amp; reconciliation</small></div>
+            </div>
           </div>
         </div>
       </div>
@@ -1410,6 +1633,7 @@ def render_home(problems: list[dict]) -> str:
       </div>
     </div>
   </section>
+{certificates_section}
 
   <section class="section" id="skills">
     <div class="container">
@@ -1469,6 +1693,10 @@ def render_home(problems: list[dict]) -> str:
         <p class="muted">Exploring AI in modern financial operations — from IIM Bangalore coursework to Python, Google Sheets, RPA and automated bookkeeping and reporting workflows.</p>
       </div>
       <div class="project-grid project-grid-single" id="ai-projects">{ai_card}</div>
+      <div class="row row-wrap" style="margin-top:18px">
+        <a class="btn btn-primary" href="ai-in-accounting.html">{icon("spark")} Explore AI in Accounting</a>
+        <a class="btn btn-outline" href="invoice-processing.html">{icon("file")} Try the invoice processing demo</a>
+      </div>
     </div>
   </section>
 
@@ -1485,16 +1713,16 @@ def render_home(problems: list[dict]) -> str:
 
   <section class="section-tight" id="vision">
     <div class="container">
-      <div class="pf-vision card-green">
+      <div class="pf-vision">
         <div class="pf-vision-copy">
-          <span class="eyebrow no-rule" style="color:#9DC3EE">My vision</span>
+          <span class="eyebrow no-rule">My vision</span>
           <h2>THINK GLOBALLY, BUILD INTERNATIONALLY</h2>
           <p>Coming from Bangladesh and studying in India as an international student, I dream of building an international business career — exploring global markets, connecting with people across borders and creating business opportunities internationally.</p>
           <p>My long-term ambition is to combine Accounting, Finance, Business Management, AI, Technology and Creativity to develop innovative ideas and contribute to the global business environment.</p>
           <blockquote class="pf-quote">“Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders.”</blockquote>
         </div>
         <aside class="pf-vision-side">
-          <span class="eyebrow no-rule" style="color:#9DC3EE">Open to</span>
+          <span class="eyebrow no-rule">Open to</span>
           <h3>Let's connect, exchange ideas, and create opportunities together!</h3>
           <ul class="pf-open-list">
             <li>{icon("check", 15)} International Business Networking</li>
@@ -1595,9 +1823,9 @@ def render_home(problems: list[dict]) -> str:
 
   <section class="section" id="contact">
     <div class="container">
-      <div class="contact-band card-green">
+      <div class="contact-band">
         <div class="contact-copy">
-          <span class="eyebrow no-rule" style="color:#9DC3EE">Contact</span>
+          <span class="eyebrow no-rule">Contact</span>
           <h2 style="margin-top:8px">Let's connect.</h2>
           <p class="muted">Let's connect, exchange ideas, and create opportunities together! Reach out for international business networking, accounting and finance opportunities, internships, creative freelance projects or collaborations — or follow <strong>Papon From BD</strong> on Instagram, Facebook and YouTube.</p>
           <div class="row row-wrap" style="margin-top:20px;align-items:center">
@@ -1731,7 +1959,7 @@ def render_resume() -> str:
     </div>
   </section>
 </main>'''
-    return page("Resume", f"Resume of {BRAND}: B.Com (Hons.) at Banaras Hindu University with Semesters 1–5 coursework, AI in Accounting course completed from IIM Bangalore (SWAYAM), skills, projects, vision and contact details. Download the PDF or print the page.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
+    return page("Resume", f"Resume of {BRAND}: B.Com (Hons.) student at BHU, Semesters 1–5 coursework, IIM Bangalore AI in Accounting course (SWAYAM), skills and projects.", "resume", "", body, body_class="resume-page", canonical=SITE_URL + "resume.html")
 
 
 # ---------------------------------------------------------------------------
@@ -1935,7 +2163,8 @@ def render_problem(problem: dict, problems: list[dict]) -> str:
     </div>
   </section>
 </main>'''
-    return page(problem["title"], f'{problem["business"]} final accounts: trial balance, adjustments, solved Trading and Profit & Loss Account, Balance Sheet and working notes.', "lab", base, body, canonical=SITE_URL + f'problems/{problem["id"]}.html', topbar_title=f'{problem["id"]} · {problem["business"]}')
+    seo_title = f'{problem["id"]} · {problem["business"]} Final Accounts'
+    return page(seo_title, f'{problem["business"]} final accounts: trial balance, adjustments, solved Trading and Profit & Loss Account, Balance Sheet and working notes.', "lab", base, body, canonical=SITE_URL + f'problems/{problem["id"]}.html', topbar_title=f'{problem["id"]} · {problem["business"]}')
 
 
 # ---------------------------------------------------------------------------
@@ -2024,7 +2253,7 @@ def render_calculator() -> str:
     </div>
   </section>
 </main>'''
-    return page("Auto-calculator", "Live final accounts calculator: edit a trial balance, add year-end adjustments and see the Trading A/c, P&L A/c, Balance Sheet and charts update instantly.", "lab", "", body, canonical=SITE_URL + "calculator.html")
+    return page("Auto-calculator", "Live final accounts calculator: edit a trial balance, add adjustments and see the Trading A/c, P&L A/c, Balance Sheet and charts update instantly.", "lab", "", body, canonical=SITE_URL + "calculator.html")
 
 
 # ---------------------------------------------------------------------------
@@ -2106,6 +2335,440 @@ def render_insights() -> str:
 
 
 # ---------------------------------------------------------------------------
+# AI in Accounting page
+# ---------------------------------------------------------------------------
+AI_TOPICS = [
+    ("Machine learning",
+     "Supervised, unsupervised and semi-supervised learning — how labelled and unlabelled data are used to "
+     "classify transactions, group similar records and predict outcomes."),
+    ("Deep learning &amp; neural networks",
+     "Layered neural networks that learn patterns from large datasets; studied as the foundation behind modern "
+     "document-reading and language tools."),
+    ("Natural language processing (NLP)",
+     "How software reads and organises human language and text, such as invoice descriptions, contracts and "
+     "expense notes."),
+    ("Robotic process automation (RPA)",
+     "Rule-based software bots that move data between spreadsheets, email, ERP and accounting systems for "
+     "repetitive accounting automation."),
+    ("Cognitive automation",
+     "Combining RPA with machine learning or NLP so a workflow can handle documents and exceptions instead of "
+     "only fixed rules."),
+    ("ANI and AGI",
+     "ANI (artificial narrow intelligence) is AI built for one specific task, like reading an invoice. AGI "
+     "(artificial general intelligence) is a hypothetical future system with human-like general ability — "
+     "<strong>AGI does not exist yet</strong>."),
+    ("Predictive modelling",
+     "Using historical financial data and statistical models to estimate future outcomes, with assumptions "
+     "that must be checked."),
+    ("Revenue forecasting",
+     "Projecting future revenue from trends, seasonality and business assumptions; studied as a forecast to "
+     "review, not a guarantee."),
+    ("Fraud detection &amp; anomaly detection",
+     "Fraud detection and anomaly detection use rules and models to surface unusual payments, duplicate "
+     "invoices or outliers for human investigation."),
+    ("KPI tracking",
+     "Choosing and monitoring key performance indicators such as margins, receivables days and expense ratios "
+     "so performance can be reviewed consistently."),
+    ("Financial reporting",
+     "How AI can support faster financial reporting — reconciliations, summaries, dashboards and statement "
+     "preparation — with a person checking the output."),
+    ("Tax and compliance",
+     "AI-assisted tax preparation, GST and compliance checks, document collection and deadline tracking, "
+     "always subject to current law and professional review."),
+    ("Data security",
+     "Protecting financial data through access control, encryption, careful vendor selection and avoiding "
+     "unnecessary sharing of confidential records."),
+]
+
+AI_TOOLS = [
+    ("Fathom", "Financial analysis, KPI dashboards and management reporting."),
+    ("Digits", "AI-assisted bookkeeping, expense tracking and anomaly surfacing."),
+    ("Canopy", "Practice management and client accounting workflow software."),
+    ("Karbon", "Workflow, task and team management for accounting practices."),
+    ("Workiva", "Connected financial reporting, compliance and audit documentation."),
+    ("Xero", "Cloud accounting with bank feeds, reconciliations and reporting."),
+    ("QuickBooks", "Small-business bookkeeping, invoicing and financial reports."),
+    ("TallyPrime", "Accounting, inventory, GST and compliance workflows used in India."),
+    ("ClearTax", "Indian income-tax and GST filing and compliance software."),
+    ("Power BI", "Business-intelligence dashboards and KPI reporting."),
+    ("Tableau", "Interactive data visualisation and analytics dashboards."),
+]
+
+AI_PROJECTS = [
+    ("Data entry automation", "Planned",
+     "A planned project for moving repetitive ledger and form entries into spreadsheets with fewer manual steps."),
+    ("Invoice processing", "Built",
+     "A working browser demo that reads an invoice CSV and flags duplicates, missing fields, total mismatches "
+     "and unusually large amounts."),
+    ("Financial forecasting", "Planned",
+     "A later project to test simple revenue and profit forecasts on a clearly labelled sample dataset."),
+    ("Fraud and anomaly detection", "Planned",
+     "A planned exercise in flagging unusual invoices and duplicate payments using a transparent rules-first approach."),
+    ("Compliance checks", "Planned",
+     "A planned checklist tool for basic invoice and tax compliance checks, with gaps handed to a human reviewer."),
+]
+
+AI_STATUS_CLASS = {"Built": "status-built", "In progress": "status-progress", "Planned": "status-planned"}
+
+
+def render_ai_accounting() -> str:
+    topic_cards = "".join(
+        f'<article class="ai-topic-card"><h3>{title}</h3><p>{detail}</p></article>'
+        for title, detail in AI_TOPICS
+    )
+    tool_cards = "".join(
+        f'<article class="ai-tool-card"><div class="ai-tool-head"><h3>{esc(name)}</h3>'
+        '<span class="pill pill-blue">Studied</span></div>'
+        f'<p>{esc(detail)}</p></article>'
+        for name, detail in AI_TOOLS
+    )
+    project_cards = []
+    for name, status, detail in AI_PROJECTS:
+        cls = AI_STATUS_CLASS.get(status, "status-planned")
+        if status == "Built":
+            action = (f'<a class="btn btn-primary btn-sm" href="invoice-processing.html">'
+                      f'{icon("arrow")} Open the invoice processing demo</a>')
+        else:
+            action = '<span class="ai-soon">Not built yet — no results claimed</span>'
+        project_cards.append(
+            f'<article class="ai-project-card">'
+            f'<div class="ai-project-head"><h3>{esc(name)}</h3>'
+            f'<span class="status-pill {cls}">{esc(status)}</span></div>'
+            f'<p>{esc(detail)}</p>'
+            f'<div class="ai-project-foot">{action}</div>'
+            '</article>'
+        )
+    project_cards_html = "".join(project_cards)
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span class="current">AI in Accounting</span></div>
+      <span class="eyebrow">AI in Accounting · IIMB SWAYAM notes</span>
+      <h1>AI in Accounting: what I studied, what I built, and what AI still cannot do.</h1>
+      <p class="lead">I'm Fakru Uddin Papon, a B.Com student at BHU (Banaras Hindu University). This page keeps my AI in Accounting learning honest: the concepts I studied, the tools I only studied, one working invoice processing demo, and the limits I would not ignore in real accounting automation. I also use Python for finance practice to check the arithmetic behind each example.</p>
+      <div class="row row-wrap" style="margin-top:18px">
+        <a class="btn btn-primary" href="invoice-processing.html">{icon("file")} Try the invoice processing demo</a>
+        <a class="btn btn-outline" href="#studied">{icon("library")} Jump to what I studied</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="studied">
+    <div class="container">
+      <div class="ai-block card card-pad">
+        <div class="ai-block-head">
+          <span class="ai-block-num">01</span>
+          <div>
+            <span class="eyebrow">Block 1</span>
+            <h2>What I studied</h2>
+            <p class="muted">Topics covered through the completed AI in Accounting course (IIM Bangalore · SWAYAM), my B.Com coursework and self-study. Studying a topic is not the same as professional expertise.</p>
+          </div>
+        </div>
+        <div class="ai-topic-grid">{topic_cards}</div>
+        <div class="ai-callout">
+          <span class="pill pill-amber">Important note</span>
+          <p><strong>AGI does not exist yet.</strong> ANI (artificial narrow intelligence) describes the task-specific tools used today, such as document readers and forecasting models. AGI (artificial general intelligence) is still a research goal, not a product anyone can use in accounting.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="tools">
+    <div class="container">
+      <div class="ai-block card card-pad">
+        <div class="ai-block-head">
+          <span class="ai-block-num">02</span>
+          <div>
+            <span class="eyebrow">Block 2</span>
+            <h2>Tools I studied</h2>
+            <p class="muted">Each tool below is labelled <strong>Studied</strong>, not “expert”. I have studied these tools through coursework, demos and reading about how they are used in accounting and financial reporting workflows; this is not a claim of professional proficiency or certification.</p>
+          </div>
+        </div>
+        <div class="ai-tool-grid">{tool_cards}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="projects">
+    <div class="container">
+      <div class="ai-block card card-pad">
+        <div class="ai-block-head">
+          <span class="ai-block-num">03</span>
+          <div>
+            <span class="eyebrow">Block 3</span>
+            <h2>Projects — Built, In progress or Planned</h2>
+            <p class="muted">Every project carries an honest status. <strong>Built</strong> means a working demo is available now; <strong>In progress</strong> means started but not ready to show; <strong>Planned</strong> means not started yet. Only invoice processing is built so far.</p>
+          </div>
+        </div>
+        <div class="ai-project-grid">{project_cards_html}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="limits">
+    <div class="container">
+      <div class="ai-block card card-pad">
+        <div class="ai-block-head">
+          <span class="ai-block-num">04</span>
+          <div>
+            <span class="eyebrow">Block 4</span>
+            <h2>Limits and risks</h2>
+            <p class="muted">AI can help with accounting automation, but it is not a replacement for accounting judgement. These are the limits I would keep in view before trusting any AI output with real books.</p>
+          </div>
+        </div>
+        <div class="ai-risk-grid">
+          <article class="ai-risk-card">
+            <span class="ai-risk-icon">{icon("target", 20)}</span>
+            <div><h3>Accuracy</h3><p>OCR and language models can misread a vendor name, miss a tax line or make an arithmetic slip. Every extracted figure and every flag should be checked against the source document — especially totals, tax and dates.</p></div>
+          </article>
+          <article class="ai-risk-card">
+            <span class="ai-risk-icon">{icon("shield", 20)}</span>
+            <div><h3>Data privacy</h3><p>Invoices and ledgers contain confidential client and business data. Avoid pasting real financial records into unknown AI tools, check where data is stored, and prefer tools with clear access controls. This demo runs in your browser on made-up sample data only.</p></div>
+          </article>
+          <article class="ai-risk-card">
+            <span class="ai-risk-icon">{icon("check", 20)}</span>
+            <div><h3>Human review</h3><p>AI should prepare, flag and summarise; a qualified person should review and sign off. Fraud detection, tax and compliance outputs can be wrong in both directions, and a clean flag is not proof that an invoice is valid.</p></div>
+          </article>
+        </div>
+        <p class="tiny faint ai-disclaimer">This page is study material and a learning demo, not professional accounting, tax or audit advice.</p>
+      </div>
+    </div>
+  </section>
+</main>'''
+    return page(
+        "AI in Accounting Notes & Projects",
+        "AI in Accounting notes by Fakru Uddin Papon: what I studied, tools I studied, honest project status and limits — including an invoice processing demo.",
+        "ai", "", body, canonical=SITE_URL + "ai-in-accounting.html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Invoice processing demo (data/sample_invoices.csv, validated in Python + JS)
+# ---------------------------------------------------------------------------
+def parse_invoice_amount(raw) -> float | None:
+    text = str(raw if raw is not None else "").strip().replace(",", "").replace("\u20b9", "").replace("₹", "").strip()
+    if not text:
+        return None
+    try:
+        value = float(text)
+    except ValueError:
+        return None
+    return value if math.isfinite(value) else None
+
+
+def load_sample_invoices(path: Path = SAMPLE_INVOICES_CSV) -> list[dict]:
+    if not path.exists():
+        raise SystemExit(f"Missing sample invoices CSV: {path}")
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        reader = csv.DictReader(fh)
+        fieldnames = [(name or "").strip() for name in (reader.fieldnames or [])]
+        missing = [col for col in INVOICE_COLUMNS if col not in fieldnames]
+        if missing:
+            raise SystemExit("Sample invoices CSV is missing column(s): " + ", ".join(missing))
+        rows = []
+        for row in reader:
+            clean = {col: (row.get(col) or "").strip() for col in INVOICE_COLUMNS}
+            if any(clean.values()):
+                rows.append(clean)
+    if not rows:
+        raise SystemExit("Sample invoices CSV has no rows.")
+    return rows
+
+
+def validate_invoices(rows: list[dict]) -> list[dict]:
+    """Flag duplicate invoice numbers, missing fields, total mismatches and large totals.
+
+    Mirrors validateInvoices() in assets/portfolio.js so server-rendered sample
+    results and browser-uploaded results follow the same rules.
+    """
+    cleaned = []
+    for row in rows:
+        inv = {col: str(row.get(col) if row.get(col) is not None else "").strip() for col in INVOICE_COLUMNS}
+        cleaned.append(inv)
+    counts = Counter(inv["invoice_no"].lower() for inv in cleaned if inv["invoice_no"])
+    results = []
+    for inv in cleaned:
+        flags = []
+        missing = [col for col in ("invoice_no", "date", "vendor") if not inv[col]]
+        amount = parse_invoice_amount(inv["amount"])
+        tax = parse_invoice_amount(inv["tax"])
+        total = parse_invoice_amount(inv["total"])
+        invalid = []
+        for name, value in (("amount", amount), ("tax", tax), ("total", total)):
+            if not inv[name]:
+                missing.append(name)
+            elif value is None:
+                invalid.append(name)
+        if missing:
+            flags.append("Missing field: " + ", ".join(missing))
+        if invalid:
+            flags.append("Invalid number: " + ", ".join(invalid))
+        key = inv["invoice_no"].lower()
+        if key and counts.get(key, 0) > 1:
+            flags.append(f"Duplicate invoice number ({counts[key]}×)")
+        if amount is not None and tax is not None and total is not None:
+            expected = amount + tax
+            if abs(total - expected) > 0.005:
+                flags.append(f"Total ≠ amount + tax (expected {expected:.2f})")
+        if total is not None and total >= LARGE_INVOICE_THRESHOLD:
+            flags.append("Unusually large amount (≥ ₹1,00,000)")
+        results.append({
+            "invoice_no": inv["invoice_no"], "date": inv["date"], "vendor": inv["vendor"],
+            "amount": amount, "tax": tax, "total": total, "flags": flags,
+        })
+    return results
+
+
+def invoice_summary(results: list[dict]) -> dict:
+    total = len(results)
+    clean = sum(1 for r in results if not r["flags"])
+    return {
+        "total": total,
+        "clean": clean,
+        "flagged": total - clean,
+        "issues": sum(len(r["flags"]) for r in results),
+    }
+
+
+def invoice_flags_html(flags: list[str]) -> str:
+    if not flags:
+        return '<span class="flag-pill flag-ok">OK — no issues</span>'
+    return '<div class="flag-list">' + "".join(
+        f'<span class="flag-pill flag-bad">{esc(flag)}</span>' for flag in flags
+    ) + '</div>'
+
+
+def _invoice_text_cell(value: str) -> str:
+    if value:
+        return esc(value)
+    return '<span class="inv-missing">Missing</span>'
+
+
+def _invoice_money_cell(value: float | None) -> str:
+    if value is None:
+        return '<td class="num inv-missing">—</td>'
+    return f'<td class="num">{esc(money(value))}</td>'
+
+
+def invoice_rows_html(results: list[dict]) -> str:
+    rows = []
+    for r in results:
+        row_cls = ' class="inv-row-flagged"' if r["flags"] else ""
+        rows.append(
+            f'<tr{row_cls}>'
+            f'<td>{_invoice_text_cell(r["invoice_no"])}</td>'
+            f'<td>{_invoice_text_cell(r["date"])}</td>'
+            f'<td>{_invoice_text_cell(r["vendor"])}</td>'
+            f'{_invoice_money_cell(r["amount"])}'
+            f'{_invoice_money_cell(r["tax"])}'
+            f'{_invoice_money_cell(r["total"])}'
+            f'<td>{invoice_flags_html(r["flags"])}</td>'
+            '</tr>'
+        )
+    return "".join(rows)
+
+
+def invoice_stats_html(results: list[dict]) -> str:
+    s = invoice_summary(results)
+    cards = [
+        ("Invoices checked", s["total"], "Rows read from the CSV"),
+        ("Clean rows", s["clean"], "No flags raised"),
+        ("Flagged rows", s["flagged"], "Need a closer look"),
+        ("Flags raised", s["issues"], "Across all rules"),
+    ]
+    return "".join(
+        f'<div class="mini-stat card"><div class="k">{esc(k)}</div><div class="v">{v}</div><div class="d">{esc(d)}</div></div>'
+        for k, v, d in cards
+    )
+
+
+def render_invoice_processing() -> str:
+    sample_rows = load_sample_invoices()
+    results = validate_invoices(sample_rows)
+    summary = invoice_summary(results)
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="ai-in-accounting.html">AI in Accounting</a><span class="sep">/</span><span class="current">Invoice processing</span></div>
+      <span class="eyebrow">Project · Built · Browser demo</span>
+      <h1>Invoice processing demo: upload a CSV, see what gets flagged.</h1>
+      <p class="lead">A browser-only demo of accounting automation for invoice processing. Upload a CSV with <span class="mono">invoice_no, date, vendor, amount, tax, total</span> and the page flags duplicate invoice numbers, missing fields, totals that do not equal amount + tax, and unusually large amounts.</p>
+      <div class="row row-wrap" style="margin-top:18px">
+        <a class="btn btn-outline" href="ai-in-accounting.html">{icon("spark")} Back to AI in Accounting</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="invoice-demo" style="padding-top:8px">
+    <div class="container">
+      <div class="sample-banner" role="note">
+        <span class="pill pill-amber">Sample data</span>
+        <p><strong>All built-in invoices are made up.</strong> Invoice numbers, vendors, dates and amounts in the sample file are fictional and exist only to demonstrate the validation rules. Upload your own CSV to test other rows — the file is read in your browser and never uploaded to a server.</p>
+      </div>
+
+      <div class="card upload-bar" id="invoiceDemo">
+        <div class="dropzone" id="invoiceUploadZone" role="button" tabindex="0" aria-label="Upload an invoices CSV">
+          <span class="dropzone-icon">{icon("upload")}</span>
+          <div><strong>Upload an invoices CSV</strong><small>Drop your file here or click to browse — up to 1 MB and 500 invoices. Required columns: invoice_no, date, vendor, amount, tax, total.</small></div>
+          <input type="file" id="invoiceFileInput" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="upload-side">
+          <div class="upload-actions">
+            <a class="btn btn-outline btn-sm" href="data/sample_invoices.csv" download>{icon("download")} Sample invoices CSV</a>
+            <button class="btn btn-ghost btn-sm" id="invoiceResetBtn" type="button">{icon("refresh")} Reset to sample</button>
+          </div>
+          <p class="upload-note">Rows are never silently dropped: missing or non-numeric values are flagged in the table. Start from the sample CSV to see every rule in action.</p>
+        </div>
+      </div>
+      <div id="invoiceMessages" aria-live="polite"></div>
+      <p class="result-count" id="invoiceStatus">Showing built-in sample data — {summary["total"]} made-up invoices.</p>
+      <div class="mini-stats" id="invoiceStats">{invoice_stats_html(results)}</div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table invoice-table" aria-label="Invoice validation results">
+            <thead><tr><th>Invoice no</th><th>Date</th><th>Vendor</th><th class="num">Amount (₹)</th><th class="num">Tax (₹)</th><th class="num">Total (₹)</th><th>Flags</th></tr></thead>
+            <tbody id="invoiceTableBody">{invoice_rows_html(results)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="invoice-rules">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Validation rules</span><h2 style="margin-top:8px">What the demo checks</h2></div>
+        <p class="muted">Four transparent rules, applied to every row. They are deliberately simple so the logic can be read and tested.</p>
+      </div>
+      <div class="info-grid invoice-rules">
+        <div class="note-card"><span class="note-num">{icon("copy", 14)}</span><div><h4>1 · Duplicate invoice numbers</h4><p>If an <span class="mono">invoice_no</span> appears more than once, every matching row is flagged with the number of occurrences.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("warn", 14)}</span><div><h4>2 · Missing fields</h4><p>Blank <span class="mono">invoice_no</span>, <span class="mono">date</span>, <span class="mono">vendor</span>, <span class="mono">amount</span>, <span class="mono">tax</span> or <span class="mono">total</span> is listed. Non-numeric amounts are flagged separately.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("calculator", 14)}</span><div><h4>3 · Total check</h4><p><span class="mono">total</span> must equal <span class="mono">amount + tax</span> within ₹0.01. Mismatches show the expected figure.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("trend", 14)}</span><div><h4>4 · Unusually large amounts</h4><p>A total of ₹1,00,000 or more is flagged for review. This threshold is a demo choice, not a real audit limit.</p></div></div>
+      </div>
+      <div class="card card-pad invoice-limits" style="margin-top:18px">
+        <div class="row row-wrap" style="align-items:flex-start;gap:12px">
+          <span class="pill pill-outline">Limits</span>
+          <div class="grow">
+            <h3 style="font-size:1.05rem;margin-bottom:4px">A learning demo, not an accounting system</h3>
+            <p class="muted small">This page does not verify GST rates, vendor master data, dates or approvals, and it does not replace human review. Flagged rows always need a person to check the source document. Built as the first project on the <a href="ai-in-accounting.html">AI in Accounting page</a>; the validation rules run both at build time in Python and live in your browser.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>'''
+    return page(
+        "Invoice Processing Demo",
+        "Try a browser invoice processing demo with sample CSV data: flags duplicates, missing fields, tax total mismatches and unusually large amounts.",
+        "invoice", "", body, canonical=SITE_URL + "invoice-processing.html",
+    )
+
+
+# ---------------------------------------------------------------------------
 # Site writer
 # ---------------------------------------------------------------------------
 def render_data_js(problems: list[dict]) -> str:
@@ -2129,10 +2792,24 @@ def build_site(problems: list[dict]) -> None:
     profile = profile_image_name()
     if profile != "profile-placeholder.svg":
         shutil.copyfile(ASSETS / profile, SITE / "assets" / profile)
+    for name in ("profile-96.jpg", "profile-192.jpg", "logo.png", "logo.svg",
+                 "vine-border.png", "vine-border.svg"):
+        if (ASSETS / name).exists():
+            shutil.copyfile(ASSETS / name, SITE / "assets" / name)
+    certs_dir = ASSETS / "certificates"
+    if certs_dir.is_dir():
+        shutil.copytree(certs_dir, SITE / "assets" / "certificates", dirs_exist_ok=True)
     shutil.copyfile(DATA_CSV, SITE / "data" / "accounting_dataset.csv")
     if not TEMPLATE_CSV.exists():
         raise SystemExit(f"Missing trial-balance template: {TEMPLATE_CSV}")
     shutil.copyfile(TEMPLATE_CSV, SITE / "data" / "upload_trial_balance_template.csv")
+    if not SAMPLE_INVOICES_CSV.exists():
+        raise SystemExit(f"Missing sample invoices CSV: {SAMPLE_INVOICES_CSV}")
+    shutil.copyfile(SAMPLE_INVOICES_CSV, SITE / "data" / "sample_invoices.csv")
+    if CERT_CSV.exists():
+        shutil.copyfile(CERT_CSV, SITE / "data" / "certificates.csv")
+    else:
+        (SITE / "data" / "certificates.csv").write_text(",".join(CERT_COLUMNS) + "\n", encoding="utf-8", newline="\n")
 
     # Downloadable resume, Python analytics showcase and demo script.
     resume_pdf = ASSETS / "Fakru_Uddin_Papon_Resume.pdf"
@@ -2156,6 +2833,8 @@ def build_site(problems: list[dict]) -> None:
         ("browse.html", "0.8", "monthly"),
         ("calculator.html", "0.8", "monthly"),
         ("insights.html", "0.8", "monthly"),
+        ("ai-in-accounting.html", "0.8", "monthly"),
+        ("invoice-processing.html", "0.7", "monthly"),
         ("resume.html", "0.8", "monthly"),
     ] + [(f'problems/{p["id"]}.html', "0.7", "yearly") for p in problems]
     sitemap_urls = []
@@ -2179,6 +2858,8 @@ def build_site(problems: list[dict]) -> None:
         "browse.html": render_browse(problems),
         "calculator.html": render_calculator(),
         "insights.html": render_insights(),
+        "ai-in-accounting.html": render_ai_accounting(),
+        "invoice-processing.html": render_invoice_processing(),
         "resume.html": render_resume(),
     }
     for problem in problems:

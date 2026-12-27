@@ -26,13 +26,13 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "analytics"
 
-FOREST = "#142B4A"
-FOREST_DARK = "#0F2139"
-GOLD = "#D99A28"
-BLUE = "#3478C8"
-INK = "#172334"
-SOFT = "#66758A"
-GRID = "#E2E8F0"
+FOREST = "#234B6B"
+FOREST_DARK = "#1B3A55"
+GOLD = "#FFD43B"
+BLUE = "#306998"
+INK = "#1F2933"
+SOFT = "#56616C"
+GRID = "#E6DFD3"
 PAPER = "#FFFFFF"
 
 # Synthetic five-year demonstration data (amounts in INR thousand).
@@ -162,7 +162,7 @@ def save_cost_donut(df: pd.DataFrame, path: Path) -> None:
         latest["net_profit_inr_thousand"],
     ], dtype=float)
     labels = ["Cost of goods sold", "Operating expenses", "Tax provision", "Net profit"]
-    colors = [FOREST, GOLD, "#DC3545", BLUE]
+    colors = [FOREST, GOLD, "#C43D4A", BLUE]
 
     fig, ax = plt.subplots(figsize=(7.4, 4.2), dpi=120)
     fig.patch.set_facecolor(PAPER)

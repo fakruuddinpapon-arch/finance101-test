@@ -230,9 +230,14 @@ def main():
                                                        "Microsoft Excel", "Power BI", "Machine Learning", "Natural Language Processing (NLP)"))
                   and "Robotic Process Automation (RPA)" in tabs["allText"], tabs)
             charts = c.evaluate("""(async () => {
-              document.getElementById('analytics').scrollIntoView();
-              await new Promise(r => setTimeout(r, 900));
-              return [...document.querySelectorAll('.analytics-chart img')].map(i => ({src: i.getAttribute('src'), w: i.naturalWidth, done: i.complete}));
+              const imgs = [...document.querySelectorAll('.analytics-chart img')];
+              const last = imgs[imgs.length - 1];
+              if (last) last.scrollIntoView({block: 'center'});
+              for (let i = 0; i < 50; i++) {
+                if (imgs.every(img => img.complete)) break;
+                await new Promise(r => setTimeout(r, 100));
+              }
+              return imgs.map(i => ({src: i.getAttribute('src'), w: i.naturalWidth, done: i.complete}));
             })()""")
             check("Matplotlib analytics charts load as real images",
                   len(charts) == 3 and all(ch["done"] and ch["w"] > 0 for ch in charts), charts)

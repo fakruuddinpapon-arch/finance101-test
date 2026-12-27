@@ -22,7 +22,7 @@ The built-in accounting dataset still contains **7 complete problems**: Illustra
 
 The generated site turns that CSV into a polished multi-page website with:
 
-- **Personal portfolio** (`site/index.html`, `site/resume.html`) — dark forest green / ivory / gold design, real portrait card (`assets/profile.jpg`, with monogram fallback), skills dashboard, project cards, analytics showcase, resume PDF download, contact section and the **Papon From BD** social channels (Instagram, Facebook, YouTube).
+- **Personal portfolio** (`site/index.html`, `site/resume.html`) — navy / slate-blue / white corporate SaaS design system with a fixed sidebar workspace navigation, topbar (global problem search, notifications popover, profile chip and "New calculation" action), a dashboard-style homepage (KPI hero cards, solved-problem library table, quick actions, dataset health), real portrait card (`assets/profile.jpg`, with monogram fallback), skills dashboard, project cards, analytics showcase, resume PDF download, contact section and the **Papon From BD** social channels (Instagram, Facebook, YouTube). On tablets and phones the sidebar collapses into a top bar with an accessible menu toggle, and the homepage library table restacks into readable rows.
 - **Solved library** (`site/browse.html` and `site/problems/<id>.html`) — question, trial balance, adjustments, T-format statements, working notes, charts, search/filter/sort/pagination.
 - **Dataset upload** (on Browse) — load your own dataset CSV; every row is validated and recalculated live in the browser, saved locally, then usable across Browse, Insights and Calculator.
 - **Auto-calculator** (`site/calculator.html`) — edit any trial-balance row, add/remove adjustments, upload/export a trial-balance CSV and watch all statements, ratios, charts and notes update live.
@@ -78,7 +78,7 @@ Run the optional browser audit (needs Google Chrome, `requests` and `websockets`
 python tools/browser_audit.py
 ```
 
-It drives headless Chrome through the browser checks covering the portfolio sections and updated bio (BHU, IIM Bangalore coursework, vision, open-to copy, no old claims), HD portrait loading, six projects, Instagram/Facebook/YouTube links for Papon From BD, interactive skill tabs, loaded Matplotlib charts, copy-email feedback, resume page/PDF links, filters, pagination, dataset upload/reload, live calculator edits, wrong-side group and adjustment-account guidance, error handling, CSV import and mobile overflow on every page, and saves screenshots to the OS temp folder (`.../Temp/opencode/shots`).
+It drives headless Chrome through the browser checks covering the portfolio sections and updated bio (BHU, IIM Bangalore coursework, vision, open-to copy, no old claims), the shared app shell (sidebar, topbar search, notifications popover, profile chip, mobile menu open/close and scroll lock), HD portrait loading, six projects, Instagram/Facebook/YouTube links for Papon From BD, interactive skill tabs, loaded Matplotlib charts, copy-email feedback, resume page/PDF links, filters, pagination, dataset upload/reload, live calculator edits, wrong-side group and adjustment-account guidance, error handling, CSV import and mobile overflow on every page, and saves screenshots to the OS temp folder (`.../Temp/opencode/shots`).
 
 ### GitHub Pages deployment
 

@@ -6,9 +6,9 @@
   const DATA = window.ACCOUNTING_DATA || { problems: [] };
   const BUILTIN = (DATA.problems || []).map((p) => Object.assign({}, p, { custom: false }));
   const STORAGE_KEY = "ledgerlab.dataset.v1";
-  const COLORS = { green: "#0c4e39", greenBright: "#127a53", amber: "#c07814", amberLight: "#d8962a",
-    blue: "#22497f", red: "#a52f2f", ink: "#12251d", soft: "#d9efe3", line: "#d8c8ab", faint: "#7b877e",
-    sky: "#5c93b8", sand: "#d6a243" };
+  const COLORS = { green: "#142B4A", greenBright: "#3478C8", amber: "#D99A28", amberLight: "#E5B15A",
+    blue: "#3478C8", red: "#DC3545", ink: "#172334", soft: "#DCE9F8", line: "#E2E8F0", faint: "#66758A",
+    sky: "#8FB6E4", sand: "#64748B" };
   const BASE = (document.body && document.body.dataset.base) || "";
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -335,9 +335,22 @@
   function initNav() {
     const toggle = $(".nav-toggle"), links = $(".nav-links");
     if (!toggle || !links) return;
-    toggle.addEventListener("click", (e) => { e.stopPropagation(); const open = links.classList.toggle("open"); toggle.setAttribute("aria-expanded", open ? "true" : "false"); });
-    document.addEventListener("click", (e) => { if (links.classList.contains("open") && !links.contains(e.target) && !toggle.contains(e.target)) { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); } });
-    $$("a", links).forEach((a) => a.addEventListener("click", () => { links.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }));
+    const sidebarBody = $(".sidebar-body");
+    const isOpen = () => links.classList.contains("open");
+    function setOpen(open) {
+      links.classList.toggle("open", open);
+      if (sidebarBody) sidebarBody.classList.toggle("menu-open", open);
+      document.body.classList.toggle("nav-open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    toggle.addEventListener("click", (e) => { e.stopPropagation(); setOpen(!isOpen()); });
+    document.addEventListener("click", (e) => {
+      if (!isOpen()) return;
+      if (links.contains(e.target) || toggle.contains(e.target) || (sidebarBody && sidebarBody.contains(e.target))) return;
+      setOpen(false);
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) { setOpen(false); toggle.focus(); } });
+    $$("a", links).forEach((a) => a.addEventListener("click", () => setOpen(false)));
   }
 
   // -------------------------------------------------------------------------
@@ -347,6 +360,8 @@
     const tableBody = $("#problemTableBody");
     if (!tableBody) return;
     const state = { page: 1, pageSize: 4, search: "", difficulty: "all", topic: "all", concept: "all", sort: "order" };
+    const presetQuery = (new URLSearchParams(window.location.search).get("q") || "").trim().slice(0, 80);
+    if (presetQuery) state.search = presetQuery;
     const elSearch = $("#searchInput"), elDiff = $("#difficultyFilter"), elTopic = $("#topicFilter");
     const elConcept = $("#conceptFilter"), elSort = $("#sortSelect"), elPageSize = $("#pageSizeSelect");
     const elStats = $("#browseStats"), elCount = $("#resultCount"), elPager = $("#pagination");
@@ -559,6 +574,7 @@
       }).finally(() => { if (input) input.value = ""; });
     }
     wireDropzone(zone, fileInput, handleFile);
+    syncControls();
     renderAll();
   }
 
@@ -612,7 +628,7 @@
         "<td><input class=\"input account-input\" data-field=\"account\" value=\"" + esc(r.account || "") + "\" placeholder=\"Account name\" aria-label=\"Account name, row " + (idx + 1) + "\" autocomplete=\"off\"></td>" +
         "<td class=\"num-input\"><input class=\"input\" style=\"text-align:right\" data-field=\"debit\" value=\"" + esc(inputVal(r.debit)) + "\" inputmode=\"decimal\" placeholder=\"0\" aria-label=\"Debit, row " + (idx + 1) + "\"></td>" +
         "<td class=\"num-input\"><input class=\"input\" style=\"text-align:right\" data-field=\"credit\" value=\"" + esc(inputVal(r.credit)) + "\" inputmode=\"decimal\" placeholder=\"0\" aria-label=\"Credit, row " + (idx + 1) + "\"></td>" +
-        "<td class=\"group-cell\"><select class=\"select\" data-field=\"group\" aria-label=\"Group, row " + (idx + 1) + "\">" + groupOptions(r.group) + "</select></td>" +
+        "<td class=\"group-cell\"><select class=\"select\" data-field=\"group\" title=\"" + esc(Engine.GROUP_LABELS[r.group] || "") + "\" aria-label=\"Group, row " + (idx + 1) + "\">" + groupOptions(r.group) + "</select></td>" +
         "<td><button class=\"row-del\" type=\"button\" data-row-del title=\"Remove this row\" aria-label=\"Remove row " + (idx + 1) + "\">×</button></td></tr>"
       ).join("");
       if (!rows.length) tbBody.innerHTML = "<tr><td colspan=\"5\" class=\"muted small\" style=\"padding:18px;text-align:center\">No rows yet. Add a trial balance row to begin.</td></tr>";
@@ -634,7 +650,7 @@
     tbBody.addEventListener("change", (e) => {
       const el = e.target.closest("[data-field]"); if (!el || el.getAttribute("data-field") !== "group") return;
       const tr = el.closest("tr[data-rowid]"); const row = rows.find((r) => r._rowId === tr.getAttribute("data-rowid")); if (!row) return;
-      row.group = el.value; refreshAdjTargets(); recalc();
+      row.group = el.value; el.title = Engine.GROUP_LABELS[el.value] || ""; refreshAdjTargets(); recalc();
     });
     tbBody.addEventListener("click", (e) => {
       const del = e.target.closest("[data-row-del]"); if (!del) return;
@@ -913,10 +929,10 @@
     let out = "";
     [yMax, (yMax + yMin) / 2, yMin].forEach((tick, i) => {
       const yy = y(tick);
-      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"#e7dfd1\" stroke-width=\"1\"/>";
+      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"#E2E8F0\" stroke-width=\"1\"/>";
       if (i === 0 || i === 2) out += "<text x=\"" + (left - 7) + "\" y=\"" + (yy + 3.5) + "\" text-anchor=\"end\" font-size=\"9.5\" fill=\"" + COLORS.faint + "\">" + compactMoney(tick) + "</text>";
     });
-    out += "<line x1=\"" + left + "\" y1=\"" + y(0) + "\" x2=\"" + (W - right) + "\" y2=\"" + y(0) + "\" stroke=\"#b8ae9d\" stroke-width=\"1.2\"/>";
+    out += "<line x1=\"" + left + "\" y1=\"" + y(0) + "\" x2=\"" + (W - right) + "\" y2=\"" + y(0) + "\" stroke=\"#94A3B8\" stroke-width=\"1.2\"/>";
     steps.forEach((st, i) => {
       const x = left + i * slot + (slot - barW) / 2, cx = x + barW / 2;
       const y1 = y(Math.max(st.from, st.to)), y2 = y(Math.min(st.from, st.to));
@@ -929,7 +945,7 @@
         "<text x=\"" + cx + "\" y=\"" + (H - 22) + "\" text-anchor=\"middle\" font-size=\"10\" fill=\"" + COLORS.ink + "\">" + esc(st.label) + "</text></g>";
       if (i < steps.length - 1) {
         const ny = y(st.to);
-        out += "<line x1=\"" + (x + barW) + "\" y1=\"" + ny + "\" x2=\"" + (x + slot) + "\" y2=\"" + ny + "\" stroke=\"#c5bbaa\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>";
+        out += "<line x1=\"" + (x + barW) + "\" y1=\"" + ny + "\" x2=\"" + (x + slot) + "\" y2=\"" + ny + "\" stroke=\"#CBD5E1\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>";
       }
     });
     return svgOpen(W, H, "Profit bridge from sales to net profit") + out + "</svg>";
@@ -946,7 +962,7 @@
       const y = top + i * rowH, w = Math.max(3, barW * Math.abs(it.value) / max), color = it.color || PALETTE[i % PALETTE.length];
       out += "<g class=\"chart-tip\"><title>" + esc(it.title || (it.label + ": " + it.value)) + "</title>" +
         "<text x=\"0\" y=\"" + (y + 15) + "\" font-size=\"10.5\" fill=\"" + COLORS.ink + "\">" + esc(truncate(it.label, opts.labelChars || 24)) + "</text>" +
-        "<rect x=\"" + left + "\" y=\"" + (y + 4) + "\" width=\"" + barW + "\" height=\"15\" rx=\"5\" fill=\"#ece5d8\"/>" +
+        "<rect x=\"" + left + "\" y=\"" + (y + 4) + "\" width=\"" + barW + "\" height=\"15\" rx=\"5\" fill=\"#EEF2F7\"/>" +
         "<rect x=\"" + left + "\" y=\"" + (y + 4) + "\" width=\"" + w + "\" height=\"15\" rx=\"5\" fill=\"" + color + "\"/>" +
         "<text x=\"" + (left + barW + 7) + "\" y=\"" + (y + 16) + "\" font-size=\"10.5\" font-weight=\"700\" fill=\"" + COLORS.ink + "\">" + esc(opts.valueFmt ? opts.valueFmt(it.value) : it.value) + "</text></g>";
     });
@@ -974,7 +990,7 @@
     const total = segments.reduce((s, d) => s + d.value, 0);
     if (!(total > 0)) return emptyChart("No balance sheet data to show.");
     const r = 60, circ = 2 * Math.PI * r, cx = 95, cy = 95;
-    let offset = 0, circles = "<circle cx=\"95\" cy=\"95\" r=\"" + r + "\" fill=\"none\" stroke=\"#ece5d8\" stroke-width=\"22\"/>";
+    let offset = 0, circles = "<circle cx=\"95\" cy=\"95\" r=\"" + r + "\" fill=\"none\" stroke=\"#EEF2F7\" stroke-width=\"22\"/>";
     segments.forEach((d) => {
       const dash = circ * d.value / total;
       circles += "<circle class=\"chart-tip\" cx=\"95\" cy=\"95\" r=\"" + r + "\" fill=\"none\" stroke=\"" + d.color + "\" stroke-width=\"22\" stroke-dasharray=\"" + dash.toFixed(2) + " " + (circ - dash).toFixed(2) + "\" stroke-dashoffset=\"" + (-offset).toFixed(2) + "\" transform=\"rotate(-90 95 95)\"><title>" + esc(d.label + ": " + money(d.value) + " (" + pct(d.value / total * 100) + ")") + "</title></circle>";
@@ -982,7 +998,7 @@
     });
     const svg = "<svg viewBox=\"0 0 190 190\" style=\"width:100%;max-width:190px;height:auto;display:block;margin:0 auto\" role=\"img\" aria-label=\"" + esc((side === "assets" ? "Asset" : "Capital and liability") + " composition") + "\">" + circles +
       "<text x=\"95\" y=\"89\" text-anchor=\"middle\" font-size=\"9\" letter-spacing=\"1\" fill=\"" + COLORS.faint + "\">" + (side === "assets" ? "TOTAL ASSETS" : "TOTAL") + "</text>" +
-      "<text x=\"95\" y=\"111\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" font-family=\"Georgia, serif\" fill=\"" + COLORS.ink + "\">" + compactMoney(total) + "</text></svg>";
+      "<text x=\"95\" y=\"111\" text-anchor=\"middle\" font-size=\"19\" font-weight=\"700\" font-family=\"DM Sans, Segoe UI, sans-serif\" fill=\"" + COLORS.ink + "\">" + compactMoney(total) + "</text></svg>";
     const legend = segments.map((d) =>
       "<div class=\"donut-legend-row\"><i style=\"background:" + d.color + "\"></i><span>" + esc(d.label) + " <span class=\"faint\">· " + pct(d.value / total * 100) + "</span></span><b>" + compactMoney(d.value) + "</b></div>"
     ).join("");
@@ -1028,7 +1044,7 @@
     let out = "";
     for (let i = 0; i <= 4; i++) {
       const tick = yMin + (yMax - yMin) * i / 4, yy = y(tick);
-      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"" + (Math.abs(tick) < 1e-9 ? "#b8ae9d" : "#e7dfd1") + "\" stroke-width=\"" + (Math.abs(tick) < 1e-9 ? "1.2" : "1") + "\"/>";
+      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"" + (Math.abs(tick) < 1e-9 ? "#94A3B8" : "#E2E8F0") + "\" stroke-width=\"" + (Math.abs(tick) < 1e-9 ? "1.2" : "1") + "\"/>";
       out += "<text x=\"" + (left - 8) + "\" y=\"" + (yy + 3.5) + "\" text-anchor=\"end\" font-size=\"9.5\" fill=\"" + COLORS.faint + "\">" + esc(opts.valueFmt ? opts.valueFmt(tick) : compactMoney(tick)) + "</text>";
     }
     problems.forEach((p, i) => {
@@ -1108,7 +1124,7 @@
       }
       if (diffEl) {
         const order = ["easy", "medium", "hard"];
-        const colors = { easy: COLORS.green, medium: COLORS.amber, hard: COLORS.red };
+        const colors = { easy: "#198754", medium: COLORS.amber, hard: COLORS.red };
         const counts = order.map((d) => ({ d, n: problems.filter((p) => String(p.difficulty).toLowerCase() === d).length })).filter((x) => x.n > 0);
         const items = counts.map((x) => ({ label: titleCase(x.d), value: x.n, color: colors[x.d], title: titleCase(x.d) + ": " + x.n + " problem" + (x.n === 1 ? "" : "s") }));
         diffEl.innerHTML = items.length ? hbarSVG(items, { width: 380, labelWidth: 80, rightPad: 42, rowH: 30, valueFmt: (v) => v + " problem" + (v === 1 ? "" : "s"), aria: "Difficulty mix" }) : emptyChart("No difficulty labels found.");

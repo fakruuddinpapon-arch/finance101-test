@@ -423,6 +423,7 @@ ICONS = {
     "pen": '<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',
     "film": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
     "layers": '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/><path d="m3 17 9 5 9-5"/>',
+    "bell": '<path d="M6 9a6 6 0 0 1 12 0c0 4 1.5 5.5 2 6.5H4c.5-1 2-2.5 2-6.5z"/><path d="M10 18.5a2 2 0 0 0 4 0"/>',
 }
 
 
@@ -526,9 +527,9 @@ def load_dataset(path: Path = DATA_CSV) -> list[dict]:
 # Shared page chrome
 # ---------------------------------------------------------------------------
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-           "%3Crect width='64' height='64' rx='16' fill='%231d5a43'/%3E"
-           "%3Cpath d='M19 16h26v34H24a7 7 0 0 0-5 2z' fill='none' stroke='%23fffdf8' stroke-width='4' stroke-linejoin='round'/%3E"
-           "%3Cpath d='M25 25h13M25 33h9' stroke='%23e2b164' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+           "%3Crect width='64' height='64' rx='16' fill='%23142B4A'/%3E"
+           "%3Cpath d='M19 16h26v34H24a7 7 0 0 0-5 2z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E"
+           "%3Cpath d='M25 25h13M25 33h9' stroke='%239DC3EE' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
 
 NAV_ITEMS = [
     ("home", "Home", "index.html"),
@@ -560,26 +561,91 @@ def profile_image_name() -> str:
     return "profile-placeholder.svg"
 
 
+NOTIFICATIONS = [
+    ("graduation", "Course milestone completed",
+     "AI in Accounting (IIMB · SWAYAM) — the 8-week syllabus is now in Education.", "index.html#iimb-course", "Recently"),
+    ("library", "Illustration 12 verified",
+     "Trial balance, gross profit ₹5,544 and net profit ₹3,318 tie to the textbook solution.", "problems/IL12.html", "Accounting Lab"),
+    ("file", "One-page resume refreshed",
+     "BHU Semesters 1–5 coursework and the IIMB course are now included.", "resume.html", "Profile"),
+]
+
+TOPBAR_LABELS = {"home": "Dashboard", "lab": "Accounting Lab", "resume": "Resume"}
+
+
 def site_header(active: str, base: str) -> str:
     links = "".join(
         f'<a href="{base}{href}"{" class=\"active\" aria-current=\"page\"" if key == active else ""}>{label}</a>'
         for key, label, href in NAV_ITEMS
     )
+    profile = profile_image_name()
     return (
-        '<header class="site-header">'
-        '<div class="container nav">'
+        '<header class="site-header" id="siteSidebar">'
+        '<div class="sidebar-head">'
         f'<a class="brand" href="{base}index.html" aria-label="Fakru Uddin Papon — portfolio home">'
         f'<span class="brand-mark">{icon("logo")}</span>'
-        '<span><span class="brand-name">Fakru Uddin Papon</span><span class="brand-sub">Commerce · Finance · Creativity</span></span>'
+        '<span class="brand-text"><span class="brand-name">Fakru Uddin Papon</span>'
+        '<span class="brand-sub">Commerce · Finance · Creativity</span></span>'
         '</a>'
-        f'<nav class="nav-links" aria-label="Primary">{links}</nav>'
-        '<div class="nav-cta">'
-        f'<a class="btn btn-amber btn-sm" href="{base}assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Resume</a>'
-        '</div>'
-        '<button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false">'
+        '<button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebarBody">'
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
         '</button>'
-        '</div></header>'
+        '</div>'
+        '<div class="sidebar-body" id="sidebarBody">'
+        '<div class="sidebar-label">Workspace</div>'
+        f'<nav class="nav-links" aria-label="Primary">{links}</nav>'
+        '<div class="sidebar-spacer"></div>'
+        '<div class="sidebar-label">Profile</div>'
+        f'<a class="sidebar-profile" href="{base}resume.html" aria-label="View the resume of Fakru Uddin Papon">'
+        f'<img src="{base}assets/{esc(profile)}" alt="" width="72" height="90" loading="lazy">'
+        '<span class="sidebar-profile-copy"><b>Fakru Uddin Papon</b><small>B.Com (Hons.) · BHU</small></span>'
+        '<span class="profile-dot" aria-hidden="true"></span>'
+        '</a>'
+        '<div class="nav-cta">'
+        f'<a class="btn btn-sm" href="{base}assets/Fakru_Uddin_Papon_Resume.pdf" download>{icon("download")} Download resume</a>'
+        '</div>'
+        '</div>'
+        '</header>'
+    )
+
+
+def site_topbar(active: str, base: str, title: str) -> str:
+    page_title = "Dashboard" if title == SITE_TITLE else title
+    notif_items = "".join(
+        f'<a class="notif-item unread" href="{base}{href}">'
+        f'<span class="notif-icon">{icon(ic, 16)}</span>'
+        f'<span class="notif-copy"><b>{esc(head)}</b><small>{esc(text)}</small></span>'
+        f'<span class="notif-time">{esc(when)}</span></a>'
+        for ic, head, text, href, when in NOTIFICATIONS
+    )
+    profile = profile_image_name()
+    return (
+        '<div class="topbar">'
+        '<div class="topbar-title">'
+        f'<span class="topbar-kicker">{esc(TOPBAR_LABELS.get(active, "Workspace"))}</span>'
+        f'<strong title="{esc(page_title)}">{esc(page_title)}</strong>'
+        '</div>'
+        f'<form class="topbar-search" action="{base}browse.html" method="get" role="search">'
+        f'{icon("search")}'
+        '<input type="search" name="q" id="globalSearch" placeholder="Search problems, topics, concepts…" aria-label="Search the accounting library" autocomplete="off">'
+        '<button type="submit" class="topbar-search-btn">Search</button>'
+        '</form>'
+        '<div class="topbar-actions">'
+        '<div class="notif-wrap">'
+        f'<button class="icon-btn notif-btn" id="notifBtn" type="button" aria-label="Notifications — 3 unread" aria-expanded="false" aria-controls="notifPanel">'
+        f'{icon("bell")}<span class="notif-badge" id="notifBadge">3</span></button>'
+        '<div class="notif-panel" id="notifPanel" role="region" aria-label="Notifications" hidden>'
+        '<div class="notif-head"><div><b>Notifications</b><small>Updates from the portfolio and lab</small></div>'
+        '<button class="notif-mark" id="notifMarkRead" type="button">Mark all read</button></div>'
+        f'<div class="notif-list">{notif_items}</div>'
+        '</div>'
+        '</div>'
+        f'<a class="topbar-profile" href="{base}resume.html" aria-label="Fakru Uddin Papon — profile">'
+        f'<img src="{base}assets/{esc(profile)}" alt="" width="72" height="90">'
+        '<span><b>Fakru Uddin Papon</b><small>B.Com (Hons.) · BHU</small></span></a>'
+        f'<a class="btn btn-primary btn-sm topbar-cta" href="{base}calculator.html">{icon("calculator")} New calculation</a>'
+        '</div>'
+        '</div>'
     )
 
 
@@ -645,7 +711,7 @@ def site_footer(base: str) -> str:
 
 
 def page(title: str, description: str, active: str, base: str, body: str, body_class: str = "",
-         canonical: str = "") -> str:
+         canonical: str = "", topbar_title: str = "") -> str:
     full_title = title if (title == SITE_TITLE or title.startswith(BRAND)) else f"{title} · {BRAND}"
     cls = f' class="{body_class}"' if body_class else ""
     body = body.replace("<main>", '<main id="main" tabindex="-1">', 1)
@@ -695,7 +761,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         f'<meta name="description" content="{esc(description)}">\n'
         f'<meta name="author" content="{esc(BRAND)}">\n'
         f'<meta name="keywords" content="Fakru Uddin Papon, B.Com Hons, Banaras Hindu University, BHU, Samarth, international student India, Commerce, Financial Accounting, Advanced Accountancy, Advanced Company Accounts, Business Finance, Financial Management, Business Statistics, Marketing Strategy, Income Tax, Business Law, AI in Accounting, IIM Bangalore, IIMB, SWAYAM, AI Bookkeeping, RPA, GPT API, Fathom, Digits, Canopy, Karbon, Python, Excel, Power BI, Data Analytics, Graphic Design, Photo Video Ads, Papon From BD">\n'
-        f'<meta name="theme-color" content="#0c4e39">\n'
+        f'<meta name="theme-color" content="#142B4A">\n'
         '<meta name="robots" content="index, follow">\n'
         f'{canonical_tag}'
         f'<meta property="og:type" content="website">\n'
@@ -712,9 +778,13 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         '</head>\n'
         f'<body data-base="{base}"{cls}>\n'
         '<a class="skip-link" href="#main">Skip to content</a>\n'
+        '<div class="app-shell">\n'
         f'{site_header(active, base)}\n'
+        '<div class="app-main">\n'
+        f'{site_topbar(active, base, topbar_title or title)}\n'
         f'{body}\n'
         f'{site_footer(base)}\n'
+        '</div>\n</div>\n'
         f'<script src="{base}assets/engine.js"></script>\n'
         f'<script src="{base}assets/data.js"></script>\n'
         f'<script src="{base}assets/app.js"></script>\n'
@@ -984,7 +1054,7 @@ def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> st
         "years = np.array([2021, 2022, 2023, 2024, 2025])\n"
         "revenue = np.array([1200.0, 1380.0, 1560.0, 1750.0, 1980.0])\n"
         "cagr = (revenue[-1] / revenue[0]) ** (1 / (len(revenue) - 1)) - 1\n\n"
-        "plt.plot(years, revenue, marker=\"o\", color=\"#0c4e39\")\n"
+        "plt.plot(years, revenue, marker=\"o\", color=\"#142B4A\")\n"
         "plt.title(f\"Revenue trend · CAGR {cagr:.1%} (sample data)\")\n"
         "plt.show()"
     )
@@ -1054,6 +1124,76 @@ def iimb_weeks_html() -> str:
         f'<div class="pf-week"><span>{esc(week)}</span><b>{esc(topic)}</b><p>{esc(detail)}</p></div>'
         for week, topic, detail in IIMB_COURSE["weeks"]
     )
+
+
+def home_overview_html(problems: list[dict], total_adjustments: int, balanced: int, concept_total: int) -> str:
+    rows = ""
+    for p in problems:
+        s = p["summary"]
+        ok = abs(s["total_debit"] - s["total_credit"]) < 0.005
+        status = (f'<span class="pill pill-green">{icon("check", 12)} Balanced</span>' if ok
+                  else '<span class="pill pill-hard">Review</span>')
+        profit_cls = "profit-neg" if s["net_profit"] < 0 else "profit-pos"
+        rows += (
+            '<tr>'
+            f'<td class="title-cell"><a href="problems/{esc(p["id"])}.html">{esc(p["title"])}</a>'
+            f'<div class="meta"><span class="id-chip">{esc(p["id"])}</span><span>{esc(p["business"])}</span>'
+            f'<span>·</span><span>{esc(p["topic"])}</span></div></td>'
+            f'<td data-label="Level">{diff_pill(p["difficulty"])}</td>'
+            f'<td class="num {profit_cls}" data-label="Net profit">{money(s["net_profit"])}</td>'
+            f'<td class="num" data-label="Net margin"><span class="margin-pill">{pct(s["net_margin"])}</span></td>'
+            f'<td class="num" data-label="Status">{status}</td></tr>'
+        )
+    quick = [
+        ("calculator", "New calculation", "Edit a trial balance live", "calculator.html"),
+        ("upload", "Upload a dataset CSV", "Validate and recalculate in-browser", "browse.html#upload"),
+        ("chart", "Explore visual insights", "Six interactive charts from the dataset", "insights.html"),
+        ("file", "View resume", "One-page academic and project profile", "resume.html"),
+    ]
+    quick_html = "".join(
+        f'<a class="dash-quick" href="{href}"><span class="dash-quick-icon">{icon(ic, 18)}</span>'
+        f'<span class="dash-quick-copy"><b>{title}</b><small>{desc}</small></span>{icon("arrow", 15)}</a>'
+        for ic, title, desc, href in quick
+    )
+    return f'''
+  <section class="section-tight dash-section" id="lab-overview">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Live workspace</span><h2>Accounting lab overview</h2></div>
+        <p class="muted">Every solved problem, recalculated from the same dataset behind the calculator, library and charts. Open any row for the full T-account solution.</p>
+      </div>
+      <div class="dash-grid">
+        <div class="card dash-table-card">
+          <div class="dash-card-head">
+            <div><h3>Solved problem library</h3><p class="small muted">Final-accounts sets with structured year-end adjustments</p></div>
+            <a class="btn btn-outline btn-sm" href="browse.html">Browse all {len(problems)} problems {icon("arrow")}</a>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table dash-table" aria-label="Solved problems overview">
+              <thead><tr><th>Problem</th><th>Level</th><th class="num">Net profit</th><th class="num">Net margin</th><th class="num">Status</th></tr></thead>
+              <tbody>{rows}</tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="dash-side">
+          <div class="card dash-quick-card">
+            <h3>Quick actions</h3>
+            <p class="small muted">Jump straight into the workspace tools.</p>
+            <div class="dash-quick-list">{quick_html}</div>
+          </div>
+          <div class="card dash-kpi-card">
+            <div class="dash-kpi-head"><h3>Dataset health</h3><span class="pill pill-green"><span class="dot"></span> Balanced</span></div>
+            <div class="dash-kpi-rows">
+              <div><span>Problems</span><b>{len(problems)}</b></div>
+              <div><span>Structured adjustments</span><b>{total_adjustments}</b></div>
+              <div><span>Balanced balance sheets</span><b>{balanced} / {len(problems)}</b></div>
+              <div><span>Concepts covered</span><b>{concept_total}</b></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>'''
 
 
 def render_home(problems: list[dict]) -> str:
@@ -1165,13 +1305,14 @@ def render_home(problems: list[dict]) -> str:
       </div>
 
       <div class="stats-strip pf-stats">
-        <div class="stat-cell"><div class="stat-num">6</div><div class="stat-label">Projects across accounting, analytics, AI, design and media</div></div>
-        <div class="stat-cell"><div class="stat-num">{len(problems)}</div><div class="stat-label">Worked final-account problems in the live lab</div></div>
-        <div class="stat-cell"><div class="stat-num">{total_skills}</div><div class="stat-label">Listed skills across {len(SKILL_GROUPS)} commerce, tech, AI &amp; creative areas</div></div>
-        <div class="stat-cell"><div class="stat-num">3</div><div class="stat-label">Analytics charts built with NumPy, Pandas &amp; Matplotlib.pyplot</div></div>
+        <div class="stat-cell"><span class="stat-icon">{icon("briefcase")}</span><div><div class="stat-num">6</div><div class="stat-label">Projects across accounting, analytics, AI, design and media</div></div></div>
+        <div class="stat-cell"><span class="stat-icon">{icon("library")}</span><div><div class="stat-num">{len(problems)}</div><div class="stat-label">Worked final-account problems in the live lab</div></div></div>
+        <div class="stat-cell"><span class="stat-icon">{icon("spark")}</span><div><div class="stat-num">{total_skills}</div><div class="stat-label">Listed skills across {len(SKILL_GROUPS)} commerce, tech, AI &amp; creative areas</div></div></div>
+        <div class="stat-cell"><span class="stat-icon">{icon("chart")}</span><div><div class="stat-num">3</div><div class="stat-label">Analytics charts built with NumPy, Pandas &amp; Matplotlib.pyplot</div></div></div>
       </div>
     </div>
   </section>
+{home_overview_html(problems, total_adjustments, balanced, len(concept_counts))}
 
   <section class="section" id="about">
     <div class="container">
@@ -1346,14 +1487,14 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="pf-vision card-green">
         <div class="pf-vision-copy">
-          <span class="eyebrow no-rule" style="color:#f2d28f">My vision</span>
+          <span class="eyebrow no-rule" style="color:#9DC3EE">My vision</span>
           <h2>THINK GLOBALLY, BUILD INTERNATIONALLY</h2>
           <p>Coming from Bangladesh and studying in India as an international student, I dream of building an international business career — exploring global markets, connecting with people across borders and creating business opportunities internationally.</p>
           <p>My long-term ambition is to combine Accounting, Finance, Business Management, AI, Technology and Creativity to develop innovative ideas and contribute to the global business environment.</p>
           <blockquote class="pf-quote">“Think Globally. Create Fearlessly. Innovate Continuously. Build Beyond Borders.”</blockquote>
         </div>
         <aside class="pf-vision-side">
-          <span class="eyebrow no-rule" style="color:#f2d28f">Open to</span>
+          <span class="eyebrow no-rule" style="color:#9DC3EE">Open to</span>
           <h3>Let's connect, exchange ideas, and create opportunities together!</h3>
           <ul class="pf-open-list">
             <li>{icon("check", 15)} International Business Networking</li>
@@ -1456,7 +1597,7 @@ def render_home(problems: list[dict]) -> str:
     <div class="container">
       <div class="contact-band card-green">
         <div class="contact-copy">
-          <span class="eyebrow no-rule" style="color:#f2d28f">Contact</span>
+          <span class="eyebrow no-rule" style="color:#9DC3EE">Contact</span>
           <h2 style="margin-top:8px">Let's connect.</h2>
           <p class="muted">Let's connect, exchange ideas, and create opportunities together! Reach out for international business networking, accounting and finance opportunities, internships, creative freelance projects or collaborations — or follow <strong>Papon From BD</strong> on Instagram, Facebook and YouTube.</p>
           <div class="row row-wrap" style="margin-top:20px;align-items:center">
@@ -1794,7 +1935,7 @@ def render_problem(problem: dict, problems: list[dict]) -> str:
     </div>
   </section>
 </main>'''
-    return page(problem["title"], f'{problem["business"]} final accounts: trial balance, adjustments, solved Trading and Profit & Loss Account, Balance Sheet and working notes.', "lab", base, body, canonical=SITE_URL + f'problems/{problem["id"]}.html')
+    return page(problem["title"], f'{problem["business"]} final accounts: trial balance, adjustments, solved Trading and Profit & Loss Account, Balance Sheet and working notes.', "lab", base, body, canonical=SITE_URL + f'problems/{problem["id"]}.html', topbar_title=f'{problem["id"]} · {problem["business"]}')
 
 
 # ---------------------------------------------------------------------------

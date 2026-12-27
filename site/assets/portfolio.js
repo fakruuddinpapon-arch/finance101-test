@@ -95,8 +95,38 @@
     if (btn) btn.addEventListener("click", () => window.print());
   }
 
+  function initNotifications() {
+    const btn = $("#notifBtn"), panel = $("#notifPanel");
+    if (!btn || !panel) return;
+    const badge = $("#notifBadge"), mark = $("#notifMarkRead");
+    function setOpen(open) {
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", (event) => {
+      event.stopPropagation();
+      setOpen(panel.hidden);
+    });
+    document.addEventListener("click", (event) => {
+      if (panel.hidden) return;
+      if (panel.contains(event.target) || btn.contains(event.target)) return;
+      setOpen(false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) { setOpen(false); btn.focus(); }
+    });
+    if (mark) mark.addEventListener("click", () => {
+      $$(".notif-item.unread", panel).forEach((item) => item.classList.remove("unread"));
+      if (badge) badge.classList.add("hidden");
+      btn.setAttribute("aria-label", "Notifications — all caught up");
+      mark.textContent = "All caught up";
+      mark.disabled = true;
+    });
+  }
+
   initSkillTabs();
   initCopyEmail();
   initPrintResume();
+  initNotifications();
   initSmoothAnchors();
 })();

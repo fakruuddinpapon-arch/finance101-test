@@ -1,0 +1,11 @@
+05/01/2026 | Sunrise Sample Traders | INV-2001 | 12,500
+2026-01-07 | Bluebird Demo Supplies | INV-2002 | ₹8,250.50
+09/01/2026 | Example Enterprises | INV-2003 | 24,000
+12-01-2026 | Placeholder Hardware | INV-2004 | 7,600
+14/01/2026 | Test Case Textiles | INV-2005 | 14,500
+17/01/2026 | Fictional Foods | INV-2006 | 9,500
+31/02/2026 | Sample Stationers | INV-2007 | 4,200
+16/01/2026 |  | INV-2008 | 5,150
+18/01/2026 | Mock Mart |  | 8,000
+20/01/2026 | Demo Traders | INV-2010 | about 3,000
+22/01/2026 | Sample Services | INV-2011

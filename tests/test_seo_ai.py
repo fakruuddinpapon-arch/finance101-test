@@ -11,6 +11,8 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import pytest
+
 import build
 
 
@@ -24,6 +26,11 @@ def all_rendered_pages() -> dict[str, str]:
         "resume.html": build.render_resume(),
         "ai-in-accounting.html": build.render_ai_accounting(),
         "invoice-processing.html": build.render_invoice_processing(),
+        "data-entry.html": build.render_data_entry(),
+        "financial-forecasting.html": build.render_financial_forecasting(),
+        "fraud-detection.html": build.render_fraud_detection(),
+        "compliance-checks.html": build.render_compliance_checks(),
+        "run-all-checks.html": build.render_run_all_checks(),
     }
     for problem in problems:
         pages[f'problems/{problem["id"]}.html'] = build.render_problem(problem, problems)
@@ -143,6 +150,11 @@ def test_sitemap_and_robots_are_valid_and_complete(tmp_path: Path, monkeypatch):
         build.SITE_URL + "resume.html",
         build.SITE_URL + "ai-in-accounting.html",
         build.SITE_URL + "invoice-processing.html",
+        build.SITE_URL + "data-entry.html",
+        build.SITE_URL + "financial-forecasting.html",
+        build.SITE_URL + "fraud-detection.html",
+        build.SITE_URL + "compliance-checks.html",
+        build.SITE_URL + "run-all-checks.html",
     } | {build.SITE_URL + f'problems/{p["id"]}.html' for p in problems}
     assert set(locs) == expected
     generated = sorted(p.relative_to(tmp_path).as_posix() for p in tmp_path.rglob("*.html"))
@@ -201,15 +213,26 @@ def test_ai_page_has_four_separate_blocks_and_honest_content():
     assert page.count('<span class="pill pill-blue">Studied</span>') == 11
     assert ">Expert<" not in page
 
-    # Block 3: only invoice processing is Built; everything else is Planned.
-    assert page.count('<span class="status-pill status-built">Built</span>') == 1
+    # Block 3: all five demos are Built and linked to working pages; none is Planned.
+    assert page.count('<span class="status-pill status-built">Built</span>') == 5
     assert page.count('<span class="status-pill status-progress">') == 0
-    assert page.count('<span class="status-pill status-planned">Planned</span>') == 4
-    assert ('<h3>Invoice processing</h3><span class="status-pill status-built">Built</span>' in page)
-    for name in ("Data entry automation", "Financial forecasting", "Fraud and anomaly detection", "Compliance checks"):
-        assert f'<h3>{name}</h3><span class="status-pill status-planned">Planned</span>' in page, name
-    assert "invoice-processing.html" in page
+    assert page.count('<span class="status-pill status-planned">Planned</span>') == 0
+    expected_links = {
+        "Data entry automation": "data-entry.html",
+        "Invoice processing": "invoice-processing.html",
+        "Financial forecasting": "financial-forecasting.html",
+        "Fraud and anomaly detection": "fraud-detection.html",
+        "Compliance checks": "compliance-checks.html",
+    }
+    for name, href in expected_links.items():
+        assert f'<h3>{name}</h3><span class="status-pill status-built">Built</span>' in page, name
+        assert f'href="{href}"' in page, href
+    assert "Not built yet" not in page
+    assert "run-all-checks.html" in page
+    assert "rule-based" in page and "not trained AI models" in page
+    assert "review this row" in page and "not proof" in page
     assert "In progress" in page
+    assert "Only invoice processing is built so far" not in page
 
     # Block 4: the three required risk areas.
     for risk in ("Accuracy", "Data privacy", "Human review"):
@@ -225,7 +248,9 @@ def test_ai_page_is_linked_from_navigation_and_home():
     problems = build.load_dataset()
     home = build.render_home(problems)
     assert 'href="ai-in-accounting.html">AI in Accounting</a>' in home
-    assert 'href="invoice-processing.html"' in home
+    for href in ("invoice-processing.html", "data-entry.html", "financial-forecasting.html",
+                 "fraud-detection.html", "compliance-checks.html", "run-all-checks.html"):
+        assert f'href="{href}"' in home, href
     page = build.render_ai_accounting()
     assert 'class="active" aria-current="page">AI in Accounting</a>' in page
     assert 'href="data/sample_invoices.csv"' not in page  # download is on the demo page
@@ -234,6 +259,21 @@ def test_ai_page_is_linked_from_navigation_and_home():
     assert 'href="ai-in-accounting.html"' in invoice
     assert 'class="active" aria-current="page">AI in Accounting</a>' in invoice
     assert "Invoice Processing" in invoice  # topbar kicker for the demo page
+
+    demo_pages = [
+        (build.render_data_entry(), "sample_ledger_lines.txt", "Data Entry"),
+        (build.render_financial_forecasting(), "sample_revenue.csv", "Financial Forecasting"),
+        (build.render_fraud_detection(), "sample_fraud_payments.csv", "Fraud"),
+        (build.render_compliance_checks(), "sample_compliance_invoices.csv", "Compliance Checks"),
+        (build.render_run_all_checks(), "sample_all_checks.csv", "Run All Checks"),
+    ]
+    for demo, csv_name, kicker in demo_pages:
+        assert f'href="data/{csv_name}"' in demo, csv_name
+        assert 'href="ai-in-accounting.html"' in demo
+        assert 'class="active" aria-current="page">AI in Accounting</a>' in demo
+        assert kicker in demo, kicker
+        lowered = demo.lower()
+        assert "made up" in lowered and ("never uploaded" in lowered or "never sent to a server" in lowered)
 
 
 # ---------------------------------------------------------------------------
@@ -311,4 +351,364 @@ def test_invoice_demo_page_has_hooks_server_rendered_rows_and_badges():
                    "Missing field: ", "Invalid number: ", "Duplicate invoice number (",
                    "Total ≠ amount + tax (expected ", "Unusually large amount (≥ ₹1,00,000)",
                    "invoiceFileInput", "FileReader"):
+        assert marker in js, marker
+
+
+# ---------------------------------------------------------------------------
+# Data entry automation demo
+# ---------------------------------------------------------------------------
+def test_data_entry_parser_handles_sample_and_edge_cases():
+    sample = build.read_sample_text(build.SAMPLE_LEDGER_LINES_TXT, "ledger lines")
+    results = build.parse_ledger_lines(sample)
+    assert build.entry_summary(results) == {"total": 11, "ready": 6, "review": 5, "issues": 6}
+    by_line = {r["line"]: r for r in results}
+    assert by_line[1]["flags"] == [] and by_line[1]["date"] == "2026-01-05"
+    assert by_line[2]["date"] == "2026-01-07" and by_line[2]["amount"] == 8250.5
+    assert by_line[7]["flags"] == ["Invalid date: 31/02/2026"]
+    assert by_line[8]["flags"] == ["Missing party"]
+    assert by_line[9]["flags"] == ["Missing reference"]
+    assert by_line[10]["flags"] == ["Invalid amount: about 3,000"]
+    assert by_line[11]["flags"] == [
+        "Expected 4 fields: date | party | reference | amount", "Missing amount"]
+
+    rows = build.parse_ledger_lines("\n".join([
+        "2026-03-01 | Alpha Sample | REF-1 | ₹1,200.50",
+        "5-1-2026 | Beta Demo | REF-2 | 1,000",
+        " | Gamma Mock | REF-3 | -5",
+        "not-a-date | Delta Test |  | ",
+        "",
+        "   ",
+    ]))
+    assert len(rows) == 4
+    assert [r["date"] for r in rows] == ["2026-03-01", "2026-01-05", "", "not-a-date"]
+    assert [r["amount"] for r in rows] == [1200.5, 1000.0, None, None]
+    assert rows[0]["flags"] == [] and rows[1]["flags"] == []
+    assert rows[2]["flags"] == ["Missing date", "Negative amount: -5"]
+    assert rows[3]["flags"] == ["Invalid date: not-a-date", "Missing reference", "Missing amount"]
+    assert build.parse_entry_date("31/02/2026") == ("", False)
+    assert build.parse_entry_date("2026-01-05") == ("2026-01-05", True)
+    assert build.parse_entry_amount("about 3,000") == (None, "Invalid amount: about 3,000")
+    assert build.parse_entry_amount("") == (None, "Missing amount")
+
+
+def test_data_entry_demo_page_has_hooks_server_rendered_rows_and_js_rules():
+    page = build.render_data_entry()
+    for hook in ("dataEntryDemo", "dataEntryInput", "dataEntryUploadZone", "dataEntryFileInput",
+                 "dataEntryParseBtn", "dataEntryResetBtn", "dataEntryDownloadBtn",
+                 "dataEntryMessages", "dataEntryStatus", "dataEntryStats", "dataEntryTableBody"):
+        assert f'id="{hook}"' in page, hook
+    tbody = page.split('id="dataEntryTableBody">', 1)[1].split("</tbody>", 1)[0]
+    assert tbody.count("<tr") == 11
+    assert tbody.count('<tr class="inv-row-flagged">') == 5
+    assert tbody.count('flag-ok">Ready<') == 6
+    assert tbody.count('flag-bad">Needs review<') == 5
+    for flag in ("Invalid date: 31/02/2026", "Missing party", "Missing reference",
+                 "Invalid amount: about 3,000",
+                 "Expected 4 fields: date | party | reference | amount", "Missing amount"):
+        assert flag in tbody, flag
+    assert 'href="data/sample_ledger_lines.txt"' in page
+    assert "made up" in page.lower() and "never sent to a server" in page.lower()
+    for rule in ("Four pipe-separated fields", "Real calendar dates", "Party and reference present",
+                 "Numeric amount"):
+        assert rule in page, rule
+    js = (build.ASSETS / "portfolio.js").read_text(encoding="utf-8")
+    for marker in ("function initDataEntryDemo", "function parseLedgerLines", "Needs review",
+                   "Expected 4 fields: date | party | reference | amount",
+                   "Invalid date: ", "Missing party", "Missing reference",
+                   "Invalid amount: ", "Negative amount: ", "data-entry-results.csv", "FileReader"):
+        assert marker in js, marker
+
+
+# ---------------------------------------------------------------------------
+# Financial forecasting demo
+# ---------------------------------------------------------------------------
+def test_forecast_math_and_sample_results():
+    series = build.load_sample_revenue()
+    assert len(series) == 12
+    assert series[0] == {"period": "2025-01", "revenue": 120000.0}
+    res = build.forecast_revenue(series)
+    assert res["n"] == 12 and res["window"] == 3
+    assert res["forecast_periods"] == ["2026-01", "2026-02", "2026-03"]
+    assert abs(res["slope"] - 4222.027972) < 0.001
+    assert abs(res["mae"] - 560.606061) < 0.001
+    assert [round(v, 2) for v in res["forecast_values"]] == [170818.18, 175040.21, 179262.24]
+    assert len(res["errors"]) == 3
+    assert round(res["errors"][0], 2) == 152.10
+
+    linear = [{"period": f"2025-0{i}", "revenue": float(v)} for i, v in enumerate([100, 200, 300], start=1)]
+    r2 = build.forecast_revenue(linear)
+    assert abs(r2["slope"] - 100.0) < 1e-9 and abs(r2["mae"]) < 1e-9
+    assert [round(v, 6) for v in r2["forecast_values"]] == [400.0, 500.0, 600.0]
+    assert r2["forecast_periods"] == ["2025-04", "2025-05", "2025-06"]
+    assert build.forecast_period_labels(["2025-11", "2025-12"]) == ["2026-01", "2026-02", "2026-03"]
+    assert build.forecast_period_labels(["Q1", "Q2"]) == ["Next 1", "Next 2", "Next 3"]
+    assert build.fit_linear_trend([5.0, 5.0, 5.0])[0] == 0.0
+
+    rows = [
+        {"period": "", "revenue": "100"},
+        {"period": "2025-02", "revenue": "abc"},
+        {"period": "2025-03", "revenue": "-5"},
+        {"period": "2025-04", "revenue": "100"},
+    ]
+    cleaned, errors = build.validate_revenue_rows(rows)
+    assert cleaned == [{"period": "2025-04", "revenue": 100.0}]
+    assert errors == [
+        "Row 1: missing period.",
+        "Row 2: revenue is not a number (abc).",
+        "Row 3: revenue cannot be negative (-5).",
+    ]
+    with pytest.raises(ValueError):
+        build.forecast_revenue([{"period": "2025-01", "revenue": 1.0},
+                                {"period": "2025-02", "revenue": 2.0}])
+
+
+def test_forecast_demo_page_has_hooks_server_rendered_rows_chart_and_js_rules():
+    page = build.render_financial_forecasting()
+    for hook in ("forecastDemo", "forecastUploadZone", "forecastFileInput", "forecastResetBtn",
+                 "forecastDownloadBtn", "forecastMessages", "forecastStatus", "forecastStats",
+                 "forecastChart", "forecastTableBody", "forecastSampleCsv"):
+        assert f'id="{hook}"' in page, hook
+    tbody = page.split('id="forecastTableBody">', 1)[1].split("</tbody>", 1)[0]
+    assert tbody.count("<tr") == 15
+    assert tbody.count('<tr class="inv-row-forecast">') == 3
+    for label in ("2026-01", "2026-02", "2026-03"):
+        assert label in tbody, label
+    assert "₹1,70,818.18" in page and "₹560.61" in page
+    assert 'class="forecast-chart"' in page and "Line chart of 12 actual periods and 3 forecast periods" in page
+    chart = page.split('id="forecastChart">', 1)[1].split("</div>", 1)[0]
+    assert chart.count("<polyline") == 2 and chart.count("<circle") == 15
+    assert 'href="data/sample_revenue.csv"' in page
+    assert "made up" in page.lower() and "never uploaded" in page.lower()
+    for note in ("Straight-line trend", "Three-period forecast", "Average error (last 3)", "Input checks"):
+        assert note in page, note
+    js = (build.ASSETS / "portfolio.js").read_text(encoding="utf-8")
+    for marker in ("function initForecastDemo", "function computeForecast", "function chartSvg",
+                   "At least 3 periods are needed", "financial-forecast-results.csv",
+                   'demoReadEmbedded("forecastSampleCsv")'):
+        assert marker in js, marker
+
+
+# ---------------------------------------------------------------------------
+# Fraud and anomaly detection demo
+# ---------------------------------------------------------------------------
+def test_fraud_detection_flags_sample_and_edge_cases():
+    rows = build.load_sample_csv(build.SAMPLE_FRAUD_CSV, build.FRAUD_COLUMNS, "fraud payments")
+    results = build.detect_fraud(rows)
+    assert build.fraud_summary(results) == {"total": 16, "clean": 8, "flagged": 8, "issues": 10}
+    flags_by_id = {r["payment_id"]: r["flags"] for r in results}
+    assert flags_by_id["PAY-3001"] == []
+    assert flags_by_id["PAY-3002"] == ["Duplicate payment: invoice INV-3002, amount 8300.00 (2×)"]
+    assert flags_by_id["PAY-3011"] == ["Duplicate payment: invoice INV-3002, amount 8300.00 (2×)"]
+    assert flags_by_id["PAY-3003"] == [
+        "Unusually large amount: robust z = 4.24 (median 8900.00, MAD 2400.00)"]
+    assert flags_by_id["PAY-3012"] == ["Sunday entry: 2026-01-18 falls on a Sunday"]
+    assert flags_by_id["PAY-3013"] == [
+        "Unusually large amount: robust z = 11.55 (median 8900.00, MAD 2400.00)",
+        "Large round amount: 50000.00 is a multiple of 10000 (≥ 10000)",
+    ]
+    assert flags_by_id["PAY-3014"] == [
+        "Unusually large amount: robust z = 78.28 (median 8900.00, MAD 2400.00)"]
+    assert flags_by_id["PAY-3015"] == [
+        "Large round amount: 10000.00 is a multiple of 10000 (≥ 10000)",
+        "Sunday entry: 2026-01-11 falls on a Sunday",
+    ]
+    assert flags_by_id["PAY-3016"] == ["Missing date"]
+
+    # Edge cases: same invoice with a different amount is not a duplicate; invalid/missing values flagged.
+    edge = build.detect_fraud([
+        {"payment_id": "T-1", "date": "2026-01-05", "vendor": "Alpha Sample", "invoice_no": "INV-9", "amount": "100"},
+        {"payment_id": "T-2", "date": "2026-01-05", "vendor": "Alpha Sample", "invoice_no": "INV-9", "amount": "200"},
+        {"payment_id": "T-3", "date": "2026-13-40", "vendor": "Beta Demo", "invoice_no": "INV-10", "amount": "abc"},
+        {"payment_id": "T-4", "date": "2026-01-06", "vendor": "Gamma Mock", "invoice_no": "INV-11", "amount": "-5"},
+    ])
+    assert edge[0]["flags"] == [] and edge[1]["flags"] == []
+    assert edge[2]["flags"] == ["Invalid date: 2026-13-40 (use YYYY-MM-DD)", "Invalid amount: abc"]
+    assert edge[3]["flags"] == ["Invalid amount: -5"]
+    # Only two valid amounts -> outlier rule needs at least 3 valid amounts.
+    small = build.detect_fraud([
+        {"payment_id": "S-1", "date": "2026-01-05", "vendor": "A", "invoice_no": "I-1", "amount": "100"},
+        {"payment_id": "S-2", "date": "2026-01-05", "vendor": "B", "invoice_no": "I-2", "amount": "100000"},
+    ])
+    assert small[1]["flags"] == [
+        "Large round amount: 100000.00 is a multiple of 10000 (≥ 10000)"]
+    # Zero MAD falls back to mean absolute deviation from the median.
+    zero_mad = build.detect_fraud(
+        [{"payment_id": f"Z-{i}", "date": "2026-01-05", "vendor": "A", "invoice_no": f"I-{i}", "amount": "100"}
+         for i in range(10)]
+        + [{"payment_id": "Z-99", "date": "2026-01-05", "vendor": "A", "invoice_no": "I-99", "amount": "5000"}]
+    )
+    assert any("Unusually large amount" in f for f in zero_mad[-1]["flags"])
+
+
+def test_fraud_demo_page_has_hooks_server_rendered_rows_and_js_rules():
+    page = build.render_fraud_detection()
+    for hook in ("fraudDemo", "fraudUploadZone", "fraudFileInput", "fraudResetBtn",
+                 "fraudDownloadBtn", "fraudMessages", "fraudStatus", "fraudStats",
+                 "fraudTableBody", "fraudSampleCsv"):
+        assert f'id="{hook}"' in page, hook
+    tbody = page.split('id="fraudTableBody">', 1)[1].split("</tbody>", 1)[0]
+    assert tbody.count("<tr") == 16
+    assert tbody.count('<tr class="inv-row-flagged">') == 8
+    for flag in ("Duplicate payment: invoice INV-3002, amount 8300.00 (2×)",
+                 "Unusually large amount: robust z = 4.24 (median 8900.00, MAD 2400.00)",
+                 "Large round amount: 50000.00 is a multiple of 10000 (≥ 10000)",
+                 "Sunday entry: 2026-01-11 falls on a Sunday", "Missing date",
+                 "OK — no issues"):
+        assert flag in tbody, flag
+    assert 'href="data/sample_fraud_payments.csv"' in page
+    assert "made up" in page.lower() and "not proof of fraud" in page.lower()
+    assert "median/MAD" in page and "0.6745" in page
+    js = (build.ASSETS / "portfolio.js").read_text(encoding="utf-8")
+    for marker in ("function initFraudDemo", "function detectFraudShared", "MAD_SCALE = 0.6745",
+                   "MAD_Z_LIMIT = 3.5", "ROUND_MIN = 10000", "Duplicate payment: invoice ",
+                   "Unusually large amount: robust z = ", "Large round amount: ",
+                   "Sunday entry: ", "fraud-detection-results.csv", "demoReadEmbedded"):
+        assert marker in js, marker
+
+
+# ---------------------------------------------------------------------------
+# Compliance checks demo
+# ---------------------------------------------------------------------------
+def test_compliance_checks_sample_editable_rates_and_edge_cases():
+    rows = build.load_sample_csv(build.SAMPLE_COMPLIANCE_CSV, build.COMPLIANCE_COLUMNS,
+                                 "compliance invoices")
+    results = build.validate_compliance(rows)
+    assert build.invoice_summary(results) == {"total": 12, "clean": 4, "flagged": 8, "issues": 8}
+    flags: dict[str, list[str]] = {}
+    for r in results:
+        flags.setdefault(r["invoice_no"], []).extend(r["flags"])
+    assert flags["CMP-4001"] == []
+    assert flags["CMP-4002"] == ["Duplicate invoice number (2×)", "Duplicate invoice number (2×)"]
+    assert flags["CMP-4006"] == ["Invalid GSTIN format: 27SAMPL1234A1Z"]
+    assert flags["CMP-4007"] == ["Tax rate 15% is not in the allowed list (0, 5, 12, 18, 28)"]
+    assert flags["CMP-4008"] == ["Invalid date: 2026-02-31 (use YYYY-MM-DD)"]
+    assert flags["CMP-4009"] == ["Tax ≠ taxable value × rate (expected 1980.00 at 18%)"]
+    assert flags["CMP-4010"] == ["Total ≠ taxable value + tax (expected 5900.00)"]
+    assert flags["CMP-4011"] == ["Missing field: gstin"]
+
+    # Editable allowed rates change the result without re-uploading.
+    add15 = build.validate_compliance(rows, [0, 5, 12, 15, 18, 28])
+    assert build.invoice_summary(add15) == {"total": 12, "clean": 5, "flagged": 7, "issues": 7}
+    assert "CMP-4007" in {r["invoice_no"] for r in add15 if not r["flags"]}
+    no28 = build.validate_compliance(rows, [0, 5, 12, 15, 18])
+    assert any("Tax rate 28% is not in the allowed list (0, 5, 12, 15, 18)" in r["flags"]
+               for r in no28 if r["invoice_no"] == "CMP-4004")
+
+    assert build.parse_tax_rates("0, 5, 12, 18, 28") == ([0.0, 5.0, 12.0, 18.0, 28.0], "")
+    assert build.parse_tax_rates("18%, 12, 12") == ([12.0, 18.0], "")
+    assert build.parse_tax_rates("")[0] is None
+    assert build.parse_tax_rates("abc") == (
+        None, '"abc" is not a number. Enter tax rates like 0, 5, 12, 18, 28.')
+    assert build.parse_tax_rates("0, 150") == (
+        None, "Tax rates must be numbers between 0 and 100.")
+    assert build.rates_text([0, 5, 12, 18, 28]) == "0, 5, 12, 18, 28"
+    assert build.fmt_num(18.0) == "18" and build.fmt_num(18.5) == "18.5"
+
+    assert build.gstin_format_ok("27SAMPL1234A1Z5")
+    assert build.gstin_format_ok("27sampl1234a1z5")
+    assert not build.gstin_format_ok("27SAMPL1234A1Z")
+    assert not build.gstin_format_ok("27SAMPL1234A0Z5")
+    assert not build.gstin_format_ok("")
+
+
+def test_compliance_demo_page_has_hooks_server_rendered_rows_editable_rates_and_js_rules():
+    page = build.render_compliance_checks()
+    for hook in ("complianceDemo", "complianceUploadZone", "complianceFileInput",
+                 "complianceResetBtn", "complianceDownloadBtn", "complianceMessages",
+                 "complianceStatus", "complianceStats", "complianceRates",
+                 "complianceRatesBtn", "complianceTableBody", "complianceSampleCsv"):
+        assert f'id="{hook}"' in page, hook
+    assert 'id="complianceRates" type="text" value="0, 5, 12, 18, 28"' in page
+    tbody = page.split('id="complianceTableBody">', 1)[1].split("</tbody>", 1)[0]
+    assert tbody.count("<tr") == 12
+    assert tbody.count('<tr class="inv-row-flagged">') == 8
+    for flag in ("Duplicate invoice number (2×)", "Invalid GSTIN format: 27SAMPL1234A1Z",
+                 "Tax rate 15% is not in the allowed list (0, 5, 12, 18, 28)",
+                 "Invalid date: 2026-02-31 (use YYYY-MM-DD)",
+                 "Tax ≠ taxable value × rate (expected 1980.00 at 18%)",
+                 "Total ≠ taxable value + tax (expected 5900.00)", "Missing field: gstin",
+                 "OK — no issues"):
+        assert flag in tbody, flag
+    assert 'href="data/sample_compliance_invoices.csv"' in page
+    assert "made up" in page.lower() and "never uploaded" in page.lower()
+    assert "[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]" in page
+    js = (build.ASSETS / "portfolio.js").read_text(encoding="utf-8")
+    for marker in ("function initComplianceDemo", "function validateComplianceShared",
+                   "function parseTaxRatesShared", "DEFAULT_TAX_RATES = [0, 5, 12, 18, 28]",
+                   "Invalid GSTIN format: ", "not in the allowed list (",
+                   "Tax ≠ taxable value × rate (expected ", "Total ≠ taxable value + tax (expected ",
+                   "Missing field: ", "compliance-check-results.csv", "complianceRatesBtn"):
+        assert marker in js, marker
+
+
+# ---------------------------------------------------------------------------
+# Run all checks (combined demo)
+# ---------------------------------------------------------------------------
+def test_all_checks_runs_three_engines_on_the_sample_and_covers_each_rule():
+    rows = build.load_sample_csv(build.SAMPLE_ALL_CHECKS_CSV, build.ALL_CHECK_COLUMNS, "all checks")
+    merged = build.run_all_checks(rows)
+    assert build.all_checks_summary(merged) == {
+        "total": 16, "clean": 3, "flagged": 13, "issues": 22,
+        "invoice_flags": 5, "compliance_flags": 9, "fraud_flags": 8,
+        "invoice_rows": 5, "compliance_rows": 9, "fraud_rows": 7,
+    }
+    by_id = {m["payment_id"]: m for m in merged}
+    assert by_id["ALL-5001"]["invoice_flags"] == []
+    assert by_id["ALL-5001"]["compliance_flags"] == []
+    assert by_id["ALL-5001"]["fraud_flags"] == []
+    assert by_id["ALL-5002"]["invoice_flags"] == ["Duplicate invoice number (2×)"]
+    assert by_id["ALL-5002"]["compliance_flags"] == ["Duplicate invoice number (2×)"]
+    assert by_id["ALL-5002"]["fraud_flags"] == [
+        "Duplicate payment: invoice INV-5002, amount 7840.00 (2×)"]
+    assert by_id["ALL-5005"]["fraud_flags"] == [
+        "Duplicate payment: invoice INV-5002, amount 7840.00 (2×)"]
+    assert by_id["ALL-5007"]["compliance_flags"] == ["Invalid GSTIN format: 27SAMPL1234A1Z"]
+    assert by_id["ALL-5008"]["compliance_flags"] == [
+        "Tax rate 15% is not in the allowed list (0, 5, 12, 18, 28)"]
+    assert by_id["ALL-5009"]["compliance_flags"] == [
+        "Tax ≠ taxable value × rate (expected 1800.00 at 18%)"]
+    assert by_id["ALL-5010"]["invoice_flags"] == ["Total ≠ amount + tax (expected 5900.00)"]
+    assert by_id["ALL-5010"]["compliance_flags"] == [
+        "Total ≠ taxable value + tax (expected 5900.00)"]
+    assert by_id["ALL-5012"]["invoice_flags"] == ["Unusually large amount (≥ ₹1,00,000)"]
+    assert by_id["ALL-5015"]["compliance_flags"] == [
+        "Invalid date: 2026-02-30 (use YYYY-MM-DD)"]
+    assert by_id["ALL-5015"]["fraud_flags"] == [
+        "Invalid date: 2026-02-30 (use YYYY-MM-DD)"]
+    assert by_id["ALL-5016"]["invoice_flags"] == ["Missing field: vendor"]
+    assert by_id["ALL-5016"]["compliance_flags"] == ["Missing field: vendor"]
+
+
+def test_run_all_checks_page_has_hooks_server_rendered_rows_and_js_rules():
+    page = build.render_run_all_checks()
+    for hook in ("allChecksDemo", "allChecksUploadZone", "allChecksFileInput",
+                 "allChecksResetBtn", "allChecksDownloadBtn", "allChecksMessages",
+                 "allChecksStatus", "allChecksStats", "allChecksEngines",
+                 "allChecksTableBody", "allChecksSampleCsv"):
+        assert f'id="{hook}"' in page, hook
+    tbody = page.split('id="allChecksTableBody">', 1)[1].split("</tbody>", 1)[0]
+    assert tbody.count("<tr") == 16
+    assert tbody.count('<tr class="inv-row-flagged">') == 13
+    assert tbody.count('flag-ok">Clean<') == 27  # 48 engine cells minus 21 cells with flags
+    for flag in ("Duplicate payment: invoice INV-5002, amount 7840.00 (2×)",
+                 "Missing field: vendor", "Invalid GSTIN format: 27SAMPL1234A1Z",
+                 "Tax rate 15% is not in the allowed list (0, 5, 12, 18, 28)",
+                 "Tax ≠ taxable value × rate (expected 1800.00 at 18%)",
+                 "Total ≠ amount + tax (expected 5900.00)",
+                 "Total ≠ taxable value + tax (expected 5900.00)",
+                 "Unusually large amount (≥ ₹1,00,000)",
+                 "Sunday entry: 2026-01-11 falls on a Sunday",
+                 "Large round amount: 60000.00 is a multiple of 10000 (≥ 10000)"):
+        assert flag in tbody, flag
+    assert "payment_id, invoice_no, date, vendor, gstin, taxable_value, tax_rate, tax, total" in page
+    assert 'href="data/sample_all_checks.csv"' in page
+    assert "made up" in page.lower() and "never uploaded" in page.lower()
+    assert "Invoice processing" in page and "Compliance checks" in page and "Fraud &amp; anomaly" in page
+    js = (build.ASSETS / "portfolio.js").read_text(encoding="utf-8")
+    for marker in ("function initAllChecksDemo", "function runAllChecksShared",
+                   "all-checks-results.csv", "allChecksEngines", "demoReadEmbedded"):
+        assert marker in js, marker
+    # All five demo initialisers are wired up.
+    for marker in ("initDataEntryDemo();", "initForecastDemo();", "initFraudDemo();",
+                   "initComplianceDemo();", "initAllChecksDemo();"):
         assert marker in js, marker

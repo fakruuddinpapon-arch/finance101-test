@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-28T01:41:53.470316</dc:date>
+    <dc:date>2026-12-29T00:49:33.694942</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -49,7 +49,7 @@ C 186.7738 199.747666 180.389995 206.416275 172.830325 211.532808
 C 165.270656 216.64934 156.707112 220.097387 147.711186 221.646844 
 C 138.71526 223.196301 129.491619 222.811915 120.655806 220.519338 
 z
-" style="fill: #234b6b; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #047857; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_3">
     <path d="M 33.589471 148.442636 
@@ -59,7 +59,7 @@ L 120.655806 220.519338
 C 105.861385 216.680716 92.910312 207.688626 84.143596 195.168458 
 C 75.37688 182.64829 71.356607 167.402786 72.809472 152.187692 
 z
-" style="fill: #ffd43b; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #d4a017; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_4">
     <path d="M 44.086724 111.889095 
@@ -69,7 +69,7 @@ L 72.809472 152.187692
 C 73.185422 148.250564 73.923929 144.35652 75.015593 140.555127 
 C 76.107257 136.753735 77.547426 133.06119 79.317769 129.524496 
 z
-" style="fill: #c43d4a; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #b91c1c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="patch_5">
     <path d="M 136.8 54.618047 
@@ -79,13 +79,13 @@ L 79.317769 129.524496
 C 84.658658 118.85476 92.866274 109.879867 103.017503 103.609227 
 C 113.168732 97.338588 124.868178 94.016447 136.8 94.016447 
 z
-" style="fill: #306998; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #047857; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
    </g>
    <g id="matplotlib.axis_1"/>
    <g id="matplotlib.axis_2"/>
    <g id="text_1">
     <!-- 1,980 -->
-    <g style="fill: #1f2933" transform="translate(105.170313 155.198959) scale(0.2 -0.2)">
+    <g style="fill: #0f172a" transform="translate(105.170313 155.198959) scale(0.2 -0.2)">
      <defs>
       <path id="DejaVuSans-Bold-14" d="M 750 831 
 L 1813 831 
@@ -210,7 +210,7 @@ z
    </g>
    <g id="text_2">
     <!-- 2025 revenue -->
-    <g style="fill: #56616c" transform="translate(107.231953 174.067293) scale(0.085 -0.085)">
+    <g style="fill: #475569" transform="translate(107.231953 174.067293) scale(0.085 -0.085)">
      <defs>
       <path id="DejaVuSans-15" d="M 1228 531 
 L 3431 531 
@@ -391,7 +391,7 @@ z
      <use xlink:href="#DejaVuSans-48" transform="translate(634.1875 0)"/>
     </g>
     <!-- (INR thousand) -->
-    <g style="fill: #56616c" transform="translate(104.883164 184.269617) scale(0.085 -0.085)">
+    <g style="fill: #475569" transform="translate(104.883164 184.269617) scale(0.085 -0.085)">
      <defs>
       <path id="DejaVuSans-b" d="M 1984 4856 
 Q 1566 4138 1362 3434 
@@ -637,7 +637,7 @@ z
    </g>
    <g id="text_3">
     <!-- Where 2025 revenue goes (sample data) -->
-    <g style="fill: #1f2933" transform="translate(7.2 16.698047) scale(0.125 -0.125)">
+    <g style="fill: #0f172a" transform="translate(7.2 16.698047) scale(0.125 -0.125)">
      <defs>
       <path id="DejaVuSans-Bold-3a" d="M 191 4666 
 L 1344 4666 
@@ -1126,11 +1126,11 @@ L 292.5 140.385234
 L 292.5 134.085234 
 L 274.5 134.085234 
 z
-" style="fill: #234b6b; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #047857; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
     </g>
     <g id="text_4">
      <!-- Cost of goods sold — 54.0% -->
-     <g style="fill: #1f2933" transform="translate(299.7 140.385234) scale(0.09 -0.09)">
+     <g style="fill: #0f172a" transform="translate(299.7 140.385234) scale(0.09 -0.09)">
       <defs>
        <path id="DejaVuSans-26" d="M 4122 4306 
 L 4122 3641 
@@ -1330,11 +1330,11 @@ L 292.5 153.885938
 L 292.5 147.585938 
 L 274.5 147.585938 
 z
-" style="fill: #ffd43b; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #d4a017; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
     </g>
     <g id="text_5">
      <!-- Operating expenses — 22.5% -->
-     <g style="fill: #1f2933" transform="translate(299.7 153.885938) scale(0.09 -0.09)">
+     <g style="fill: #0f172a" transform="translate(299.7 153.885938) scale(0.09 -0.09)">
       <defs>
        <path id="DejaVuSans-32" d="M 2522 4238 
 Q 1834 4238 1429 3725 
@@ -1446,11 +1446,11 @@ L 292.5 167.386641
 L 292.5 161.086641 
 L 274.5 161.086641 
 z
-" style="fill: #c43d4a; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #b91c1c; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
     </g>
     <g id="text_6">
      <!-- Tax provision — 5.9% -->
-     <g style="fill: #1f2933" transform="translate(299.7 167.386641) scale(0.09 -0.09)">
+     <g style="fill: #0f172a" transform="translate(299.7 167.386641) scale(0.09 -0.09)">
       <defs>
        <path id="DejaVuSans-37" d="M -19 4666 
 L 3928 4666 
@@ -1522,11 +1522,11 @@ L 292.5 180.887344
 L 292.5 174.587344 
 L 274.5 174.587344 
 z
-" style="fill: #306998; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+" style="fill: #047857; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
     </g>
     <g id="text_7">
      <!-- Net profit — 17.6% -->
-     <g style="fill: #1f2933" transform="translate(299.7 180.887344) scale(0.09 -0.09)">
+     <g style="fill: #0f172a" transform="translate(299.7 180.887344) scale(0.09 -0.09)">
       <defs>
        <path id="DejaVuSans-13af" d="M 3431 3500 
 L 3431 0 

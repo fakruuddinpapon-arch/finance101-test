@@ -471,6 +471,8 @@ def test_build_site_writes_all_pages_into_target(problems, tmp_path: Path, monke
     build.build_site(problems)
     expected = ["index.html", "browse.html", "calculator.html", "insights.html", "resume.html",
                 "ai-in-accounting.html", "invoice-processing.html",
+                "data-entry.html", "financial-forecasting.html", "fraud-detection.html",
+                "compliance-checks.html", "run-all-checks.html",
                 "assets/styles.css", "assets/engine.js", "assets/app.js", "assets/portfolio.js",
                 "assets/data.js", "assets/profile-placeholder.svg", "assets/profile.jpg",
                 "assets/logo.png", "assets/logo.svg", "assets/vine-border.png", "assets/vine-border.svg",
@@ -479,7 +481,9 @@ def test_build_site_writes_all_pages_into_target(problems, tmp_path: Path, monke
                 "assets/analytics/revenue_profit_trend.svg", "assets/analytics/margin_trend.svg",
                 "assets/analytics/revenue_breakdown_2025.svg",
                 "data/accounting_dataset.csv", "data/upload_trial_balance_template.csv",
-                "data/sample_invoices.csv", "robots.txt", "sitemap.xml"]
+                "data/sample_invoices.csv", "data/sample_ledger_lines.txt", "data/sample_revenue.csv",
+                "data/sample_fraud_payments.csv", "data/sample_compliance_invoices.csv",
+                "data/sample_all_checks.csv", "robots.txt", "sitemap.xml"]
     expected += [f"problems/{p['id']}.html" for p in problems]
     for rel in expected:
         path = tmp_path / rel
@@ -491,13 +495,18 @@ def test_build_site_writes_all_pages_into_target(problems, tmp_path: Path, monke
     assert '"summary"' in data_js and '"trialBalance"' in data_js
     # Every generated page references engine, data, app and portfolio scripts.
     for rel in ["index.html", "browse.html", "calculator.html", "insights.html", "resume.html",
-                "ai-in-accounting.html", "invoice-processing.html", "problems/IL12.html"]:
+                "ai-in-accounting.html", "invoice-processing.html", "data-entry.html",
+                "financial-forecasting.html", "fraud-detection.html", "compliance-checks.html",
+                "run-all-checks.html", "problems/IL12.html"]:
         page = (tmp_path / rel).read_text(encoding="utf-8")
         assert ("assets/engine.js" in page and "assets/data.js" in page
                 and "assets/app.js" in page and "assets/portfolio.js" in page)
     sitemap = (tmp_path / "sitemap.xml").read_text(encoding="utf-8")
     assert "resume.html" in sitemap and "problems/IL12.html" in sitemap
-    assert "ai-in-accounting.html" in sitemap and "invoice-processing.html" in sitemap
+    for rel in ("ai-in-accounting.html", "invoice-processing.html", "data-entry.html",
+                "financial-forecasting.html", "fraud-detection.html", "compliance-checks.html",
+                "run-all-checks.html"):
+        assert rel in sitemap, rel
     robots = (tmp_path / "robots.txt").read_text(encoding="utf-8")
     assert "Sitemap:" in robots and "sitemap.xml" in robots
 

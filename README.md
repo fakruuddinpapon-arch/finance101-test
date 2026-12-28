@@ -22,7 +22,8 @@ The built-in accounting dataset still contains **7 complete problems**: Illustra
 
 The generated site turns that CSV into a polished multi-page website with:
 
-- **Personal portfolio** (`site/index.html`, `site/resume.html`) — navy / slate-blue / white corporate SaaS design system with a fixed sidebar workspace navigation, topbar (global problem search, notifications popover, profile chip and "New calculation" action), a dashboard-style homepage (KPI hero cards, solved-problem library table, quick actions, dataset health), real portrait card (`assets/profile.jpg`, with monogram fallback), skills dashboard, project cards, analytics showcase, resume PDF download, contact section and the **Papon From BD** social channels (Instagram, Facebook, YouTube). On tablets and phones the sidebar collapses into a top bar with an accessible menu toggle, and the homepage library table restacks into readable rows.
+- **Personal portfolio** (`site/index.html`, `site/resume.html`) — light emerald / gold design system (background `#F8FAFC`, white cards, emerald `#047857` primary, gold `#D4A017` accent) with a fixed sidebar workspace navigation, topbar (global problem search, notifications popover, profile chip and "New calculation" action), a dashboard-style homepage (KPI hero cards with the caduceus logo and an education infographic beside the portrait, solved-problem library table, quick actions, dataset health), real portrait card (`assets/profile.jpg`, with monogram fallback), skills dashboard, project cards, analytics showcase, resume PDF download, contact section and the **Papon From BD** social channels (Instagram, Facebook, YouTube). On tablets and phones the sidebar collapses into a top bar with an accessible menu toggle, and the homepage library table restacks into readable rows.
+- **Rule-based AI in Accounting demos** (`site/ai-in-accounting.html` plus `site/data-entry.html`, `site/invoice-processing.html`, `site/financial-forecasting.html`, `site/fraud-detection.html`, `site/compliance-checks.html`, `site/run-all-checks.html`) — five hand-written, browser-only demos that run on obviously fictional sample data: parses pasted ledger lines with "Needs review" reasons, flags invoice duplicates/missing fields/total mismatches, fits a least-squares revenue trend with a 3-period forecast chart and last-3-period average error, flags duplicate payments / median-MAD outliers / round amounts / Sunday entries, and checks missing fields, GSTIN format, dates, editable allowed tax rates and tax/total arithmetic. "Run all checks" sends one combined CSV through the invoice, compliance and fraud rule sets together. Every demo shows made-up sample results immediately, accepts an upload (or pasted lines), shows clear error messages, highlights flagged rows, and downloads a results CSV. They are labelled rule-based, not trained AI; a flag means "review", not proof.
 - **Solved library** (`site/browse.html` and `site/problems/<id>.html`) — question, trial balance, adjustments, T-format statements, working notes, charts, search/filter/sort/pagination.
 - **Dataset upload** (on Browse) — load your own dataset CSV; every row is validated and recalculated live in the browser, saved locally, then usable across Browse, Insights and Calculator.
 - **Auto-calculator** (`site/calculator.html`) — edit any trial-balance row, add/remove adjustments, upload/export a trial-balance CSV and watch all statements, ratios, charts and notes update live.
@@ -102,7 +103,7 @@ build.py                      Stdlib-only static site generator (portfolio + acc
 assets/
   engine.js                   Browser mirror of accounting_engine.py
   app.js                      Shared UI: upload, browse, calculator, charts, insights
-  portfolio.js                Skill tabs, copy-email feedback, print resume
+  portfolio.js                Skill tabs, copy-email feedback, print resume, invoice + 5 rule-based demos
   styles.css                  Shared stylesheet (responsive + print)
   profile.jpg                 HD portrait (1176×1470, 4:5) used in the hero card
   profile-placeholder.svg     Branded FP monogram fallback when no portrait file exists
@@ -112,6 +113,12 @@ assets/
 data/
   accounting_dataset.csv      The dataset: 7 problems, 51 structured adjustments
   upload_trial_balance_template.csv  Small balanced sample for the TB uploader
+  sample_invoices.csv         Fictional sample invoices for the invoice processing demo
+  sample_ledger_lines.txt     Fictional ledger lines for the data entry demo
+  sample_revenue.csv          Fictional 12-month revenue series for the forecasting demo
+  sample_fraud_payments.csv   Fictional payments for the fraud & anomaly demo
+  sample_compliance_invoices.csv  Fictional invoices for the compliance checks demo
+  sample_all_checks.csv       Fictional combined CSV for the Run all checks demo
 tools/
   seed_dataset.py             Authoring script that writes accounting_dataset.csv
   analytics_demo.py           NumPy + Pandas + Matplotlib.pyplot showcase generator
@@ -123,7 +130,9 @@ tests/
   conftest.py                 Adds the repo root to sys.path
   engine_parity.html          Optional browser harness: engine.js vs Python summary figures
 site/                         Generated output (index, resume, browse, 7 problems, calculator, insights,
-                              assets, analytics, resume PDF, robots.txt, sitemap.xml, .nojekyll)
+                              ai-in-accounting, invoice-processing, data-entry, financial-forecasting,
+                              fraud-detection, compliance-checks, run-all-checks, assets, analytics,
+                              resume PDF, robots.txt, sitemap.xml, .nojekyll)
 ```
 
 `build.py` copies the runtime assets (including the portrait), resume PDF, analytics outputs and CSV files into `site/`, writes `site/assets/data.js` from the validated dataset, and generates every HTML page plus `robots.txt`, `sitemap.xml` and `.nojekyll`. Re-running it overwrites generated pages and removes stale `site/problems/*.html` files. If a previously used portrait extension (for example `.jpeg`) is later replaced by `profile.jpg`, remove the stale copied image from `site/assets/` or clear `site/` before rebuilding.
@@ -275,7 +284,7 @@ Capital,,30000,capital,capital
 
 ## Verification
 
-- `python -m pytest -q` — 19 tests: engine rules, manager's commission rounding, IL12 textbook figures, wrong-side group guidance, adjustment-target Group guidance, goods drawings/closing-stock behaviour, dataset consistency, CSV validation failures, HTML rendering/escaping, portfolio sections/projects/skills/contact, resume page facts, generated analytics/resume assets, generated data bridge and full `build_site` output.
+- `python -m pytest -q` — 40 tests: engine rules, manager's commission rounding, IL12 textbook figures, wrong-side group guidance, adjustment-target Group guidance, goods drawings/closing-stock behaviour, dataset consistency, CSV validation failures, HTML rendering/escaping, portfolio sections/projects/skills/contact, resume page facts, generated analytics/resume assets, generated data bridge, full `build_site` output, SEO metadata/sitemap completeness, and the invoice + five rule-based demos (parsers, forecast trend/MAE math, fraud median/MAD and Sunday rules, compliance GSTIN/tax arithmetic with editable rates, combined Run all checks counts, server-rendered rows and JS/Python parity markers).
 - `python tools/browser_audit.py` — 68 browser checks, all passing on Chrome, including:
   - all portfolio sections (including Vision & Open To, BHU semester-wise coursework and the IIMB SWAYAM 8-week syllabus), updated bio/education/coursework copy with no old claims, six projects, HD portrait loading, resume/analytics download links, interactive skills dashboard tabs (Python / Excel / Power BI / NumPy / Matplotlib / Pyplot / Pandas / Google Sheets / NLP / RPA), loaded Matplotlib chart images, copy-email feedback, and no desktop overflow,
   - resume page rendering with PDF download and print button,

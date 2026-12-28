@@ -14,8 +14,10 @@ import csv
 import html
 import json
 import math
+import re
 import shutil
 from collections import Counter
+from datetime import date, datetime
 from pathlib import Path
 
 from accounting_engine import calculate, inr
@@ -27,6 +29,26 @@ CERT_CSV = ROOT / "data" / "certificates.csv"
 SAMPLE_INVOICES_CSV = ROOT / "data" / "sample_invoices.csv"
 INVOICE_COLUMNS = ("invoice_no", "date", "vendor", "amount", "tax", "total")
 LARGE_INVOICE_THRESHOLD = 100000.0  # ₹1,00,000 or more total is flagged as unusually large in the demo.
+
+# Sample inputs for the other AI in Accounting browser demos.
+SAMPLE_LEDGER_LINES_TXT = ROOT / "data" / "sample_ledger_lines.txt"
+SAMPLE_REVENUE_CSV = ROOT / "data" / "sample_revenue.csv"
+SAMPLE_FRAUD_CSV = ROOT / "data" / "sample_fraud_payments.csv"
+SAMPLE_COMPLIANCE_CSV = ROOT / "data" / "sample_compliance_invoices.csv"
+SAMPLE_ALL_CHECKS_CSV = ROOT / "data" / "sample_all_checks.csv"
+REVENUE_COLUMNS = ("period", "revenue")
+FORECAST_HORIZON = 3
+BACKTEST_WINDOW = 3
+FRAUD_COLUMNS = ("payment_id", "date", "vendor", "invoice_no", "amount")
+ROUND_AMOUNT_MIN = 10000.0
+ROUND_AMOUNT_STEP = 10000.0
+MAD_Z_THRESHOLD = 3.5
+MAD_SCALE = 0.6745
+COMPLIANCE_COLUMNS = ("invoice_no", "date", "vendor", "gstin", "taxable_value", "tax_rate", "tax", "total")
+DEFAULT_TAX_RATES = (0.0, 5.0, 12.0, 18.0, 28.0)
+ALL_CHECK_COLUMNS = ("payment_id", "invoice_no", "date", "vendor", "gstin",
+                     "taxable_value", "tax_rate", "tax", "total")
+GSTIN_PATTERN = re.compile(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$")
 CERT_COLUMNS = ("category", "title", "issuer", "date", "status", "file", "verify_link")
 ASSETS = ROOT / "assets"
 SITE = ROOT / "site"
@@ -698,9 +720,9 @@ def certificates_html(groups: dict[str, list[dict]] | None = None) -> str:
 # Shared page chrome
 # ---------------------------------------------------------------------------
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-           "%3Crect width='64' height='64' rx='16' fill='%23306998'/%3E"
+           "%3Crect width='64' height='64' rx='16' fill='%23047857'/%3E"
            "%3Cpath d='M19 16h26v34H24a7 7 0 0 0-5 2z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E"
-           "%3Cpath d='M25 25h13M25 33h9' stroke='%23FFD43B' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+           "%3Cpath d='M25 25h13M25 33h9' stroke='%23D4A017' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
 
 NAV_ITEMS = [
     ("home", "Home", "index.html"),
@@ -720,6 +742,11 @@ LAB_LINKS = [
     ("Auto-calculator", "calculator.html"),
     ("Visual insights", "insights.html"),
     ("Invoice processing demo", "invoice-processing.html"),
+    ("Data entry automation demo", "data-entry.html"),
+    ("Financial forecasting demo", "financial-forecasting.html"),
+    ("Fraud & anomaly detection demo", "fraud-detection.html"),
+    ("Compliance checks demo", "compliance-checks.html"),
+    ("Run all checks demo", "run-all-checks.html"),
     ("Sample dataset CSV", "data/accounting_dataset.csv"),
     ("Resume PDF", "assets/Fakru_Uddin_Papon_Resume.pdf"),
 ]
@@ -758,6 +785,13 @@ def brand_mark_html(base: str, sidebar: bool = False) -> str:
     return f'<span class="brand-mark">{icon("logo")}</span>'
 
 
+def hero_logo_html() -> str:
+    """Caduceus logo for the hero's top-right corner; SVG fallback only when logo.png is missing."""
+    if LOGO_FILE.exists():
+        return '<img src="assets/logo.png" alt="PAPON caduceus logo" width="68" height="68">'
+    return f'<span class="pf-hero-logo-fallback">{icon("logo", 34)}</span>'
+
+
 NOTIFICATIONS = [
     ("graduation", "Course milestone completed",
      "AI in Accounting (IIMB · SWAYAM) — the 8-week syllabus is now in Education.", "index.html#iimb-course", "Recently"),
@@ -772,13 +806,20 @@ TOPBAR_LABELS = {
     "lab": "Accounting Lab",
     "ai": "AI in Accounting",
     "invoice": "Invoice Processing",
+    "data-entry": "Data Entry Automation",
+    "forecasting": "Financial Forecasting",
+    "fraud": "Fraud & Anomaly Detection",
+    "compliance": "Compliance Checks",
+    "all-checks": "Run All Checks",
     "resume": "Resume",
 }
 
+AI_DEMO_KEYS = {"invoice", "data-entry", "forecasting", "fraud", "compliance", "all-checks"}
+
 
 def site_header(active: str, base: str) -> str:
-    # The invoice demo lives under AI in Accounting, so highlight that sidebar entry.
-    nav_active = "ai" if active == "invoice" else active
+    # Every AI in Accounting demo lives under that section, so highlight its sidebar entry.
+    nav_active = "ai" if active in AI_DEMO_KEYS else active
     links = "".join(
         f'<a href="{base}{href}"{" class=\"active\" aria-current=\"page\"" if key == nav_active else ""}>{label}</a>'
         for key, label, href in NAV_ITEMS
@@ -977,7 +1018,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
         f'<meta name="author" content="{esc(BRAND)}">\n'
-        f'<meta name="theme-color" content="#306998">\n'
+        f'<meta name="theme-color" content="#047857">\n'
         '<meta name="robots" content="index, follow">\n'
         f'{canonical_tag}'
         f'<meta property="og:type" content="website">\n'
@@ -1274,7 +1315,7 @@ def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> st
         "years = np.array([2021, 2022, 2023, 2024, 2025])\n"
         "revenue = np.array([1200.0, 1380.0, 1560.0, 1750.0, 1980.0])\n"
         "cagr = (revenue[-1] / revenue[0]) ** (1 / (len(revenue) - 1)) - 1\n\n"
-        "plt.plot(years, revenue, marker=\"o\", color=\"#306998\")\n"
+        "plt.plot(years, revenue, marker=\"o\", color=\"#047857\")\n"
         "plt.title(f\"Revenue trend · CAGR {cagr:.1%} (sample data)\")\n"
         "plt.show()"
     )
@@ -1510,15 +1551,29 @@ def render_home(problems: list[dict]) -> str:
           </div>
         </div>
         <div class="hero-art pf-portrait-wrap">
-          <figure class="pf-portrait-card">
-            <img class="pf-portrait" src="assets/{esc(profile)}" alt="Fakru Uddin Papon" width="640" height="800">
-            <figcaption class="pf-portrait-caption"><span class="pf-pulse"></span> Portfolio · 2026</figcaption>
-          </figure>
+          <div class="pf-hero-logo">{hero_logo_html()}</div>
+          <div class="pf-hero-stage">
+            <aside class="pf-edu-info" aria-label="Education at a glance">
+              <span class="pf-edu-info-kicker">{icon("graduation", 13)} Education</span>
+              <div class="pf-edu-info-degree">
+                <b>B.Com (Hons.)</b>
+                <span>Banaras Hindu University</span>
+              </div>
+              <ul class="pf-edu-facts">
+                <li><span class="pf-edu-fact-icon">{icon("library", 15)}</span><div><b>32 papers</b><small>Semesters 1–5</small></div></li>
+                <li><span class="pf-edu-fact-icon gold">{icon("award", 15)}</span><div><b>100 credits</b><small>BHU coursework</small></div></li>
+              </ul>
+              <div class="pf-edu-course">
+                <span class="pf-edu-fact-icon gold">{icon("spark", 15)}</span>
+                <div><b>AI in Accounting coursework</b><small>IIMB · SWAYAM · 8-week · Completed</small></div>
+              </div>
+            </aside>
+            <figure class="pf-portrait-card">
+              <img class="pf-portrait" src="assets/{esc(profile)}" alt="Fakru Uddin Papon" width="640" height="800">
+              <figcaption class="pf-portrait-caption"><span class="pf-pulse"></span> Portfolio · 2026</figcaption>
+            </figure>
+          </div>
           <div class="pf-hero-cards">
-            <div class="pf-float pf-float-top">
-              <span class="pf-float-icon">{icon("graduation")}</span>
-              <div><b>B.Com (Hons.) · Banaras Hindu University</b><small>International student from Bangladesh</small></div>
-            </div>
             <div class="pf-float pf-float-bottom">
               <span class="pf-float-icon amber">{icon("spark")}</span>
               <div><b>PAPON LedgerWorks</b><small>Final accounts automation, audit &amp; reconciliation</small></div>
@@ -2395,18 +2450,30 @@ AI_TOOLS = [
 ]
 
 AI_PROJECTS = [
-    ("Data entry automation", "Planned",
-     "A planned project for moving repetitive ledger and form entries into spreadsheets with fewer manual steps."),
+    ("Data entry automation", "Built",
+     "A working browser demo that turns pasted ledger lines into structured date, party, reference and amount "
+     "columns, marks unclear rows “Needs review”, and exports the result as CSV."),
     ("Invoice processing", "Built",
      "A working browser demo that reads an invoice CSV and flags duplicates, missing fields, total mismatches "
      "and unusually large amounts."),
-    ("Financial forecasting", "Planned",
-     "A later project to test simple revenue and profit forecasts on a clearly labelled sample dataset."),
-    ("Fraud and anomaly detection", "Planned",
-     "A planned exercise in flagging unusual invoices and duplicate payments using a transparent rules-first approach."),
-    ("Compliance checks", "Planned",
-     "A planned checklist tool for basic invoice and tax compliance checks, with gaps handed to a human reviewer."),
+    ("Financial forecasting", "Built",
+     "A working browser demo that fits a straight-line trend to period,revenue rows, forecasts the next three "
+     "periods on a chart and reports the average error on the last three periods."),
+    ("Fraud and anomaly detection", "Built",
+     "A working browser demo that flags duplicate payments, median/MAD outliers, large round amounts and Sunday "
+     "entries, showing the reason for every flag."),
+    ("Compliance checks", "Built",
+     "A working browser demo that checks missing fields, duplicate invoice numbers, dates, GSTIN format and tax "
+     "and total arithmetic — with allowed tax rates you can edit."),
 ]
+
+AI_PROJECT_LINKS = {
+    "Data entry automation": ("data-entry.html", "Open the data entry demo", "file"),
+    "Invoice processing": ("invoice-processing.html", "Open the invoice processing demo", "file"),
+    "Financial forecasting": ("financial-forecasting.html", "Open the forecasting demo", "trend"),
+    "Fraud and anomaly detection": ("fraud-detection.html", "Open the fraud detection demo", "shield"),
+    "Compliance checks": ("compliance-checks.html", "Open the compliance demo", "check"),
+}
 
 AI_STATUS_CLASS = {"Built": "status-built", "In progress": "status-progress", "Planned": "status-planned"}
 
@@ -2425,9 +2492,10 @@ def render_ai_accounting() -> str:
     project_cards = []
     for name, status, detail in AI_PROJECTS:
         cls = AI_STATUS_CLASS.get(status, "status-planned")
-        if status == "Built":
-            action = (f'<a class="btn btn-primary btn-sm" href="invoice-processing.html">'
-                      f'{icon("arrow")} Open the invoice processing demo</a>')
+        if status == "Built" and name in AI_PROJECT_LINKS:
+            href, label, icon_name = AI_PROJECT_LINKS[name]
+            action = (f'<a class="btn btn-primary btn-sm" href="{href}">'
+                      f'{icon(icon_name)} {esc(label)}</a>')
         else:
             action = '<span class="ai-soon">Not built yet — no results claimed</span>'
         project_cards.append(
@@ -2446,9 +2514,10 @@ def render_ai_accounting() -> str:
       <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><span class="current">AI in Accounting</span></div>
       <span class="eyebrow">AI in Accounting · IIMB SWAYAM notes</span>
       <h1>AI in Accounting: what I studied, what I built, and what AI still cannot do.</h1>
-      <p class="lead">I'm Fakru Uddin Papon, a B.Com student at BHU (Banaras Hindu University). This page keeps my AI in Accounting learning honest: the concepts I studied, the tools I only studied, one working invoice processing demo, and the limits I would not ignore in real accounting automation. I also use Python for finance practice to check the arithmetic behind each example.</p>
+      <p class="lead">I'm Fakru Uddin Papon, a B.Com student at BHU (Banaras Hindu University). This page keeps my AI in Accounting learning honest: the concepts I studied, the tools I only studied, five working rule-based browser demos, and the limits I would not ignore in real accounting automation. I also use Python for finance practice to check the arithmetic behind each example.</p>
       <div class="row row-wrap" style="margin-top:18px">
-        <a class="btn btn-primary" href="invoice-processing.html">{icon("file")} Try the invoice processing demo</a>
+        <a class="btn btn-primary" href="run-all-checks.html">{icon("shield")} Run all checks</a>
+        <a class="btn btn-outline" href="#projects">{icon("briefcase")} See all five demos</a>
         <a class="btn btn-outline" href="#studied">{icon("library")} Jump to what I studied</a>
       </div>
     </div>
@@ -2498,10 +2567,17 @@ def render_ai_accounting() -> str:
           <div>
             <span class="eyebrow">Block 3</span>
             <h2>Projects — Built, In progress or Planned</h2>
-            <p class="muted">Every project carries an honest status. <strong>Built</strong> means a working demo is available now; <strong>In progress</strong> means started but not ready to show; <strong>Planned</strong> means not started yet. Only invoice processing is built so far.</p>
+            <p class="muted">Every project carries an honest status. <strong>Built</strong> means a working demo is available now; <strong>In progress</strong> means started but not ready to show; <strong>Planned</strong> means not started yet. All five demos are built and run only in your browser on made-up sample data. They are transparent <strong>rule-based</strong> checks, not trained AI models — and a flag means “review this row”, not proof of a problem.</p>
           </div>
         </div>
         <div class="ai-project-grid">{project_cards_html}</div>
+        <div class="ai-callout" style="margin-top:16px">
+          <span class="pill pill-amber">Combined demo</span>
+          <p><strong>Run all checks</strong> sends one combined invoice CSV through invoice processing, compliance checks and fraud detection together, so you can see which rules fire on the same rows. It is the fastest way to compare the three rule sets on fictional data.</p>
+        </div>
+        <div class="row row-wrap" style="margin-top:14px">
+          <a class="btn btn-primary" href="run-all-checks.html">{icon("shield")} Open Run all checks</a>
+        </div>
       </div>
     </div>
   </section>
@@ -2538,7 +2614,7 @@ def render_ai_accounting() -> str:
 </main>'''
     return page(
         "AI in Accounting Notes & Projects",
-        "AI in Accounting notes by Fakru Uddin Papon: what I studied, tools I studied, honest project status and limits — including an invoice processing demo.",
+        "AI in Accounting notes by Fakru Uddin Papon: what I studied, tools I studied, five rule-based browser demos and the limits of accounting automation.",
         "ai", "", body, canonical=SITE_URL + "ai-in-accounting.html",
     )
 
@@ -2769,6 +2845,1229 @@ def render_invoice_processing() -> str:
 
 
 # ---------------------------------------------------------------------------
+# Shared helpers for the rule-based browser demos
+# ---------------------------------------------------------------------------
+DEMO_BACK = (
+    '<div class="row row-wrap" style="margin-top:18px">'
+    '<a class="btn btn-outline" href="ai-in-accounting.html">' + icon("spark") +
+    ' Back to AI in Accounting</a>'
+    '<a class="btn btn-outline" href="run-all-checks.html">' + icon("shield") +
+    ' Run all checks</a>'
+    '</div>'
+)
+
+DEMO_BACK_AI = (
+    '<div class="row row-wrap" style="margin-top:18px">'
+    '<a class="btn btn-outline" href="ai-in-accounting.html">' + icon("spark") +
+    ' Back to AI in Accounting</a>'
+    '</div>'
+)
+
+DEMO_LIMITS = (
+    '<div class="card card-pad invoice-limits" style="margin-top:18px">'
+    '<div class="row row-wrap" style="align-items:flex-start;gap:12px">'
+    '<span class="pill pill-outline">Limits</span>'
+    '<div class="grow">'
+    '<h3 style="font-size:1.05rem;margin-bottom:4px">Rule-based, not trained AI — a flag means review, not proof</h3>'
+    '<p class="muted small">These demos use transparent, hand-written rules that run in your browser on made-up '
+    'sample data. Nothing is uploaded to a server and no machine-learning model is trained or called. '
+    'A flagged row needs a person to check the source document, and a clean row is not a guarantee that '
+    'nothing is wrong. Part of the <a href="ai-in-accounting.html">AI in Accounting page</a>.</p>'
+    '</div></div></div>'
+)
+
+
+def clean_text(value) -> str:
+    return str(value if value is not None else "").strip()
+
+
+def fmt_num(value: float) -> str:
+    """Format numbers like tax rates without trailing zeros: 18.0 -> '18', 18.5 -> '18.5'."""
+    text = f"{float(value):.4f}".rstrip("0").rstrip(".")
+    return text if text not in ("", "-0") else "0"
+
+
+def fmt_plain(value: float) -> str:
+    return f"{float(value):.2f}"
+
+
+def parse_iso_date(text) -> date | None:
+    raw = clean_text(text)
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+        return None
+    try:
+        return datetime.strptime(raw, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+
+
+def read_sample_text(path: Path, label: str) -> str:
+    if not path.exists():
+        raise SystemExit(f"Missing sample {label}: {path}")
+    return path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").strip("\n")
+
+
+def load_sample_csv(path: Path, columns: tuple[str, ...], label: str) -> list[dict]:
+    if not path.exists():
+        raise SystemExit(f"Missing sample {label} CSV: {path}")
+    with path.open(encoding="utf-8-sig", newline="") as fh:
+        reader = csv.DictReader(fh)
+        fieldnames = [(name or "").strip() for name in (reader.fieldnames or [])]
+        missing = [col for col in columns if col not in fieldnames]
+        if missing:
+            raise SystemExit(f"Sample {label} CSV is missing column(s): " + ", ".join(missing))
+        rows = []
+        for row in reader:
+            clean = {col: clean_text(row.get(col)) for col in columns}
+            if any(clean.values()):
+                rows.append(clean)
+    if not rows:
+        raise SystemExit(f"Sample {label} CSV has no rows.")
+    return rows
+
+
+def json_script(script_id: str, payload) -> str:
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+    raw = raw.replace("</", "<\\/").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    return f'<script type="application/json" id="{script_id}">{raw}</script>'
+
+
+def flag_pills_html(flags: list[str], ok_text: str = "OK — no issues") -> str:
+    if not flags:
+        return f'<span class="flag-pill flag-ok">{esc(ok_text)}</span>'
+    return '<div class="flag-list">' + "".join(
+        f'<span class="flag-pill flag-bad">{esc(flag)}</span>' for flag in flags
+    ) + '</div>'
+
+
+def mini_stats_html(cards: list[tuple[str, object, str]]) -> str:
+    return "".join(
+        f'<div class="mini-stat card"><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div>'
+        f'<div class="d">{esc(d)}</div></div>'
+        for k, v, d in cards
+    )
+
+
+# ---------------------------------------------------------------------------
+# Demo 1 — Data entry automation (pasted lines -> structured rows + CSV)
+# ---------------------------------------------------------------------------
+def parse_entry_date(text: str) -> tuple[str, bool]:
+    raw = clean_text(text)
+    if not raw:
+        return "", False
+    match = re.fullmatch(r"(\d{4})-(\d{2})-(\d{2})", raw)
+    if match:
+        year, month, day = (int(g) for g in match.groups())
+    else:
+        match = re.fullmatch(r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})", raw)
+        if not match:
+            return "", False
+        day, month, year = (int(g) for g in match.groups())
+    try:
+        return date(year, month, day).isoformat(), True
+    except ValueError:
+        return "", False
+
+
+def parse_entry_amount(raw: str) -> tuple[float | None, str]:
+    text = clean_text(raw)
+    cleaned = text.replace(",", "").replace("₹", "").replace("\u20b9", "").strip()
+    if not cleaned:
+        return None, "Missing amount"
+    try:
+        value = float(cleaned)
+    except ValueError:
+        return None, f"Invalid amount: {text}"
+    if not math.isfinite(value):
+        return None, f"Invalid amount: {text}"
+    if value < 0:
+        return None, f"Negative amount: {text}"
+    return value, ""
+
+
+def parse_ledger_lines(text: str) -> list[dict]:
+    """Parse 'date | party | reference | amount' lines; unclear rows get 'Needs review' reasons.
+
+    Mirrors parseLedgerLines() in assets/portfolio.js.
+    """
+    results: list[dict] = []
+    line_no = 0
+    for raw_line in str(text or "").splitlines():
+        line = raw_line.strip()
+        if not line:
+            continue
+        line_no += 1
+        parts = [part.strip() for part in line.split("|")]
+        flags: list[str] = []
+        if len(parts) < 4:
+            flags.append("Expected 4 fields: date | party | reference | amount")
+            parts = parts + [""] * (4 - len(parts))
+        date_raw = parts[0]
+        party = parts[1]
+        reference = parts[2]
+        amount_raw = " | ".join(parts[3:]).strip()
+        iso_date, date_ok = parse_entry_date(date_raw)
+        if not date_raw:
+            flags.append("Missing date")
+        elif not date_ok:
+            flags.append(f"Invalid date: {date_raw}")
+        if not party:
+            flags.append("Missing party")
+        if not reference:
+            flags.append("Missing reference")
+        amount, amount_issue = parse_entry_amount(amount_raw)
+        if amount_issue:
+            flags.append(amount_issue)
+        results.append({
+            "line": line_no,
+            "date": iso_date if date_ok else date_raw,
+            "party": party,
+            "reference": reference,
+            "amount": amount,
+            "flags": flags,
+        })
+    return results
+
+
+def entry_summary(results: list[dict]) -> dict:
+    total = len(results)
+    ready = sum(1 for r in results if not r["flags"])
+    return {
+        "total": total,
+        "ready": ready,
+        "review": total - ready,
+        "issues": sum(len(r["flags"]) for r in results),
+    }
+
+
+def entry_stats_html(results: list[dict]) -> str:
+    s = entry_summary(results)
+    return mini_stats_html([
+        ("Lines read", s["total"], "Non-empty lines parsed"),
+        ("Ready rows", s["ready"], "Date, party, reference, amount"),
+        ("Needs review", s["review"], "Unclear rows kept visible"),
+        ("Reasons raised", s["issues"], "Across all checks"),
+    ])
+
+
+def entry_rows_html(results: list[dict]) -> str:
+    rows = []
+    for r in results:
+        row_cls = ' class="inv-row-flagged"' if r["flags"] else ""
+        date_cell = esc(r["date"]) if r["date"] else '<span class="inv-missing">Missing</span>'
+        party_cell = esc(r["party"]) if r["party"] else '<span class="inv-missing">Missing</span>'
+        ref_cell = esc(r["reference"]) if r["reference"] else '<span class="inv-missing">Missing</span>'
+        if r["amount"] is None:
+            amount_cell = '<td class="num inv-missing">—</td>'
+        else:
+            amount_cell = f'<td class="num">{esc(money(r["amount"]))}</td>'
+        status = ('<span class="flag-pill flag-bad">Needs review</span>' if r["flags"]
+                  else '<span class="flag-pill flag-ok">Ready</span>')
+        if r["flags"]:
+            notes = '<div class="flag-list">' + "".join(
+                f'<span class="flag-pill flag-bad">{esc(flag)}</span>' for flag in r["flags"]
+            ) + '</div>'
+        else:
+            notes = '<span class="muted small">—</span>'
+        rows.append(
+            f'<tr{row_cls}><td class="num">{r["line"]}</td><td>{date_cell}</td><td>{party_cell}</td>'
+            f'<td>{ref_cell}</td>{amount_cell}<td>{status}</td><td>{notes}</td></tr>'
+        )
+    return "".join(rows)
+
+
+def render_data_entry() -> str:
+    sample_text = read_sample_text(SAMPLE_LEDGER_LINES_TXT, "ledger lines")
+    results = parse_ledger_lines(sample_text)
+    s = entry_summary(results)
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="ai-in-accounting.html">AI in Accounting</a><span class="sep">/</span><span class="current">Data entry automation</span></div>
+      <span class="eyebrow">Project · Built · Rule-based browser demo</span>
+      <h1>Data entry automation demo: turn pasted lines into structured rows.</h1>
+      <p class="lead">Paste ledger lines in the form <span class="mono">date | party | reference | amount</span> (or upload a text/CSV file of lines). The page parses each line into date, party, reference and amount, marks unclear rows <strong>Needs review</strong> with the reason, and lets you download the structured result as CSV.</p>
+      {DEMO_BACK}
+    </div>
+  </section>
+
+  <section class="section-tight" id="data-entry-demo" style="padding-top:8px">
+    <div class="container">
+      <div class="sample-banner" role="note">
+        <span class="pill pill-amber">Sample data</span>
+        <p><strong>All built-in ledger lines are made up.</strong> Party names, references, dates and amounts are fictional and exist only to show how the parser behaves. Paste your own lines or upload a file to test other rows — everything is processed in your browser and never sent to a server.</p>
+      </div>
+
+      <div class="card demo-input-card" id="dataEntryDemo">
+        <div class="demo-input-head">
+          <div>
+            <label class="field-label" for="dataEntryInput">Ledger lines — one per line</label>
+            <p class="demo-hint" id="dataEntryHint">Format: <span class="mono">date | party | reference | amount</span>. Accepted dates: YYYY-MM-DD, DD/MM/YYYY or DD-MM-YYYY. Amounts may include ₹ and commas.</p>
+          </div>
+          <div class="demo-actions">
+            <a class="btn btn-outline btn-sm" href="data/sample_ledger_lines.txt" download>{icon("download")} Sample lines TXT</a>
+            <button class="btn btn-ghost btn-sm" id="dataEntryResetBtn" type="button">{icon("refresh")} Reset to sample</button>
+          </div>
+        </div>
+        <textarea class="textarea" id="dataEntryInput" rows="12" spellcheck="false" aria-describedby="dataEntryHint">{esc(sample_text)}</textarea>
+        <div class="dropzone compact" id="dataEntryUploadZone" role="button" tabindex="0" aria-label="Upload a text or CSV file of ledger lines">
+          <span class="dropzone-icon">{icon("upload")}</span>
+          <div><strong>Or upload a text / CSV file of lines</strong><small>Drop a .txt or .csv file here or click to browse — up to 1 MB. Each non-empty line should use date | party | reference | amount.</small></div>
+          <input type="file" id="dataEntryFileInput" accept=".txt,.csv,text/plain,text/csv" hidden>
+        </div>
+        <div class="demo-actions">
+          <button class="btn btn-primary" id="dataEntryParseBtn" type="button">{icon("refresh")} Parse lines</button>
+          <button class="btn btn-outline" id="dataEntryDownloadBtn" type="button">{icon("download")} Download results CSV</button>
+          <span class="upload-note">Unclear rows are never dropped: they stay in the table marked “Needs review”.</span>
+        </div>
+      </div>
+      <div id="dataEntryMessages" class="demo-messages" aria-live="polite"></div>
+      <p class="result-count" id="dataEntryStatus">Showing built-in sample lines — {s["total"]} made-up ledger lines.</p>
+      <div class="mini-stats" id="dataEntryStats">{entry_stats_html(results)}</div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table invoice-table entry-table" aria-label="Data entry parsing results">
+            <thead><tr><th class="num">Line</th><th>Date</th><th>Party</th><th>Reference</th><th class="num">Amount (₹)</th><th>Status</th><th>Reasons</th></tr></thead>
+            <tbody id="dataEntryTableBody">{entry_rows_html(results)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="data-entry-rules">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Parsing rules</span><h2 style="margin-top:8px">What the parser checks</h2></div>
+        <p class="muted">Simple rules applied to every non-empty line. A row is marked <strong>Ready</strong> only when all four fields are clear; otherwise it is marked <strong>Needs review</strong>.</p>
+      </div>
+      <div class="info-grid invoice-rules">
+        <div class="note-card"><span class="note-num">{icon("table", 14)}</span><div><h4>1 · Four pipe-separated fields</h4><p>Each line is split on <span class="mono">|</span> into date, party, reference and amount. Lines with fewer than four fields are kept and flagged, never silently dropped.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("check", 14)}</span><div><h4>2 · Real calendar dates</h4><p><span class="mono">YYYY-MM-DD</span>, <span class="mono">DD/MM/YYYY</span> and <span class="mono">DD-MM-YYYY</span> are accepted and normalised to ISO <span class="mono">YYYY-MM-DD</span>. Impossible dates such as 31/02/2026 are flagged.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("warn", 14)}</span><div><h4>3 · Party and reference present</h4><p>Blank party names and blank reference numbers are flagged as missing so they can be fixed before import.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("calculator", 14)}</span><div><h4>4 · Numeric amount</h4><p>Amounts may contain <span class="mono">₹</span> and thousands separators. Text like “about 3,000”, blank amounts and negative values are flagged for review.</p></div></div>
+      </div>
+      {DEMO_LIMITS}
+    </div>
+  </section>
+</main>'''
+    return page(
+        "Data Entry Automation Demo",
+        "Browser-only data entry automation demo: paste ledger lines, get structured date, party, reference and amount rows, review unclear rows and download CSV.",
+        "data-entry", "", body, canonical=SITE_URL + "data-entry.html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Demo 2 — Financial forecasting (period,revenue CSV -> linear trend + MAE)
+# ---------------------------------------------------------------------------
+def _median(values: list[float]) -> float:
+    ordered = sorted(values)
+    mid = len(ordered) // 2
+    if len(ordered) % 2:
+        return ordered[mid]
+    return (ordered[mid - 1] + ordered[mid]) / 2.0
+
+
+def validate_revenue_rows(rows: list[dict]) -> tuple[list[dict], list[str]]:
+    cleaned: list[dict] = []
+    errors: list[str] = []
+    for idx, row in enumerate(rows, start=1):
+        period = clean_text(row.get("period"))
+        revenue_raw = clean_text(row.get("revenue"))
+        if not period:
+            errors.append(f"Row {idx}: missing period.")
+        revenue = parse_invoice_amount(revenue_raw)
+        if not revenue_raw:
+            errors.append(f"Row {idx}: missing revenue.")
+        elif revenue is None:
+            errors.append(f"Row {idx}: revenue is not a number ({revenue_raw}).")
+        elif revenue < 0:
+            errors.append(f"Row {idx}: revenue cannot be negative ({revenue_raw}).")
+        if period and revenue is not None and revenue >= 0:
+            cleaned.append({"period": period, "revenue": revenue})
+    return cleaned, errors
+
+
+def fit_linear_trend(values: list[float]) -> tuple[float, float, list[float]]:
+    n = len(values)
+    mean_x = (n - 1) / 2.0
+    mean_y = sum(values) / n
+    denom = sum((x - mean_x) ** 2 for x in range(n))
+    slope = (sum((x - mean_x) * (y - mean_y) for x, y in enumerate(values)) / denom) if denom else 0.0
+    intercept = mean_y - slope * mean_x
+    fitted = [intercept + slope * x for x in range(n)]
+    return slope, intercept, fitted
+
+
+def forecast_period_labels(periods: list[str]) -> list[str]:
+    if all(re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", p) for p in periods):
+        year = int(periods[-1][:4])
+        month = int(periods[-1][5:7])
+        labels = []
+        for _ in range(FORECAST_HORIZON):
+            month += 1
+            if month > 12:
+                month = 1
+                year += 1
+            labels.append(f"{year:04d}-{month:02d}")
+        return labels
+    return [f"Next {k + 1}" for k in range(FORECAST_HORIZON)]
+
+
+def forecast_revenue(series: list[dict]) -> dict:
+    n = len(series)
+    if n < 3:
+        raise ValueError("At least 3 periods are needed to fit a trend and measure the last-3-period error.")
+    periods = [row["period"] for row in series]
+    values = [float(row["revenue"]) for row in series]
+    slope, intercept, fitted = fit_linear_trend(values)
+    forecast_values = [intercept + slope * (n + k) for k in range(FORECAST_HORIZON)]
+    forecast_periods = forecast_period_labels(periods)
+    window = min(BACKTEST_WINDOW, n)
+    errors = [abs(values[i] - fitted[i]) for i in range(n - window, n)]
+    mae = sum(errors) / window
+    return {
+        "periods": periods,
+        "history": values,
+        "fitted": fitted,
+        "errors": errors,
+        "slope": slope,
+        "intercept": intercept,
+        "forecast_periods": forecast_periods,
+        "forecast_values": forecast_values,
+        "window": window,
+        "mae": mae,
+        "n": n,
+    }
+
+
+def load_sample_revenue() -> list[dict]:
+    rows = load_sample_csv(SAMPLE_REVENUE_CSV, REVENUE_COLUMNS, "revenue")
+    cleaned, errors = validate_revenue_rows(rows)
+    if errors:
+        raise SystemExit("Sample revenue CSV has invalid rows: " + " ".join(errors))
+    return cleaned
+
+
+def axis_money(value: float) -> str:
+    if abs(value) >= 1e5:
+        return f"₹{value / 1e5:.1f}L"
+    if abs(value) >= 1e3:
+        return f"₹{value / 1e3:.0f}k"
+    return f"₹{value:.0f}"
+
+
+CHART_W, CHART_H = 720, 270
+CHART_PAD_L, CHART_PAD_R, CHART_PAD_T, CHART_PAD_B = 68, 18, 18, 42
+
+
+def forecast_chart_svg(res: dict) -> str:
+    history = res["history"]
+    fitted = res["fitted"]
+    forecast_values = res["forecast_values"]
+    labels = res["periods"] + res["forecast_periods"]
+    n_hist = len(history)
+    total = n_hist + len(forecast_values)
+    plot_w = CHART_W - CHART_PAD_L - CHART_PAD_R
+    plot_h = CHART_H - CHART_PAD_T - CHART_PAD_B
+    all_vals = list(history) + list(forecast_values)
+    vmin, vmax = min(all_vals), max(all_vals)
+    if vmax == vmin:
+        vmin, vmax = vmin - 1.0, vmax + 1.0
+    span = vmax - vmin
+    vmin = max(0.0, vmin - span * 0.08)
+    vmax = vmax + span * 0.08
+
+    def x_at(i: int) -> float:
+        return CHART_PAD_L + plot_w * i / (total - 1)
+
+    def y_at(v: float) -> float:
+        return CHART_PAD_T + plot_h * (1 - (v - vmin) / (vmax - vmin))
+
+    parts = [f'<rect x="0" y="0" width="{CHART_W}" height="{CHART_H}" rx="12" fill="#FFFFFF"/>']
+    for k in range(4):
+        val = vmin + (vmax - vmin) * k / 3
+        y = y_at(val)
+        parts.append(f'<line x1="{CHART_PAD_L}" y1="{y:.1f}" x2="{CHART_W - CHART_PAD_R}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
+        parts.append(f'<text x="{CHART_PAD_L - 8}" y="{y + 3:.1f}" text-anchor="end" font-size="10" fill="#64748B">{esc(axis_money(val))}</text>')
+    step = max(1, math.ceil(total / 8))
+    label_idx = sorted(set(list(range(0, total, step)) + [total - 1]))
+    for i in label_idx:
+        parts.append(f'<text x="{x_at(i):.1f}" y="{CHART_H - CHART_PAD_B + 20}" text-anchor="middle" font-size="10" fill="#64748B">{esc(labels[i])}</text>')
+    div_x = x_at(n_hist - 1)
+    parts.append(f'<line x1="{div_x:.1f}" y1="{CHART_PAD_T}" x2="{div_x:.1f}" y2="{CHART_H - CHART_PAD_B}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 4"/>')
+    trend_pts = " ".join(f"{x_at(i):.1f},{y_at(v):.1f}" for i, v in enumerate(list(fitted) + list(forecast_values)))
+    parts.append(f'<polyline points="{trend_pts}" fill="none" stroke="#D4A017" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>')
+    actual_pts = " ".join(f"{x_at(i):.1f},{y_at(v):.1f}" for i, v in enumerate(history))
+    parts.append(f'<polyline points="{actual_pts}" fill="none" stroke="#047857" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>')
+    for i, v in enumerate(history):
+        parts.append(f'<circle cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="3.2" fill="#047857"/>')
+    for k, v in enumerate(forecast_values):
+        i = n_hist + k
+        parts.append(f'<circle cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="4.2" fill="#D4A017" stroke="#FFFFFF" stroke-width="1.5"/>')
+    label = f"Line chart of {n_hist} actual periods and {len(forecast_values)} forecast periods"
+    return (
+        f'<svg class="forecast-chart" viewBox="0 0 {CHART_W} {CHART_H}" role="img" '
+        f'aria-label="{esc(label)}" xmlns="http://www.w3.org/2000/svg"><title>{esc(label)}</title>'
+        + "".join(parts) + '</svg>'
+    )
+
+
+def forecast_stats_html(res: dict) -> str:
+    return mini_stats_html([
+        ("Periods", res["n"], "Rows read from the CSV"),
+        ("Latest actual", money(res["history"][-1]), res["periods"][-1]),
+        ("Next forecast", money(res["forecast_values"][0]), res["forecast_periods"][0]),
+        ("Avg error (last 3)", money(res["mae"]), "Mean absolute error vs trend"),
+    ])
+
+
+def forecast_rows_html(res: dict) -> str:
+    rows = []
+    n = res["n"]
+    for i in range(n):
+        rows.append(
+            f'<tr><td>{esc(res["periods"][i])}</td><td><span class="flag-pill flag-ok">Actual</span></td>'
+            f'<td class="num">{esc(money(res["history"][i]))}</td>'
+            f'<td class="num">{esc(money(res["fitted"][i]))}</td>'
+            f'<td class="num">{esc(money(res["errors"][i - (n - res["window"])])) if i >= n - res["window"] else "—"}</td></tr>'
+        )
+    for k, label in enumerate(res["forecast_periods"]):
+        value = res["forecast_values"][k]
+        rows.append(
+            f'<tr class="inv-row-forecast"><td>{esc(label)}</td>'
+            f'<td><span class="flag-pill flag-gold">Forecast</span></td>'
+            f'<td class="num">{esc(money(value))}</td><td class="num">{esc(money(value))}</td>'
+            f'<td class="num">—</td></tr>'
+        )
+    return "".join(rows)
+
+
+def render_financial_forecasting() -> str:
+    sample_csv = read_sample_text(SAMPLE_REVENUE_CSV, "revenue CSV")
+    res = forecast_revenue(load_sample_revenue())
+    slope_text = ("+" if res["slope"] >= 0 else "") + money(res["slope"])
+    status = (f'Showing built-in sample data — {res["n"]} made-up periods. Trend {slope_text} per period; '
+              f'next periods {res["forecast_periods"][0]} to {res["forecast_periods"][-1]}.')
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="ai-in-accounting.html">AI in Accounting</a><span class="sep">/</span><span class="current">Financial forecasting</span></div>
+      <span class="eyebrow">Project · Built · Rule-based browser demo</span>
+      <h1>Financial forecasting demo: fit a trend line and check its error.</h1>
+      <p class="lead">Upload a CSV with <span class="mono">period, revenue</span> columns. The page fits a straight-line trend by least squares, projects the next three periods on a chart, and reports the average error on the last three periods — transparent arithmetic, not a trained AI model.</p>
+      {DEMO_BACK}
+    </div>
+  </section>
+
+  <section class="section-tight" id="forecast-demo" style="padding-top:8px">
+    <div class="container">
+      <div class="sample-banner" role="note">
+        <span class="pill pill-amber">Sample data</span>
+        <p><strong>All built-in revenue figures are made up.</strong> The 12 monthly periods are fictional and exist only to demonstrate the trend calculation. Upload your own CSV to test other numbers — the file is read in your browser and never uploaded to a server.</p>
+      </div>
+
+      <div class="card upload-bar" id="forecastDemo">
+        <div class="dropzone" id="forecastUploadZone" role="button" tabindex="0" aria-label="Upload a revenue CSV">
+          <span class="dropzone-icon">{icon("upload")}</span>
+          <div><strong>Upload a revenue CSV</strong><small>Drop your file here or click to browse — up to 1 MB and 500 periods. Required columns: period, revenue. At least 3 periods are needed.</small></div>
+          <input type="file" id="forecastFileInput" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="upload-side">
+          <div class="upload-actions">
+            <a class="btn btn-outline btn-sm" href="data/sample_revenue.csv" download>{icon("download")} Sample revenue CSV</a>
+            <button class="btn btn-ghost btn-sm" id="forecastResetBtn" type="button">{icon("refresh")} Reset to sample</button>
+            <button class="btn btn-outline btn-sm" id="forecastDownloadBtn" type="button">{icon("download")} Results CSV</button>
+          </div>
+          <p class="upload-note">Periods such as <span class="mono">2025-01</span> are rolled forward automatically; any other period label gets a “Next 1, 2, 3” forecast label. Invalid rows are reported, never silently skipped.</p>
+        </div>
+      </div>
+      <div id="forecastMessages" class="demo-messages" aria-live="polite"></div>
+      <p class="result-count" id="forecastStatus">{esc(status)}</p>
+      <div class="mini-stats" id="forecastStats">{forecast_stats_html(res)}</div>
+
+      <div class="forecast-layout">
+        <div class="card forecast-chart-card">
+          <div id="forecastChart">{forecast_chart_svg(res)}</div>
+          <div class="chart-legend">
+            <span><i class="legend-dot actual"></i>Actual revenue</span>
+            <span><i class="legend-dot trend"></i>Trend line + forecast</span>
+          </div>
+        </div>
+        <aside class="card forecast-notes">
+          <h3>How this forecast works</h3>
+          <p>A straight-line trend is fitted by least squares over the periods you provide. Forecasts simply extend that line three periods ahead — useful for practice, not a prediction of real events.</p>
+          <p>The average error is the mean absolute difference between actual revenue and the fitted trend over the last three periods. It measures fit on history, not future accuracy, and gives no weight to seasonality or external factors.</p>
+          <p class="tiny faint">Rule-based arithmetic only — no model is trained and no data leaves your browser.</p>
+        </aside>
+      </div>
+
+      <div class="card table-card" style="margin-top:18px">
+        <div class="table-scroll">
+          <table class="data-table invoice-table forecast-table" aria-label="Financial forecasting results">
+            <thead><tr><th>Period</th><th>Type</th><th class="num">Actual / forecast (₹)</th><th class="num">Trend line (₹)</th><th class="num">Error (₹)</th></tr></thead>
+            <tbody id="forecastTableBody">{forecast_rows_html(res)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="forecast-rules">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Forecast rules</span><h2 style="margin-top:8px">What the demo calculates</h2></div>
+        <p class="muted">Three transparent calculations, repeated in Python at build time and in JavaScript when you upload a file.</p>
+      </div>
+      <div class="info-grid invoice-rules">
+        <div class="note-card"><span class="note-num">{icon("trend", 14)}</span><div><h4>1 · Straight-line trend</h4><p>Least squares fits <span class="mono">revenue = intercept + slope × period index</span>. The slope tells you the average change in revenue per period.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("chart", 14)}</span><div><h4>2 · Three-period forecast</h4><p>The same line is extended three periods beyond the last row. <span class="mono">YYYY-MM</span> labels roll forward by month; other labels become Next 1, Next 2, Next 3.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("target", 14)}</span><div><h4>3 · Average error (last 3)</h4><p>For the last three actual periods, the demo takes the absolute gap between actual revenue and the trend value, then averages those gaps (mean absolute error).</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("warn", 14)}</span><div><h4>4 · Input checks</h4><p>Each row needs a period and a non-negative number for revenue. Files with missing columns, fewer than 3 rows or unreadable values show a clear error instead of guessing.</p></div></div>
+      </div>
+      {DEMO_LIMITS}
+    </div>
+  </section>
+</main>
+{json_script("forecastSampleCsv", sample_csv)}'''
+    return page(
+        "Financial Forecasting Demo",
+        "Browser-only forecasting demo: upload a period,revenue CSV for a linear trend, a 3-period forecast chart and last-3-period average error.",
+        "forecasting", "", body, canonical=SITE_URL + "financial-forecasting.html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Demo 3 — Fraud and anomaly detection (payment CSV -> rule flags + reasons)
+# ---------------------------------------------------------------------------
+def _fraud_dup_key(row: dict, amount: float | None) -> str:
+    invoice_no = clean_text(row.get("invoice_no")).lower()
+    if not invoice_no or amount is None:
+        return ""
+    return invoice_no + "|" + f"{amount:.2f}"
+
+
+def detect_fraud(rows: list[dict]) -> list[dict]:
+    """Flag duplicate payments, median/MAD outliers, large round amounts, Sunday entries and bad dates.
+
+    Mirrors detectFraud() in assets/portfolio.js so the built-in sample results and
+    browser-uploaded results follow exactly the same rules.
+    """
+    cleaned = [{col: clean_text(row.get(col)) for col in FRAUD_COLUMNS} for row in rows]
+    parsed = []
+    for row in cleaned:
+        amount_raw = row["amount"]
+        amount = parse_invoice_amount(amount_raw)
+        if not amount_raw:
+            amount_flag = "Missing amount"
+            amount = None
+        elif amount is None or amount < 0:
+            amount_flag = f"Invalid amount: {amount_raw}"
+            amount = None
+        else:
+            amount_flag = ""
+        parsed.append({"row": row, "amount": amount, "amount_flag": amount_flag})
+
+    valid_amounts = [p["amount"] for p in parsed if p["amount"] is not None]
+    median = _median(valid_amounts) if valid_amounts else None
+    mad = _median([abs(a - median) for a in valid_amounts]) if valid_amounts else None
+    if mad is not None and mad == 0:
+        mad = sum(abs(a - median) for a in valid_amounts) / len(valid_amounts)
+
+    counts: Counter = Counter()
+    for p in parsed:
+        p["dup_key"] = _fraud_dup_key(p["row"], p["amount"])
+        if p["dup_key"]:
+            counts[p["dup_key"]] += 1
+
+    results = []
+    for p in parsed:
+        row = p["row"]
+        amount = p["amount"]
+        flags: list[str] = []
+        key = p["dup_key"]
+        if key and counts[key] > 1:
+            flags.append(
+                f'Duplicate payment: invoice {row["invoice_no"]}, amount {fmt_plain(amount)} ({counts[key]}×)'
+            )
+        if (amount is not None and median is not None and mad is not None
+                and len(valid_amounts) >= 3 and mad > 0 and amount > median):
+            z = MAD_SCALE * (amount - median) / mad
+            if z > MAD_Z_THRESHOLD:
+                flags.append(
+                    f"Unusually large amount: robust z = {z:.2f} "
+                    f"(median {fmt_plain(median)}, MAD {fmt_plain(mad)})"
+                )
+        if (amount is not None and amount >= ROUND_AMOUNT_MIN
+                and abs(amount % ROUND_AMOUNT_STEP) < 1e-6):
+            flags.append(
+                f"Large round amount: {fmt_plain(amount)} is a multiple of {ROUND_AMOUNT_STEP:.0f} "
+                f"(≥ {ROUND_AMOUNT_MIN:.0f})"
+            )
+        date_text = row["date"]
+        if date_text:
+            iso = parse_iso_date(date_text)
+            if iso is None:
+                flags.append(f"Invalid date: {date_text} (use YYYY-MM-DD)")
+            elif iso.weekday() == 6:
+                flags.append(f"Sunday entry: {iso.isoformat()} falls on a Sunday")
+        else:
+            flags.append("Missing date")
+        if p["amount_flag"]:
+            flags.append(p["amount_flag"])
+        results.append({
+            "payment_id": row["payment_id"],
+            "date": row["date"],
+            "vendor": row["vendor"],
+            "invoice_no": row["invoice_no"],
+            "amount": amount,
+            "flags": flags,
+        })
+    return results
+
+
+def fraud_summary(results: list[dict]) -> dict:
+    total = len(results)
+    clean = sum(1 for r in results if not r["flags"])
+    return {
+        "total": total,
+        "clean": clean,
+        "flagged": total - clean,
+        "issues": sum(len(r["flags"]) for r in results),
+    }
+
+
+def fraud_stats_html(results: list[dict]) -> str:
+    s = fraud_summary(results)
+    return mini_stats_html([
+        ("Payments checked", s["total"], "Rows read from the CSV"),
+        ("Clean rows", s["clean"], "No flags raised"),
+        ("Flagged for review", s["flagged"], "Check the source document"),
+        ("Flags raised", s["issues"], "Across all rules"),
+    ])
+
+
+def _text_or_missing(value: str) -> str:
+    return esc(value) if value else '<span class="inv-missing">Missing</span>'
+
+
+def _amount_or_dash(value: float | None) -> str:
+    return '<td class="num inv-missing">—</td>' if value is None else f'<td class="num">{esc(money(value))}</td>'
+
+
+def fraud_rows_html(results: list[dict]) -> str:
+    rows = []
+    for r in results:
+        row_cls = ' class="inv-row-flagged"' if r["flags"] else ""
+        rows.append(
+            f'<tr{row_cls}><td>{_text_or_missing(r["payment_id"])}</td>'
+            f'<td>{_text_or_missing(r["date"])}</td>'
+            f'<td>{_text_or_missing(r["vendor"])}</td>'
+            f'<td>{_text_or_missing(r["invoice_no"])}</td>'
+            f'{_amount_or_dash(r["amount"])}'
+            f'<td>{flag_pills_html(r["flags"])}</td></tr>'
+        )
+    return "".join(rows)
+
+
+def render_fraud_detection() -> str:
+    sample_csv = read_sample_text(SAMPLE_FRAUD_CSV, "fraud payments CSV")
+    results = detect_fraud(load_sample_csv(SAMPLE_FRAUD_CSV, FRAUD_COLUMNS, "fraud payments"))
+    s = fraud_summary(results)
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="ai-in-accounting.html">AI in Accounting</a><span class="sep">/</span><span class="current">Fraud &amp; anomaly detection</span></div>
+      <span class="eyebrow">Project · Built · Rule-based browser demo</span>
+      <h1>Fraud &amp; anomaly detection demo: flag unusual payments with reasons.</h1>
+      <p class="lead">Upload a payments CSV with <span class="mono">payment_id, date, vendor, invoice_no, amount</span>. The page flags duplicate payments, unusually large amounts using median/MAD, large round amounts and Sunday entries — and shows the reason for every flag. A flag means “review this row”, not proof of fraud.</p>
+      {DEMO_BACK}
+    </div>
+  </section>
+
+  <section class="section-tight" id="fraud-demo" style="padding-top:8px">
+    <div class="container">
+      <div class="sample-banner" role="note">
+        <span class="pill pill-amber">Sample data</span>
+        <p><strong>All built-in payments are made up.</strong> Payment IDs, vendors, invoice numbers, dates and amounts are fictional and exist only to demonstrate the rules. Upload your own CSV to test other rows — the file is read in your browser and never uploaded to a server.</p>
+      </div>
+
+      <div class="card upload-bar" id="fraudDemo">
+        <div class="dropzone" id="fraudUploadZone" role="button" tabindex="0" aria-label="Upload a payments CSV">
+          <span class="dropzone-icon">{icon("upload")}</span>
+          <div><strong>Upload a payments CSV</strong><small>Drop your file here or click to browse — up to 1 MB and 500 payments. Required columns: payment_id, date, vendor, invoice_no, amount.</small></div>
+          <input type="file" id="fraudFileInput" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="upload-side">
+          <div class="upload-actions">
+            <a class="btn btn-outline btn-sm" href="data/sample_fraud_payments.csv" download>{icon("download")} Sample payments CSV</a>
+            <button class="btn btn-ghost btn-sm" id="fraudResetBtn" type="button">{icon("refresh")} Reset to sample</button>
+            <button class="btn btn-outline btn-sm" id="fraudDownloadBtn" type="button">{icon("download")} Results CSV</button>
+          </div>
+          <p class="upload-note">Rows are never silently dropped: missing or unreadable values are flagged in the table. Dates use <span class="mono">YYYY-MM-DD</span>, and 1 January 2026 is treated as a Monday for the Sunday rule.</p>
+        </div>
+      </div>
+      <div id="fraudMessages" class="demo-messages" aria-live="polite"></div>
+      <p class="result-count" id="fraudStatus">Showing built-in sample data — {s["total"]} made-up payments.</p>
+      <div class="mini-stats" id="fraudStats">{fraud_stats_html(results)}</div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table invoice-table fraud-table" aria-label="Fraud and anomaly detection results">
+            <thead><tr><th>Payment ID</th><th>Date</th><th>Vendor</th><th>Invoice no</th><th class="num">Amount (₹)</th><th>Flags and reasons</th></tr></thead>
+            <tbody id="fraudTableBody">{fraud_rows_html(results)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="fraud-rules">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Detection rules</span><h2 style="margin-top:8px">What the demo flags</h2></div>
+        <p class="muted">Five transparent rules applied to every row. Median and MAD (median absolute deviation) are calculated from the valid amounts in the same file.</p>
+      </div>
+      <div class="info-grid invoice-rules">
+        <div class="note-card"><span class="note-num">{icon("copy", 14)}</span><div><h4>1 · Duplicate payments</h4><p>If the same <span class="mono">invoice_no</span> and amount appear on more than one payment row, every matching row is flagged with the number of occurrences.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("trend", 14)}</span><div><h4>2 · Unusually large amounts (median/MAD)</h4><p>A row is flagged when <span class="mono">0.6745 × (amount − median) ÷ MAD &gt; 3.5</span>. If MAD is 0, the mean absolute deviation from the median is used instead; fewer than 3 valid amounts disables this rule.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("calculator", 14)}</span><div><h4>3 · Large round amounts</h4><p>Amounts of ₹10,000 or more that are an exact multiple of ₹10,000 are flagged for review — round payments are common, but worth a second look.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("layers", 14)}</span><div><h4>4 · Sunday entries</h4><p>Any payment dated on a Sunday is flagged, since weekend postings can be unusual for business payments.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("warn", 14)}</span><div><h4>5 · Missing or unreadable values</h4><p>Missing or invalid dates (use <span class="mono">YYYY-MM-DD</span>) and missing, non-numeric or negative amounts are flagged so rows are never silently dropped.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("info", 14)}</span><div><h4>Reading the flags</h4><p>A statistical outlier can be a genuine large invoice, and a Sunday entry can be a scheduled transfer. Flags point a reviewer to the row; they do not prove fraud.</p></div></div>
+      </div>
+      {DEMO_LIMITS}
+    </div>
+  </section>
+</main>
+{json_script("fraudSampleCsv", sample_csv)}'''
+    return page(
+        "Fraud & Anomaly Detection Demo",
+        "Browser-only fraud detection demo: upload payments CSV to flag duplicate payments, median/MAD outliers, round amounts and Sunday entries, with reasons.",
+        "fraud", "", body, canonical=SITE_URL + "fraud-detection.html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Demo 4 — Compliance checks (GSTIN, dates, rates, tax + total arithmetic)
+# ---------------------------------------------------------------------------
+def parse_tax_rates(text) -> tuple[list[float] | None, str]:
+    raw = clean_text(text)
+    if not raw:
+        return None, "Enter at least one allowed tax rate, for example: 0, 5, 12, 18, 28."
+    rates: list[float] = []
+    for part in raw.split(","):
+        token = part.strip().rstrip("%").strip()
+        if not token:
+            continue
+        try:
+            value = float(token)
+        except ValueError:
+            return None, f'"{part.strip()}" is not a number. Enter tax rates like 0, 5, 12, 18, 28.'
+        if not math.isfinite(value) or value < 0 or value > 100:
+            return None, "Tax rates must be numbers between 0 and 100."
+        rates.append(value)
+    if not rates:
+        return None, "Enter at least one allowed tax rate, for example: 0, 5, 12, 18, 28."
+    return sorted(set(rates)), ""
+
+
+def rates_text(rates) -> str:
+    return ", ".join(fmt_num(r) for r in rates)
+
+
+def gstin_format_ok(text: str) -> bool:
+    return bool(GSTIN_PATTERN.match(clean_text(text).upper()))
+
+
+def validate_compliance(rows: list[dict], allowed_rates=DEFAULT_TAX_RATES) -> list[dict]:
+    """Check missing fields, duplicate invoice numbers, dates, GSTIN format and tax/total arithmetic.
+
+    Mirrors validateCompliance() in assets/portfolio.js. The allowed tax rates list is
+    editable in the browser demo and re-runs the same rules without re-uploading.
+    """
+    rates = [float(r) for r in allowed_rates]
+    label = rates_text(rates)
+    cleaned = [{col: clean_text(row.get(col)) for col in COMPLIANCE_COLUMNS} for row in rows]
+    counts = Counter(inv["invoice_no"].lower() for inv in cleaned if inv["invoice_no"])
+    results = []
+    for inv in cleaned:
+        flags: list[str] = []
+        missing = [col for col in COMPLIANCE_COLUMNS if not inv[col]]
+        if missing:
+            flags.append("Missing field: " + ", ".join(missing))
+        key = inv["invoice_no"].lower()
+        if key and counts.get(key, 0) > 1:
+            flags.append(f"Duplicate invoice number ({counts[key]}×)")
+        if inv["date"] and parse_iso_date(inv["date"]) is None:
+            flags.append(f'Invalid date: {inv["date"]} (use YYYY-MM-DD)')
+        if inv["gstin"] and not gstin_format_ok(inv["gstin"]):
+            flags.append(f'Invalid GSTIN format: {inv["gstin"]}')
+        taxable = parse_invoice_amount(inv["taxable_value"])
+        tax = parse_invoice_amount(inv["tax"])
+        total = parse_invoice_amount(inv["total"])
+        rate = parse_invoice_amount(inv["tax_rate"])
+        invalid = []
+        for name, value, raw in (
+            ("taxable_value", taxable, inv["taxable_value"]),
+            ("tax_rate", rate, inv["tax_rate"]),
+            ("tax", tax, inv["tax"]),
+            ("total", total, inv["total"]),
+        ):
+            if raw and (value is None or value < 0):
+                invalid.append(name)
+        if invalid:
+            flags.append("Invalid number: " + ", ".join(invalid))
+        if taxable is not None and taxable < 0:
+            taxable = None
+        if tax is not None and tax < 0:
+            tax = None
+        if total is not None and total < 0:
+            total = None
+        if rate is not None and rate >= 0:
+            if not any(abs(rate - allowed) < 1e-9 for allowed in rates):
+                flags.append(f"Tax rate {fmt_num(rate)}% is not in the allowed list ({label})")
+            if taxable is not None and tax is not None:
+                expected_tax = taxable * rate / 100.0
+                if abs(tax - expected_tax) > 0.01:
+                    flags.append(
+                        f"Tax ≠ taxable value × rate (expected {expected_tax:.2f} at {fmt_num(rate)}%)"
+                    )
+        if taxable is not None and tax is not None and total is not None:
+            expected_total = taxable + tax
+            if abs(total - expected_total) > 0.01:
+                flags.append(f"Total ≠ taxable value + tax (expected {expected_total:.2f})")
+        results.append({
+            "invoice_no": inv["invoice_no"],
+            "date": inv["date"],
+            "vendor": inv["vendor"],
+            "gstin": inv["gstin"],
+            "taxable_value": taxable,
+            "tax_rate": rate,
+            "tax": tax,
+            "total": total,
+            "flags": flags,
+        })
+    return results
+
+
+def compliance_stats_html(results: list[dict]) -> str:
+    s = invoice_summary(results)
+    return mini_stats_html([
+        ("Invoices checked", s["total"], "Rows read from the CSV"),
+        ("Clean rows", s["clean"], "No compliance flags"),
+        ("Flagged rows", s["flagged"], "Need a closer look"),
+        ("Flags raised", s["issues"], "Across all rules"),
+    ])
+
+
+def compliance_rows_html(results: list[dict]) -> str:
+    rows = []
+    for r in results:
+        row_cls = ' class="inv-row-flagged"' if r["flags"] else ""
+        rate_cell = ('<td class="num inv-missing">—</td>' if r["tax_rate"] is None
+                     else f'<td class="num">{esc(fmt_num(r["tax_rate"]))}%</td>')
+        gstin_cell = (f'<td><span class="mono">{esc(r["gstin"])}</span></td>' if r["gstin"]
+                      else '<td><span class="inv-missing">Missing</span></td>')
+        rows.append(
+            f'<tr{row_cls}><td>{_text_or_missing(r["invoice_no"])}</td>'
+            f'<td>{_text_or_missing(r["date"])}</td>'
+            f'<td>{_text_or_missing(r["vendor"])}</td>'
+            f'{gstin_cell}'
+            f'{_amount_or_dash(r["taxable_value"])}{rate_cell}'
+            f'{_amount_or_dash(r["tax"])}{_amount_or_dash(r["total"])}'
+            f'<td>{flag_pills_html(r["flags"])}</td></tr>'
+        )
+    return "".join(rows)
+
+
+def render_compliance_checks() -> str:
+    sample_csv = read_sample_text(SAMPLE_COMPLIANCE_CSV, "compliance invoices CSV")
+    rates = list(DEFAULT_TAX_RATES)
+    results = validate_compliance(load_sample_csv(SAMPLE_COMPLIANCE_CSV, COMPLIANCE_COLUMNS, "compliance invoices"), rates)
+    s = invoice_summary(results)
+    rate_label = rates_text(rates)
+    status = (f'Showing built-in sample data — {s["total"]} made-up invoices. '
+              f'Allowed tax rates: {rate_label}.')
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="ai-in-accounting.html">AI in Accounting</a><span class="sep">/</span><span class="current">Compliance checks</span></div>
+      <span class="eyebrow">Project · Built · Rule-based browser demo</span>
+      <h1>Compliance checks demo: catch missing details and tax errors.</h1>
+      <p class="lead">Upload an invoices CSV with <span class="mono">invoice_no, date, vendor, gstin, taxable_value, tax_rate, tax, total</span>. The page checks missing fields, duplicate invoice numbers, calendar dates, GSTIN format and tax and total arithmetic — and you can edit the allowed tax rates to see the results update.</p>
+      {DEMO_BACK}
+    </div>
+  </section>
+
+  <section class="section-tight" id="compliance-demo" style="padding-top:8px">
+    <div class="container">
+      <div class="sample-banner" role="note">
+        <span class="pill pill-amber">Sample data</span>
+        <p><strong>All built-in invoices are made up.</strong> Invoice numbers, vendors, GSTINs, dates and amounts are fictional and exist only to demonstrate the rules — the GSTINs are not real registrations. Upload your own CSV to test other rows; the file is read in your browser and never uploaded to a server.</p>
+      </div>
+
+      <div class="card card-pad rates-bar" aria-label="Allowed tax rates">
+        <div class="field">
+          <label for="complianceRates">Allowed tax rates (%)</label>
+          <input class="input" id="complianceRates" type="text" value="{esc(rate_label)}" inputmode="decimal" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn btn-primary" id="complianceRatesBtn" type="button">{icon("check")} Apply rates</button>
+        <p class="upload-note grow">Comma-separated numbers between 0 and 100. Applying a new list re-checks the current rows straight away. Default GST slabs: {esc(rate_label)}.</p>
+      </div>
+
+      <div class="card upload-bar" id="complianceDemo">
+        <div class="dropzone" id="complianceUploadZone" role="button" tabindex="0" aria-label="Upload a compliance invoices CSV">
+          <span class="dropzone-icon">{icon("upload")}</span>
+          <div><strong>Upload an invoices CSV</strong><small>Drop your file here or click to browse — up to 1 MB and 500 invoices. Required columns: invoice_no, date, vendor, gstin, taxable_value, tax_rate, tax, total.</small></div>
+          <input type="file" id="complianceFileInput" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="upload-side">
+          <div class="upload-actions">
+            <a class="btn btn-outline btn-sm" href="data/sample_compliance_invoices.csv" download>{icon("download")} Sample invoices CSV</a>
+            <button class="btn btn-ghost btn-sm" id="complianceResetBtn" type="button">{icon("refresh")} Reset to sample</button>
+            <button class="btn btn-outline btn-sm" id="complianceDownloadBtn" type="button">{icon("download")} Results CSV</button>
+          </div>
+          <p class="upload-note">Rows are never silently dropped: missing or unreadable values are flagged in the table. Dates use <span class="mono">YYYY-MM-DD</span>.</p>
+        </div>
+      </div>
+      <div id="complianceMessages" class="demo-messages" aria-live="polite"></div>
+      <p class="result-count" id="complianceStatus">{esc(status)}</p>
+      <div class="mini-stats" id="complianceStats">{compliance_stats_html(results)}</div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table invoice-table compliance-table" aria-label="Compliance check results">
+            <thead><tr><th>Invoice no</th><th>Date</th><th>Vendor</th><th>GSTIN</th><th class="num">Taxable (₹)</th><th class="num">Rate</th><th class="num">Tax (₹)</th><th class="num">Total (₹)</th><th>Flags</th></tr></thead>
+            <tbody id="complianceTableBody">{compliance_rows_html(results)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="compliance-rules">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Compliance rules</span><h2 style="margin-top:8px">What the demo checks</h2></div>
+        <p class="muted">Five transparent checks applied to every row. The allowed tax rates are editable above; everything else is fixed so the logic can be read and tested.</p>
+      </div>
+      <div class="info-grid invoice-rules">
+        <div class="note-card"><span class="note-num">{icon("warn", 14)}</span><div><h4>1 · Missing fields</h4><p>Blank <span class="mono">invoice_no</span>, <span class="mono">date</span>, <span class="mono">vendor</span>, <span class="mono">gstin</span>, <span class="mono">taxable_value</span>, <span class="mono">tax_rate</span>, <span class="mono">tax</span> or <span class="mono">total</span> is listed. Non-numeric values are flagged separately.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("copy", 14)}</span><div><h4>2 · Duplicate invoice numbers</h4><p>If an <span class="mono">invoice_no</span> appears more than once (ignoring case), every matching row is flagged with the number of occurrences.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("calculator", 14)}</span><div><h4>3 · Real calendar dates</h4><p>Dates must be real dates in <span class="mono">YYYY-MM-DD</span> form. Impossible dates such as 31 February or 30 February are flagged.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("shield", 14)}</span><div><h4>4 · GSTIN format</h4><p>GSTINs must match the 15-character pattern <span class="mono">[0-9]{"{2}"}[A-Z]{"{5}"}[0-9]{"{4}"}[A-Z][1-9A-Z]Z[0-9A-Z]</span> (case-insensitive). This checks format only, not whether a registration exists.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("check", 14)}</span><div><h4>5 · Tax rate, tax and total arithmetic</h4><p>The rate must be in the allowed list. <span class="mono">tax</span> must equal <span class="mono">taxable_value × rate ÷ 100</span> and <span class="mono">total</span> must equal <span class="mono">taxable_value + tax</span>, each within ₹0.01.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("info", 14)}</span><div><h4>Not a tax opinion</h4><p>Real GST compliance depends on place of supply, HSN/SAC codes, exemptions and registration status. This demo only checks the arithmetic and format rules listed here.</p></div></div>
+      </div>
+      {DEMO_LIMITS}
+    </div>
+  </section>
+</main>
+{json_script("complianceSampleCsv", sample_csv)}'''
+    return page(
+        "Compliance Checks Demo",
+        "Browser-only compliance checks demo: upload invoices CSV to flag missing fields, duplicate invoice numbers, invalid dates or GSTINs and tax/total errors.",
+        "compliance", "", body, canonical=SITE_URL + "compliance-checks.html",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Combined demo — Run all checks (invoice processing + compliance + fraud)
+# ---------------------------------------------------------------------------
+def run_all_checks(rows: list[dict]) -> list[dict]:
+    """Send the same combined rows through invoice, compliance and fraud rules.
+
+    Mirrors runAllChecks() in assets/portfolio.js.
+    """
+    invoice_rows = [{
+        "invoice_no": clean_text(r.get("invoice_no")),
+        "date": clean_text(r.get("date")),
+        "vendor": clean_text(r.get("vendor")),
+        "amount": clean_text(r.get("taxable_value")),
+        "tax": clean_text(r.get("tax")),
+        "total": clean_text(r.get("total")),
+    } for r in rows]
+    fraud_rows = [{
+        "payment_id": clean_text(r.get("payment_id")),
+        "date": clean_text(r.get("date")),
+        "vendor": clean_text(r.get("vendor")),
+        "invoice_no": clean_text(r.get("invoice_no")),
+        "amount": clean_text(r.get("total")),
+    } for r in rows]
+    compliance_rows = [{col: clean_text(r.get(col)) for col in COMPLIANCE_COLUMNS} for r in rows]
+    invoice_results = validate_invoices(invoice_rows)
+    compliance_results = validate_compliance(compliance_rows, DEFAULT_TAX_RATES)
+    fraud_results = detect_fraud(fraud_rows)
+    merged = []
+    for i in range(len(rows)):
+        merged.append({
+            "payment_id": fraud_rows[i]["payment_id"],
+            "invoice_no": invoice_results[i]["invoice_no"],
+            "date": invoice_results[i]["date"],
+            "vendor": invoice_results[i]["vendor"],
+            "total": invoice_results[i]["total"],
+            "invoice_flags": invoice_results[i]["flags"],
+            "compliance_flags": compliance_results[i]["flags"],
+            "fraud_flags": fraud_results[i]["flags"],
+        })
+    return merged
+
+
+def all_checks_summary(merged: list[dict]) -> dict:
+    total = len(merged)
+    clean = sum(1 for m in merged if not (m["invoice_flags"] or m["compliance_flags"] or m["fraud_flags"]))
+    inv_flags = sum(len(m["invoice_flags"]) for m in merged)
+    comp_flags = sum(len(m["compliance_flags"]) for m in merged)
+    fraud_flags = sum(len(m["fraud_flags"]) for m in merged)
+    return {
+        "total": total,
+        "clean": clean,
+        "flagged": total - clean,
+        "issues": inv_flags + comp_flags + fraud_flags,
+        "invoice_flags": inv_flags,
+        "compliance_flags": comp_flags,
+        "fraud_flags": fraud_flags,
+        "invoice_rows": sum(1 for m in merged if m["invoice_flags"]),
+        "compliance_rows": sum(1 for m in merged if m["compliance_flags"]),
+        "fraud_rows": sum(1 for m in merged if m["fraud_flags"]),
+    }
+
+
+def all_checks_stats_html(merged: list[dict]) -> str:
+    s = all_checks_summary(merged)
+    return mini_stats_html([
+        ("Rows checked", s["total"], "Rows read from the combined CSV"),
+        ("Clean across all checks", s["clean"], "No flags from any engine"),
+        ("Flagged rows", s["flagged"], "At least one engine raised a flag"),
+        ("Total flags", s["issues"], "Across all three engines"),
+    ])
+
+
+def all_checks_engines_html(merged: list[dict]) -> str:
+    s = all_checks_summary(merged)
+    cards = [
+        ("Invoice processing", s["invoice_rows"], f'{s["invoice_flags"]} flag(s) raised'),
+        ("Compliance checks", s["compliance_rows"], f'{s["compliance_flags"]} flag(s) raised'),
+        ("Fraud & anomaly", s["fraud_rows"], f'{s["fraud_flags"]} flag(s) raised'),
+    ]
+    return mini_stats_html(cards)
+
+
+def all_checks_rows_html(merged: list[dict]) -> str:
+    rows = []
+    for m in merged:
+        has_flags = bool(m["invoice_flags"] or m["compliance_flags"] or m["fraud_flags"])
+        row_cls = ' class="inv-row-flagged"' if has_flags else ""
+        rows.append(
+            f'<tr{row_cls}><td>{_text_or_missing(m["payment_id"])}</td>'
+            f'<td>{_text_or_missing(m["invoice_no"])}</td>'
+            f'<td>{_text_or_missing(m["date"])}</td>'
+            f'<td>{_text_or_missing(m["vendor"])}</td>'
+            f'{_amount_or_dash(m["total"])}'
+            f'<td>{flag_pills_html(m["invoice_flags"], "Clean")}</td>'
+            f'<td>{flag_pills_html(m["compliance_flags"], "Clean")}</td>'
+            f'<td>{flag_pills_html(m["fraud_flags"], "Clean")}</td></tr>'
+        )
+    return "".join(rows)
+
+
+def all_checks_status(merged: list[dict], source: str) -> str:
+    s = all_checks_summary(merged)
+    return (f'{source} — {s["total"]} made-up invoices across 3 checks. Flagged rows: invoice processing '
+            f'{s["invoice_rows"]} · compliance checks {s["compliance_rows"]} · fraud & anomaly {s["fraud_rows"]}.')
+
+
+def render_run_all_checks() -> str:
+    sample_csv = read_sample_text(SAMPLE_ALL_CHECKS_CSV, "all checks CSV")
+    sample_rows = load_sample_csv(SAMPLE_ALL_CHECKS_CSV, ALL_CHECK_COLUMNS, "all checks")
+    merged = run_all_checks(sample_rows)
+    s = all_checks_summary(merged)
+    status = all_checks_status(merged, "Showing built-in sample data")
+    body = f'''
+<main>
+  <section class="page-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">/</span><a href="ai-in-accounting.html">AI in Accounting</a><span class="sep">/</span><span class="current">Run all checks</span></div>
+      <span class="eyebrow">Combined demo · Built · Rule-based browser demo</span>
+      <h1>Run all checks: one invoice CSV through invoice processing, compliance and fraud rules.</h1>
+      <p class="lead">Upload one combined CSV with <span class="mono">payment_id, invoice_no, date, vendor, gstin, taxable_value, tax_rate, tax, total</span>. Every row is checked by all three rule sets together — invoice processing, compliance checks and fraud &amp; anomaly detection — so you can see which checks fire on the same row and why.</p>
+      {DEMO_BACK_AI}
+    </div>
+  </section>
+
+  <section class="section-tight" id="all-checks-demo" style="padding-top:8px">
+    <div class="container">
+      <div class="sample-banner" role="note">
+        <span class="pill pill-amber">Sample data</span>
+        <p><strong>All built-in invoices and payments are made up.</strong> Identifiers, vendors, GSTINs, dates and amounts are fictional and exist only to demonstrate the three rule sets working together. Upload your own CSV to test other rows — the file is read in your browser and never uploaded to a server.</p>
+      </div>
+
+      <div class="card upload-bar" id="allChecksDemo">
+        <div class="dropzone" id="allChecksUploadZone" role="button" tabindex="0" aria-label="Upload a combined invoices CSV">
+          <span class="dropzone-icon">{icon("upload")}</span>
+          <div><strong>Upload a combined invoices CSV</strong><small>Drop your file here or click to browse — up to 1 MB and 500 invoices. Required columns: payment_id, invoice_no, date, vendor, gstin, taxable_value, tax_rate, tax, total.</small></div>
+          <input type="file" id="allChecksFileInput" accept=".csv,text/csv" hidden>
+        </div>
+        <div class="upload-side">
+          <div class="upload-actions">
+            <a class="btn btn-outline btn-sm" href="data/sample_all_checks.csv" download>{icon("download")} Sample combined CSV</a>
+            <button class="btn btn-ghost btn-sm" id="allChecksResetBtn" type="button">{icon("refresh")} Reset to sample</button>
+            <button class="btn btn-outline btn-sm" id="allChecksDownloadBtn" type="button">{icon("download")} Results CSV</button>
+          </div>
+          <p class="upload-note">For invoice processing, <span class="mono">taxable_value</span> is treated as the invoice amount. For fraud detection, the payment amount is the invoice <span class="mono">total</span>. Compliance uses the default allowed tax rates 0, 5, 12, 18 and 28%.</p>
+        </div>
+      </div>
+      <div id="allChecksMessages" class="demo-messages" aria-live="polite"></div>
+      <p class="result-count" id="allChecksStatus">{esc(status)}</p>
+      <div class="mini-stats" id="allChecksStats">{all_checks_stats_html(merged)}</div>
+
+      <div class="check-engine-head">
+        <span class="eyebrow">Flagged rows by engine</span>
+      </div>
+      <div class="mini-stats three" id="allChecksEngines">{all_checks_engines_html(merged)}</div>
+
+      <div class="card table-card">
+        <div class="table-scroll">
+          <table class="data-table invoice-table all-checks-table" aria-label="Combined check results">
+            <thead><tr><th>Payment ID</th><th>Invoice no</th><th>Date</th><th>Vendor</th><th class="num">Total (₹)</th><th>Invoice processing</th><th>Compliance checks</th><th>Fraud &amp; anomaly</th></tr></thead>
+            <tbody id="allChecksTableBody">{all_checks_rows_html(merged)}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-tight" id="all-checks-rules">
+    <div class="container">
+      <div class="section-head">
+        <div><span class="eyebrow">Three rule sets, one pass</span><h2 style="margin-top:8px">What each engine checks</h2></div>
+        <p class="muted">All three engines run in Python at build time for the sample rows and again in your browser when you upload a file. A row is highlighted when any engine raises a flag.</p>
+      </div>
+      <div class="info-grid">
+        <div class="note-card"><span class="note-num">{icon("file", 14)}</span><div><h4>Invoice processing</h4><p>Duplicate invoice numbers, missing invoice fields, <span class="mono">total ≠ taxable_value + tax</span> and unusually large totals (₹1,00,000 or more).</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("shield", 14)}</span><div><h4>Compliance checks</h4><p>Missing fields (including GSTIN), duplicate invoice numbers, real calendar dates, GSTIN format, allowed tax rates (0, 5, 12, 18, 28%), and tax and total arithmetic.</p></div></div>
+        <div class="note-card"><span class="note-num">{icon("trend", 14)}</span><div><h4>Fraud &amp; anomaly detection</h4><p>Duplicate payments (same invoice number and total), median/MAD outliers on the total, large round totals (₹10,000+ multiples of ₹10,000), Sunday entries and bad dates.</p></div></div>
+      </div>
+      {DEMO_LIMITS}
+    </div>
+  </section>
+</main>
+{json_script("allChecksSampleCsv", sample_csv)}'''
+    return page(
+        "Run All Checks Demo",
+        "Browser-only Run all checks demo: one combined invoice CSV tested by invoice processing, compliance checks and fraud detection together, with reasons.",
+        "all-checks", "", body, canonical=SITE_URL + "run-all-checks.html",
+    )
+
+
+# ---------------------------------------------------------------------------
 # Site writer
 # ---------------------------------------------------------------------------
 def render_data_js(problems: list[dict]) -> str:
@@ -2806,6 +4105,16 @@ def build_site(problems: list[dict]) -> None:
     if not SAMPLE_INVOICES_CSV.exists():
         raise SystemExit(f"Missing sample invoices CSV: {SAMPLE_INVOICES_CSV}")
     shutil.copyfile(SAMPLE_INVOICES_CSV, SITE / "data" / "sample_invoices.csv")
+    for src, name in (
+        (SAMPLE_LEDGER_LINES_TXT, "sample_ledger_lines.txt"),
+        (SAMPLE_REVENUE_CSV, "sample_revenue.csv"),
+        (SAMPLE_FRAUD_CSV, "sample_fraud_payments.csv"),
+        (SAMPLE_COMPLIANCE_CSV, "sample_compliance_invoices.csv"),
+        (SAMPLE_ALL_CHECKS_CSV, "sample_all_checks.csv"),
+    ):
+        if not src.exists():
+            raise SystemExit(f"Missing sample demo data: {src}")
+        shutil.copyfile(src, SITE / "data" / name)
     if CERT_CSV.exists():
         shutil.copyfile(CERT_CSV, SITE / "data" / "certificates.csv")
     else:
@@ -2835,6 +4144,11 @@ def build_site(problems: list[dict]) -> None:
         ("insights.html", "0.8", "monthly"),
         ("ai-in-accounting.html", "0.8", "monthly"),
         ("invoice-processing.html", "0.7", "monthly"),
+        ("data-entry.html", "0.7", "monthly"),
+        ("financial-forecasting.html", "0.7", "monthly"),
+        ("fraud-detection.html", "0.7", "monthly"),
+        ("compliance-checks.html", "0.7", "monthly"),
+        ("run-all-checks.html", "0.7", "monthly"),
         ("resume.html", "0.8", "monthly"),
     ] + [(f'problems/{p["id"]}.html', "0.7", "yearly") for p in problems]
     sitemap_urls = []
@@ -2860,6 +4174,11 @@ def build_site(problems: list[dict]) -> None:
         "insights.html": render_insights(),
         "ai-in-accounting.html": render_ai_accounting(),
         "invoice-processing.html": render_invoice_processing(),
+        "data-entry.html": render_data_entry(),
+        "financial-forecasting.html": render_financial_forecasting(),
+        "fraud-detection.html": render_fraud_detection(),
+        "compliance-checks.html": render_compliance_checks(),
+        "run-all-checks.html": render_run_all_checks(),
         "resume.html": render_resume(),
     }
     for problem in problems:

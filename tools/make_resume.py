@@ -16,12 +16,13 @@ from reportlab.platypus import (
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "Fakru_Uddin_Papon_Resume.pdf"
 
-FOREST = colors.HexColor("#0c4e39")
-FOREST_DARK = colors.HexColor("#052e23")
-GOLD = colors.HexColor("#c07814")
-INK = colors.HexColor("#12251d")
-SOFT = colors.HexColor("#55675c")
-LINE = colors.HexColor("#d8c8ab")
+# Python & Russell's Viper palette (same family as the website)
+FOREST = colors.HexColor("#27567f")
+FOREST_DARK = colors.HexColor("#1b3d5c")
+GOLD = colors.HexColor("#8a5e06")
+INK = colors.HexColor("#1b140e")
+SOFT = colors.HexColor("#5b4b3c")
+LINE = colors.HexColor("#e6dac6")
 
 NAME = "Fakru Uddin Papon"
 TITLE = (

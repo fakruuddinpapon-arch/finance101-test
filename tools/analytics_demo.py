@@ -26,13 +26,15 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets" / "analytics"
 
-FOREST = "#047857"
-FOREST_DARK = "#065F46"
-GOLD = "#D4A017"
-BLUE = "#047857"
-INK = "#0F172A"
-SOFT = "#475569"
-GRID = "#E2E8F0"
+# Python & Russell's Viper palette (matched to assets/logo.svg and styles.css)
+FOREST = "#306998"       # Python blue
+FOREST_DARK = "#27567F"
+GOLD = "#B8860B"         # dark Python/viper gold
+GOLD_TEXT = "#8A5E06"
+BLUE = "#8A6A45"         # Russell's viper brown
+INK = "#1B140E"
+SOFT = "#5B4B3C"
+GRID = "#E6DAC6"
 PAPER = "#FFFFFF"
 
 # Synthetic five-year demonstration data (amounts in INR thousand).
@@ -141,7 +143,7 @@ def save_margin_chart(df: pd.DataFrame, path: Path) -> None:
                     ha="center", fontsize=8, color=FOREST_DARK)
     for x, y in zip(df["year"], df["net_margin_pct"]):
         ax.annotate(f"{y:.1f}%", (x, y), textcoords="offset points", xytext=(0, -15),
-                    ha="center", fontsize=8, color=GOLD)
+                    ha="center", fontsize=8, color=GOLD_TEXT)
     ax.set_title("Gross and net margin trend (sample data)", fontsize=12.5,
                  color=INK, fontweight="bold", pad=12, loc="left")
     ax.set_xticks(df["year"])
@@ -162,7 +164,7 @@ def save_cost_donut(df: pd.DataFrame, path: Path) -> None:
         latest["net_profit_inr_thousand"],
     ], dtype=float)
     labels = ["Cost of goods sold", "Operating expenses", "Tax provision", "Net profit"]
-    colors = [FOREST, GOLD, "#B91C1C", BLUE]
+    colors = [FOREST, GOLD, "#B43A2E", BLUE]  # Python blue, gold, viper rust, viper brown
 
     fig, ax = plt.subplots(figsize=(7.4, 4.2), dpi=120)
     fig.patch.set_facecolor(PAPER)

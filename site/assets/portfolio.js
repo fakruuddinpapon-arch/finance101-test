@@ -1126,28 +1126,28 @@
       for (let k = 0; k < 4; k += 1) {
         const val = vmin + (vmax - vmin) * k / 3;
         const y = yAt(val);
-        parts.push('<line x1="' + padL + '" y1="' + f1(y) + '" x2="' + (W - padR) + '" y2="' + f1(y) + '" stroke="#E2E8F0" stroke-width="1"/>');
-        parts.push('<text x="' + (padL - 8) + '" y="' + f1(y + 3) + '" text-anchor="end" font-size="10" fill="#64748B">' + demoEscape(axisMoney(val)) + '</text>');
+        parts.push('<line x1="' + padL + '" y1="' + f1(y) + '" x2="' + (W - padR) + '" y2="' + f1(y) + '" stroke="#E6DAC6" stroke-width="1"/>');
+        parts.push('<text x="' + (padL - 8) + '" y="' + f1(y + 3) + '" text-anchor="end" font-size="10" fill="#7D6C5A">' + demoEscape(axisMoney(val)) + '</text>');
       }
       const step = Math.max(1, Math.ceil(total / 8));
       const labelIdx = [];
       for (let i = 0; i < total; i += step) labelIdx.push(i);
       if (labelIdx.indexOf(total - 1) === -1) labelIdx.push(total - 1);
       labelIdx.forEach((i) => {
-        parts.push('<text x="' + f1(xAt(i)) + '" y="' + (H - padB + 20) + '" text-anchor="middle" font-size="10" fill="#64748B">' + demoEscape(labels[i]) + '</text>');
+        parts.push('<text x="' + f1(xAt(i)) + '" y="' + (H - padB + 20) + '" text-anchor="middle" font-size="10" fill="#7D6C5A">' + demoEscape(labels[i]) + '</text>');
       });
       const divX = xAt(nHist - 1);
-      parts.push('<line x1="' + f1(divX) + '" y1="' + padT + '" x2="' + f1(divX) + '" y2="' + (H - padB) + '" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 4"/>');
+      parts.push('<line x1="' + f1(divX) + '" y1="' + padT + '" x2="' + f1(divX) + '" y2="' + (H - padB) + '" stroke="#D8C9B0" stroke-width="1" stroke-dasharray="3 4"/>');
       const trendPts = res.fitted.concat(res.forecastValues).map((v, i) => f1(xAt(i)) + "," + f1(yAt(v))).join(" ");
-      parts.push('<polyline points="' + trendPts + '" fill="none" stroke="#D4A017" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>');
+      parts.push('<polyline points="' + trendPts + '" fill="none" stroke="#B8860B" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>');
       const actualPts = res.history.map((v, i) => f1(xAt(i)) + "," + f1(yAt(v))).join(" ");
-      parts.push('<polyline points="' + actualPts + '" fill="none" stroke="#047857" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>');
+      parts.push('<polyline points="' + actualPts + '" fill="none" stroke="#306998" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>');
       res.history.forEach((v, i) => {
-        parts.push('<circle cx="' + f1(xAt(i)) + '" cy="' + f1(yAt(v)) + '" r="3.2" fill="#047857"/>');
+        parts.push('<circle cx="' + f1(xAt(i)) + '" cy="' + f1(yAt(v)) + '" r="3.2" fill="#306998"/>');
       });
       res.forecastValues.forEach((v, k) => {
         const i = nHist + k;
-        parts.push('<circle cx="' + f1(xAt(i)) + '" cy="' + f1(yAt(v)) + '" r="4.2" fill="#D4A017" stroke="#FFFFFF" stroke-width="1.5"/>');
+        parts.push('<circle cx="' + f1(xAt(i)) + '" cy="' + f1(yAt(v)) + '" r="4.2" fill="#B8860B" stroke="#FFFFFF" stroke-width="1.5"/>');
       });
       const label = "Line chart of " + nHist + " actual periods and " + res.forecastValues.length + " forecast periods";
       return '<svg class="forecast-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' +

@@ -720,9 +720,9 @@ def certificates_html(groups: dict[str, list[dict]] | None = None) -> str:
 # Shared page chrome
 # ---------------------------------------------------------------------------
 FAVICON = ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E"
-           "%3Crect width='64' height='64' rx='16' fill='%23047857'/%3E"
+           "%3Crect width='64' height='64' rx='16' fill='%23306998'/%3E"
            "%3Cpath d='M19 16h26v34H24a7 7 0 0 0-5 2z' fill='none' stroke='%23ffffff' stroke-width='4' stroke-linejoin='round'/%3E"
-           "%3Cpath d='M25 25h13M25 33h9' stroke='%23D4A017' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
+           "%3Cpath d='M25 25h13M25 33h9' stroke='%23FFD43B' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
 
 NAV_ITEMS = [
     ("home", "Home", "index.html"),
@@ -1018,7 +1018,7 @@ def page(title: str, description: str, active: str, base: str, body: str, body_c
         f'<title>{esc(full_title)}</title>\n'
         f'<meta name="description" content="{esc(description)}">\n'
         f'<meta name="author" content="{esc(BRAND)}">\n'
-        f'<meta name="theme-color" content="#047857">\n'
+        f'<meta name="theme-color" content="#306998">\n'
         '<meta name="robots" content="index, follow">\n'
         f'{canonical_tag}'
         f'<meta property="og:type" content="website">\n'
@@ -1315,7 +1315,7 @@ def analytics_section_html(metrics: dict, rows: list[dict], project: dict) -> st
         "years = np.array([2021, 2022, 2023, 2024, 2025])\n"
         "revenue = np.array([1200.0, 1380.0, 1560.0, 1750.0, 1980.0])\n"
         "cagr = (revenue[-1] / revenue[0]) ** (1 / (len(revenue) - 1)) - 1\n\n"
-        "plt.plot(years, revenue, marker=\"o\", color=\"#047857\")\n"
+        "plt.plot(years, revenue, marker=\"o\", color=\"#306998\")\n"
         "plt.title(f\"Revenue trend · CAGR {cagr:.1%} (sample data)\")\n"
         "plt.show()"
     )
@@ -3291,23 +3291,23 @@ def forecast_chart_svg(res: dict) -> str:
     for k in range(4):
         val = vmin + (vmax - vmin) * k / 3
         y = y_at(val)
-        parts.append(f'<line x1="{CHART_PAD_L}" y1="{y:.1f}" x2="{CHART_W - CHART_PAD_R}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
-        parts.append(f'<text x="{CHART_PAD_L - 8}" y="{y + 3:.1f}" text-anchor="end" font-size="10" fill="#64748B">{esc(axis_money(val))}</text>')
+        parts.append(f'<line x1="{CHART_PAD_L}" y1="{y:.1f}" x2="{CHART_W - CHART_PAD_R}" y2="{y:.1f}" stroke="#E6DAC6" stroke-width="1"/>')
+        parts.append(f'<text x="{CHART_PAD_L - 8}" y="{y + 3:.1f}" text-anchor="end" font-size="10" fill="#7D6C5A">{esc(axis_money(val))}</text>')
     step = max(1, math.ceil(total / 8))
     label_idx = sorted(set(list(range(0, total, step)) + [total - 1]))
     for i in label_idx:
-        parts.append(f'<text x="{x_at(i):.1f}" y="{CHART_H - CHART_PAD_B + 20}" text-anchor="middle" font-size="10" fill="#64748B">{esc(labels[i])}</text>')
+        parts.append(f'<text x="{x_at(i):.1f}" y="{CHART_H - CHART_PAD_B + 20}" text-anchor="middle" font-size="10" fill="#7D6C5A">{esc(labels[i])}</text>')
     div_x = x_at(n_hist - 1)
-    parts.append(f'<line x1="{div_x:.1f}" y1="{CHART_PAD_T}" x2="{div_x:.1f}" y2="{CHART_H - CHART_PAD_B}" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3 4"/>')
+    parts.append(f'<line x1="{div_x:.1f}" y1="{CHART_PAD_T}" x2="{div_x:.1f}" y2="{CHART_H - CHART_PAD_B}" stroke="#D8C9B0" stroke-width="1" stroke-dasharray="3 4"/>')
     trend_pts = " ".join(f"{x_at(i):.1f},{y_at(v):.1f}" for i, v in enumerate(list(fitted) + list(forecast_values)))
-    parts.append(f'<polyline points="{trend_pts}" fill="none" stroke="#D4A017" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>')
+    parts.append(f'<polyline points="{trend_pts}" fill="none" stroke="#B8860B" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" stroke-linecap="round"/>')
     actual_pts = " ".join(f"{x_at(i):.1f},{y_at(v):.1f}" for i, v in enumerate(history))
-    parts.append(f'<polyline points="{actual_pts}" fill="none" stroke="#047857" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>')
+    parts.append(f'<polyline points="{actual_pts}" fill="none" stroke="#306998" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>')
     for i, v in enumerate(history):
-        parts.append(f'<circle cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="3.2" fill="#047857"/>')
+        parts.append(f'<circle cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="3.2" fill="#306998"/>')
     for k, v in enumerate(forecast_values):
         i = n_hist + k
-        parts.append(f'<circle cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="4.2" fill="#D4A017" stroke="#FFFFFF" stroke-width="1.5"/>')
+        parts.append(f'<circle cx="{x_at(i):.1f}" cy="{y_at(v):.1f}" r="4.2" fill="#B8860B" stroke="#FFFFFF" stroke-width="1.5"/>')
     label = f"Line chart of {n_hist} actual periods and {len(forecast_values)} forecast periods"
     return (
         f'<svg class="forecast-chart" viewBox="0 0 {CHART_W} {CHART_H}" role="img" '

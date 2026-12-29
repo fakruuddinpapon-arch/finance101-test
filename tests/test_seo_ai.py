@@ -182,6 +182,15 @@ def test_brand_logo_and_vine_border_are_wired():
     assert '<link rel="icon" type="image/png" href="../assets/logo.png">' in problem
 
 
+def test_python_viper_theme_tokens_and_no_stale_emerald():
+    css = (build.ASSETS / "styles.css").read_text(encoding="utf-8")
+    for token in ("#306998", "#27567F", "#FFD43B", "#FAF7F0", "#6B5033", "#8A6A45", "#1B140E"):
+        assert token in css, f"missing theme token {token}"
+    for stale in ("#047857", "#D4A017", "#F8FAFC", "#0F172A"):
+        assert stale not in css, f"stale emerald/gold palette value {stale}"
+    assert 'content: ">>>"' in css  # Python REPL eyebrows
+
+
 # ---------------------------------------------------------------------------
 # AI in Accounting page
 # ---------------------------------------------------------------------------

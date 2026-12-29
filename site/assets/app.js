@@ -6,9 +6,9 @@
   const DATA = window.ACCOUNTING_DATA || { problems: [] };
   const BUILTIN = (DATA.problems || []).map((p) => Object.assign({}, p, { custom: false }));
   const STORAGE_KEY = "ledgerlab.dataset.v1";
-  const COLORS = { green: "#047857", greenBright: "#047857", amber: "#D4A017", amberLight: "#BE8E10",
-    blue: "#047857", red: "#B91C1C", ink: "#0F172A", soft: "#D1FAE5", line: "#E2E8F0", faint: "#475569",
-    sky: "#D1FAE5", sand: "#926C0E" };
+  const COLORS = { green: "#306998", greenBright: "#5B90BE", amber: "#B8860B", amberLight: "#C8920E",
+    blue: "#8A6A45", red: "#B43A2E", ink: "#1B140E", soft: "#E9F1DF", line: "#E6DAC6", faint: "#5B4B3C",
+    sky: "#C9DFF0", sand: "#C9A66B" };
   const BASE = (document.body && document.body.dataset.base) || "";
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
@@ -929,10 +929,10 @@
     let out = "";
     [yMax, (yMax + yMin) / 2, yMin].forEach((tick, i) => {
       const yy = y(tick);
-      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"#E2E8F0\" stroke-width=\"1\"/>";
+      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"#E6DAC6\" stroke-width=\"1\"/>";
       if (i === 0 || i === 2) out += "<text x=\"" + (left - 7) + "\" y=\"" + (yy + 3.5) + "\" text-anchor=\"end\" font-size=\"9.5\" fill=\"" + COLORS.faint + "\">" + compactMoney(tick) + "</text>";
     });
-    out += "<line x1=\"" + left + "\" y1=\"" + y(0) + "\" x2=\"" + (W - right) + "\" y2=\"" + y(0) + "\" stroke=\"#94A3B8\" stroke-width=\"1.2\"/>";
+    out += "<line x1=\"" + left + "\" y1=\"" + y(0) + "\" x2=\"" + (W - right) + "\" y2=\"" + y(0) + "\" stroke=\"#A8977F\" stroke-width=\"1.2\"/>";
     steps.forEach((st, i) => {
       const x = left + i * slot + (slot - barW) / 2, cx = x + barW / 2;
       const y1 = y(Math.max(st.from, st.to)), y2 = y(Math.min(st.from, st.to));
@@ -945,7 +945,7 @@
         "<text x=\"" + cx + "\" y=\"" + (H - 22) + "\" text-anchor=\"middle\" font-size=\"10\" fill=\"" + COLORS.ink + "\">" + esc(st.label) + "</text></g>";
       if (i < steps.length - 1) {
         const ny = y(st.to);
-        out += "<line x1=\"" + (x + barW) + "\" y1=\"" + ny + "\" x2=\"" + (x + slot) + "\" y2=\"" + ny + "\" stroke=\"#E2E8F0\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>";
+        out += "<line x1=\"" + (x + barW) + "\" y1=\"" + ny + "\" x2=\"" + (x + slot) + "\" y2=\"" + ny + "\" stroke=\"#E6DAC6\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/>";
       }
     });
     return svgOpen(W, H, "Profit bridge from sales to net profit") + out + "</svg>";
@@ -962,7 +962,7 @@
       const y = top + i * rowH, w = Math.max(3, barW * Math.abs(it.value) / max), color = it.color || PALETTE[i % PALETTE.length];
       out += "<g class=\"chart-tip\"><title>" + esc(it.title || (it.label + ": " + it.value)) + "</title>" +
         "<text x=\"0\" y=\"" + (y + 15) + "\" font-size=\"10.5\" fill=\"" + COLORS.ink + "\">" + esc(truncate(it.label, opts.labelChars || 24)) + "</text>" +
-        "<rect x=\"" + left + "\" y=\"" + (y + 4) + "\" width=\"" + barW + "\" height=\"15\" rx=\"5\" fill=\"#F1F5F9\"/>" +
+        "<rect x=\"" + left + "\" y=\"" + (y + 4) + "\" width=\"" + barW + "\" height=\"15\" rx=\"5\" fill=\"#F4EEE2\"/>" +
         "<rect x=\"" + left + "\" y=\"" + (y + 4) + "\" width=\"" + w + "\" height=\"15\" rx=\"5\" fill=\"" + color + "\"/>" +
         "<text x=\"" + (left + barW + 7) + "\" y=\"" + (y + 16) + "\" font-size=\"10.5\" font-weight=\"700\" fill=\"" + COLORS.ink + "\">" + esc(opts.valueFmt ? opts.valueFmt(it.value) : it.value) + "</text></g>";
     });
@@ -990,7 +990,7 @@
     const total = segments.reduce((s, d) => s + d.value, 0);
     if (!(total > 0)) return emptyChart("No balance sheet data to show.");
     const r = 60, circ = 2 * Math.PI * r, cx = 95, cy = 95;
-    let offset = 0, circles = "<circle cx=\"95\" cy=\"95\" r=\"" + r + "\" fill=\"none\" stroke=\"#F1F5F9\" stroke-width=\"22\"/>";
+    let offset = 0, circles = "<circle cx=\"95\" cy=\"95\" r=\"" + r + "\" fill=\"none\" stroke=\"#F4EEE2\" stroke-width=\"22\"/>";
     segments.forEach((d) => {
       const dash = circ * d.value / total;
       circles += "<circle class=\"chart-tip\" cx=\"95\" cy=\"95\" r=\"" + r + "\" fill=\"none\" stroke=\"" + d.color + "\" stroke-width=\"22\" stroke-dasharray=\"" + dash.toFixed(2) + " " + (circ - dash).toFixed(2) + "\" stroke-dashoffset=\"" + (-offset).toFixed(2) + "\" transform=\"rotate(-90 95 95)\"><title>" + esc(d.label + ": " + money(d.value) + " (" + pct(d.value / total * 100) + ")") + "</title></circle>";
@@ -1044,7 +1044,7 @@
     let out = "";
     for (let i = 0; i <= 4; i++) {
       const tick = yMin + (yMax - yMin) * i / 4, yy = y(tick);
-      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"" + (Math.abs(tick) < 1e-9 ? "#94A3B8" : "#E2E8F0") + "\" stroke-width=\"" + (Math.abs(tick) < 1e-9 ? "1.2" : "1") + "\"/>";
+      out += "<line x1=\"" + left + "\" y1=\"" + yy + "\" x2=\"" + (W - right) + "\" y2=\"" + yy + "\" stroke=\"" + (Math.abs(tick) < 1e-9 ? "#A8977F" : "#E6DAC6") + "\" stroke-width=\"" + (Math.abs(tick) < 1e-9 ? "1.2" : "1") + "\"/>";
       out += "<text x=\"" + (left - 8) + "\" y=\"" + (yy + 3.5) + "\" text-anchor=\"end\" font-size=\"9.5\" fill=\"" + COLORS.faint + "\">" + esc(opts.valueFmt ? opts.valueFmt(tick) : compactMoney(tick)) + "</text>";
     }
     problems.forEach((p, i) => {
@@ -1124,7 +1124,7 @@
       }
       if (diffEl) {
         const order = ["easy", "medium", "hard"];
-        const colors = { easy: "#047857", medium: COLORS.amber, hard: COLORS.red };
+        const colors = { easy: "#4C7A34", medium: COLORS.amber, hard: COLORS.red };
         const counts = order.map((d) => ({ d, n: problems.filter((p) => String(p.difficulty).toLowerCase() === d).length })).filter((x) => x.n > 0);
         const items = counts.map((x) => ({ label: titleCase(x.d), value: x.n, color: colors[x.d], title: titleCase(x.d) + ": " + x.n + " problem" + (x.n === 1 ? "" : "s") }));
         diffEl.innerHTML = items.length ? hbarSVG(items, { width: 380, labelWidth: 80, rightPad: 42, rowH: 30, valueFmt: (v) => v + " problem" + (v === 1 ? "" : "s"), aria: "Difficulty mix" }) : emptyChart("No difficulty labels found.");

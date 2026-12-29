@@ -54,3 +54,16 @@ never edit `site/` by hand — regenerate it with `python build.py`. Do not comm
     engine counts, invoice demo regression, AI page/nav/footer) at 390 / 768 / 1366 px with no
     horizontal overflow and no console/runtime errors; screenshots reviewed.
 - 2026-12-29: Task complete. Nothing committed or pushed (as instructed).
+- 2026-12-29: Redesigned the whole portfolio around a "Python & Russell's Viper" theme matched
+  to the existing caduceus logo: viper-cream paper `#FAF7F0`, white cards, Python blue
+  `#306998` / `#27567F`, Python yellow `#FFD43B`, Russell's viper browns `#6B5033`, `#8A6A45`,
+  `#A98860`, viper-ink `#1B140E`, olive success, brick danger, amber warning. Added CSS-only
+  viper chain/scale lattices (body, sidebar, hero watermark, footer), the blue/yellow/brown
+  signature band on the header, topbar, cards, feature bands and footer, monospace Python REPL
+  `>>>` eyebrows/kickers, tactile Python-blue buttons and yellow accents. Recolored
+  `assets/app.js`, `assets/portfolio.js`, `assets/profile-placeholder.svg`, `build.py`
+  (favicon, theme-color, forecast chart, code snippet), `tools/analytics_demo.py`
+  (`assets/analytics/*.svg` regenerated), `tools/make_resume.py` (resume PDF regenerated) and
+  updated README palette notes. Rebuilt (19 pages), 40 pytest passed, 68/68 browser audit,
+  165/165 demo checks, links/anchors/ids clean, screenshots reviewed at 390 / 768 / 1366.
+  Committed and pushed to `origin/main`, verified live GitHub Pages.
